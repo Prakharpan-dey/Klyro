@@ -38,7 +38,7 @@ export default function ImageCropTool() {
   }
 
   /** the numeric fields work in percent, which reads better than fractions */
-  const field = (key: keyof CropBox, label: string) => (
+  const field = (key: 'x' | 'y' | 'w' | 'h', label: string) => (
     <div className="flex flex-col gap-1">
       <Label htmlFor={`crop-${key}`} className="label">
         {label}
@@ -63,7 +63,7 @@ export default function ImageCropTool() {
     </div>
   )
 
-  const run = () => job.run((progress) => cropImages(files.list, box, progress))
+  const run = () => job.run((progress) => cropImages(files.list, { ...box, ratio }, progress))
 
   return (
     <ToolLayout
@@ -79,7 +79,9 @@ export default function ImageCropTool() {
           : 'Keeps the original format'
       }
       workbench={
-        file ? <CropFrame file={file} box={box} onChange={setBox} ratio={ratio} onSize={setSize} /> : undefined
+        file ? (
+          <CropFrame file={file} box={box} onChange={setBox} ratio={ratio} onSize={setSize} />
+        ) : undefined
       }
       outputLabel={file ? 'D · Output' : undefined}
       settings={

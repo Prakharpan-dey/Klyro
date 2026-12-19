@@ -87,3 +87,19 @@ describe('watermark placement', () => {
     expect(anchorBox(canvas, text, 'center', 20)).toEqual({ x: 400, y: 230 })
   })
 })
+
+describe('cropRect with a locked shape', () => {
+  it('works one side out from the other instead of rounding both edges', () => {
+    const r = cropRect({ width: 800, height: 600 }, { x: 0, y: 0, w: 1, h: 0.9, ratio: 3 / 2 })
+    expect(r).toEqual({ sx: 0, sy: 3, sw: 800, sh: 533 })
+  })
+
+  it('keeps the shape on a batch picture of other proportions', () => {
+    // a square drawn on a 4000x3000 photo, applied to a 1080x1920 portrait
+    const square = { x: 0.125, y: 0, w: 0.75, h: 1, ratio: 1 }
+    const r = cropRect({ width: 1080, height: 1920 }, square)
+    expect(r.sw).toBe(r.sh)
+    expect(r.sw).toBe(810)
+    expect(r.sy).toBe(555)
+  })
+})

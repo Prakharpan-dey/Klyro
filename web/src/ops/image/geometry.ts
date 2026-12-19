@@ -15,6 +15,12 @@ export interface CropBox {
   y: number
   w: number
   h: number
+  /**
+   * A locked shape, width over height in pixels. The box above was drawn on one
+   * picture; in a batch of other sizes its fractions would give other shapes,
+   * so each picture is fitted to this ratio inside its own copy of the box.
+   */
+  ratio?: number
 }
 
 export type WatermarkAnchor =
@@ -64,7 +70,31 @@ export function cropRect(
   const sy = clamp(Math.round(crop.y * source.height), 0, source.height - 1)
   const right = clamp(Math.round((crop.x + crop.w) * source.width), sx + 1, source.width)
   const bottom = clamp(Math.round((crop.y + crop.h) * source.height), sy + 1, source.height)
-  return { sx, sy, sw: right - sx, sh: bottom - sy }
+  const rect = { sx, sy, sw: right - sx, sh: bottom - sy }
+  return crop.ratio ? fitRatio(rect, crop.ratio) : rect
+}
+
+/**
+ * The largest rectangle of the given shape inside another, centred on it, in
+ * whole pixels. One side is rounded and the other worked out from it, so 3:2
+ * on an 800-pixel width is 800 by 533, not a pixel off from rounding each edge.
+ */
+function fitRatio(
+  rect: { sx: number; sy: number; sw: number; sh: number },
+  ratio: number,
+): { sx: number; sy: number; sw: number; sh: number } {
+  let sw = rect.sw
+  let sh = Math.max(1, Math.round(sw / ratio))
+  if (sh > rect.sh) {
+    sh = rect.sh
+    sw = Math.max(1, Math.min(rect.sw, Math.round(sh * ratio)))
+  }
+  return {
+    sx: rect.sx + Math.floor((rect.sw - sw) / 2),
+    sy: rect.sy + Math.floor((rect.sh - sh) / 2),
+    sw,
+    sh,
+  }
 }
 
 export function planGeometry(
