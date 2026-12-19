@@ -357,12 +357,45 @@ function clearWebpFlags(bytes: Uint8Array) {
   bytes[20] &= ~0b0000_1100
 }
 
+/**
+ * A minimal EXIF block holding nothing but an Orientation tag: big-endian
+ * TIFF, one IFD, one entry. Written back after stripping so a phone photo
+ * stored as landscape pixels still shows upright.
+ */
+function orientationBlock(value: number): Uint8Array {
+  const u16 = (n: number) => [n >> 8, n & 0xff]
+  const u32 = (n: number) => [...u16(n >>> 16), ...u16(n & 0xffff)]
+  const tiff = [
+    ...[0x4d, 0x4d, ...u16(42), ...u32(8)], // big-endian header, first IFD at 8
+    ...u16(1), // one entry
+    ...[...u16(0x0112), ...u16(3), ...u32(1), ...u16(value), 0, 0], // Orientation, SHORT
+    ...u32(0), // no next IFD
+  ]
+  const exif = [0x45, 0x78, 0x69, 0x66, 0, 0] // "Exif\0\0"
+  return new Uint8Array([0xff, 0xe1, ...u16(2 + exif.length + tiff.length), ...exif, ...tiff])
+}
+
+/** Puts a segment back after SOI, or after a JFIF APP0 that has to stay first. */
+function insertAfterHeader(bytes: Uint8Array, segment: Uint8Array): Uint8Array {
+  let at = 2
+  if (bytes[2] === 0xff && bytes[3] === 0xe0) at = 4 + ((bytes[4] << 8) | bytes[5])
+  const out = new Uint8Array(bytes.length + segment.length)
+  out.set(bytes.subarray(0, at), 0)
+  out.set(segment, at)
+  out.set(bytes.subarray(at), at + segment.length)
+  return out
+}
+
 export function stripExifBytes(bytes: Uint8Array): Uint8Array {
   const container = containerOf(bytes)
   const blocks = blocksOf(bytes, container)
   if (!blocks.length) return bytes
 
+  // the one tag that is about the picture rather than the person: without it
+  // a portrait phone photo comes back lying on its side
+  const turn = jpegOrientation(bytes)
   const kept = without(bytes, blocks)
+  if (container === 'jpeg' && turn !== 1) return insertAfterHeader(kept, orientationBlock(turn))
   if (container === 'webp') {
     // the RIFF header counts everything after the first 8 bytes
     const size = kept.length - 8
@@ -382,6 +415,9 @@ export function stripExifBytes(bytes: Uint8Array): Uint8Array {
  * their own pixels, so the picture is untouched and the file only gets
  * smaller. Anything else has to go through the canvas, which re-encodes.
  */
+const removed = (report: ExifReport) =>
+  report.findings.filter((f) => f.label !== 'Orientation').length
+
 export async function stripMetadata(files: File[], onProgress?: Progress): Promise<OutputFile[]> {
   const out: OutputFile[] = []
 
@@ -397,7 +433,8 @@ export async function stripMetadata(files: File[], onProgress?: Progress): Promi
         file: new File([cleaned as BlobPart], name, { type: file.type }),
         sourceName: file.name,
         sourceSize: file.size,
-        note: report.findings.length ? `${report.findings.length} removed` : 'nothing found',
+        // an Orientation tag is written back, so it is not counted as removed
+        note: removed(report) ? `${removed(report)} removed` : 'nothing found',
       })
       continue
     }

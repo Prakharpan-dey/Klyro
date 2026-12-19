@@ -207,6 +207,24 @@ describe('stripExifBytes', () => {
     expect(clean[1]).toBe(0xd8)
   })
 
+  it('keeps the turn a phone photo needs, and nothing else', () => {
+    const turned = jpeg([
+      app1(
+        tiff([
+          { tag: 0x010f, type: 2, values: ['Xiaomi'] },
+          { tag: 0x0112, type: 3, values: [6] },
+        ]),
+      ),
+    ])
+    expect(jpegOrientation(turned)).toBe(6)
+    const clean = stripExifBytes(turned)
+
+    expect(jpegOrientation(clean)).toBe(6)
+    expect(readExifBytes(clean).findings.map((f) => f.label)).toEqual(['Orientation'])
+    expect(clean[0]).toBe(0xff)
+    expect(clean[1]).toBe(0xd8)
+  })
+
   it('leaves a clean photo exactly as it was', () => {
     const photo = jpeg([])
     expect(stripExifBytes(photo)).toBe(photo)
@@ -258,8 +276,21 @@ describe('jpeg orientation', () => {
     ]
     const length = 2 + 6 + tiff.length
     return new Uint8Array([
-      0xff, 0xd8, 0xff, 0xe1, length >> 8, length & 0xff,
-      0x45, 0x78, 0x69, 0x66, 0, 0, ...tiff, 0xff, 0xd9,
+      0xff,
+      0xd8,
+      0xff,
+      0xe1,
+      length >> 8,
+      length & 0xff,
+      0x45,
+      0x78,
+      0x69,
+      0x66,
+      0,
+      0,
+      ...tiff,
+      0xff,
+      0xd9,
     ])
   }
 
