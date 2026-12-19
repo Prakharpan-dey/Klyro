@@ -116,7 +116,12 @@ function drawWatermark(ctx: Context, width: number, height: number, mark: Waterm
     }
   } else {
     const margin = Math.round(Math.min(width, height) * 0.03)
-    const { x, y } = anchorBox({ width, height }, { width: textWidth, height: size }, mark.anchor, margin)
+    const { x, y } = anchorBox(
+      { width, height },
+      { width: textWidth, height: size },
+      mark.anchor,
+      margin,
+    )
     ctx.strokeText(text, x, y)
     ctx.fillText(text, x, y)
   }
@@ -148,8 +153,10 @@ function draw(
 
   ctx.save()
   ctx.translate(width / 2, height / 2)
-  ctx.rotate((layout.rotate * Math.PI) / 180)
+  // canvas transforms apply to the drawing last-first, so the mirror is set
+  // before the turn: the picture is turned, then mirrored, as the tool says
   ctx.scale(layout.flip === 'h' ? -1 : 1, layout.flip === 'v' ? -1 : 1)
+  ctx.rotate((layout.rotate * Math.PI) / 180)
   ctx.drawImage(bitmap, sx, sy, sw, sh, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight)
   ctx.restore()
 
@@ -168,7 +175,11 @@ export async function transformImage(
   try {
     const format = pickFormat(params.format, source.type)
     const layout: Layout = {
-      geometry: planGeometry({ width: bitmap.width, height: bitmap.height }, params.crop, params.rotate),
+      geometry: planGeometry(
+        { width: bitmap.width, height: bitmap.height },
+        params.crop,
+        params.rotate,
+      ),
       rotate: params.rotate ?? 0,
       flip: params.flip ?? 'none',
       watermark: params.watermark,
