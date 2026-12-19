@@ -10,9 +10,9 @@ applications:
             value: no-referrer
           - key: X-Content-Type-Options
             value: nosniff
-          # the camera is used only while you hold the Scan tool open; frames stay in the tab
+          # camera and microphone are used only while a scan or a recording is running; nothing leaves the tab
           - key: Permissions-Policy
-            value: camera=(self), microphone=(), geolocation=(), payment=()
+            value: camera=(self), microphone=(self), geolocation=(), payment=()
           - key: Strict-Transport-Security
             value: max-age=31536000; includeSubDomains
       - pattern: '/assets/**'
