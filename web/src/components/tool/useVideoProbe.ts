@@ -32,7 +32,8 @@ export function useVideoProbe(file: File | undefined): VideoState {
     probeVideo(file)
       .then((probe) => !cancelled && setState({ for: file, probe }))
       .catch(() => {
-        if (!cancelled) setState({ for: file, error: 'This file could not be read as a video' })
+        if (!cancelled)
+          setState({ for: file, error: 'This file could not be read as a video or a sound file' })
       })
     return () => {
       cancelled = true

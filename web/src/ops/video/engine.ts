@@ -6,6 +6,7 @@ import {
   type VideoCodec,
   type VideoContainer,
 } from './compatibility'
+import type { AudioSample, VideoSample } from 'mediabunny'
 
 /**
  * Video work, done by the browser's own encoder.
@@ -102,9 +103,19 @@ export interface VideoRunOptions {
      * one generation of quality, but some upload forms ignore the flag.
      */
     bakeTransform?: boolean
+    /** the part of the picture to keep, in pixels of the upright frame; sides must be even */
+    crop?: { left: number; top: number; width: number; height: number }
+    /** sees every decoded frame; return it retimed, or null to drop it */
+    process?: (sample: VideoSample) => VideoSample | null
     discard?: boolean
   }
-  audio?: { codec?: AudioCodec; bitrate?: number; discard?: boolean }
+  audio?: {
+    codec?: AudioCodec
+    bitrate?: number
+    discard?: boolean
+    /** sees every decoded chunk of sound; must keep its sample rate and channel count */
+    process?: (sample: AudioSample) => AudioSample | null
+  }
   trim?: { start?: number; end?: number }
   /**
    * Write an MP3 instead of the container: sound only. No browser ships an MP3
@@ -182,36 +193,54 @@ export async function runConversion(file: File, options: VideoRunOptions): Promi
 
   const wantsVideo = !options.video?.discard && !options.mp3
 
-  const conversion = await Conversion.init({
-    input,
-    output,
-    video: !wantsVideo
-      ? { discard: true }
-      : {
-          codec: resolveVideoCodec(options.container, options.video?.codec),
-          width: options.video?.width,
-          height: options.video?.height,
-          // both sides given means a box, and a box needs a rule for filling it;
-          // ours are worked out from the source ratio, so nothing is letterboxed
-          ...(options.video?.width && options.video?.height ? { fit: 'contain' as const } : {}),
-          rotate: options.video?.rotate,
-          flip: options.video?.flip,
-          allowTransformationMetadata: !options.video?.bakeTransform,
-          // a bare number is read as a quality *level*; the bitrate needs naming
-          ...(options.video?.bitrate
-            ? { quality: new Quality({ bitrate: options.video.bitrate }) }
-            : {}),
-        },
-    audio: options.audio?.discard
-      ? { discard: true }
-      : {
-          codec: options.mp3 ? 'mp3' : resolveAudioCodec(options.container, options.audio?.codec),
-          ...(options.audio?.bitrate
-            ? { quality: new Quality({ bitrate: options.audio.bitrate }) }
-            : {}),
-        },
-    trim: options.trim,
-  })
+  let conversion: Awaited<ReturnType<typeof Conversion.init>>
+  try {
+    conversion = await Conversion.init({
+      input,
+      output,
+      video: !wantsVideo
+        ? { discard: true }
+        : {
+            codec: resolveVideoCodec(options.container, options.video?.codec),
+            width: options.video?.width,
+            height: options.video?.height,
+            // both sides given means a box, and a box needs a rule for filling it;
+            // ours are worked out from the source ratio, so nothing is letterboxed
+            ...(options.video?.width && options.video?.height ? { fit: 'contain' as const } : {}),
+            rotate: options.video?.rotate,
+            flip: options.video?.flip,
+            ...(options.video?.crop ? { crop: options.video.crop } : {}),
+            ...(options.video?.process ? { process: options.video.process } : {}),
+            allowTransformationMetadata: !options.video?.bakeTransform,
+            // a bare number is read as a quality *level*; the bitrate needs naming
+            ...(options.video?.bitrate
+              ? { quality: new Quality({ bitrate: options.video.bitrate }) }
+              : {}),
+          },
+      audio: options.audio?.discard
+        ? { discard: true }
+        : {
+            codec: options.mp3 ? 'mp3' : resolveAudioCodec(options.container, options.audio?.codec),
+            ...(options.audio?.process ? { process: options.audio.process } : {}),
+            ...(options.audio?.bitrate
+              ? { quality: new Quality({ bitrate: options.audio.bitrate }) }
+              : {}),
+          },
+      trim: options.trim,
+    })
+  } catch (err) {
+    // the container could not be opened at all; the library's own wording
+    // ("unsupported or unrecognizable format") does not say what to do next
+    if (err instanceof Error && /unsupported|unrecognizable|invalid/i.test(err.message)) {
+      throw new VideoEngineError(
+        'undecodable',
+        options.mp3
+          ? 'This file could not be opened as audio or video. It may be damaged, or in a format this browser cannot read.'
+          : 'This file could not be opened as a video. It may be damaged, or use a format this browser cannot read; an MP4 from a phone or camera usually works.',
+      )
+    }
+    throw err
+  }
 
   const dropped = conversion.discardedTracks
     .filter((track) => track.reason !== 'discarded_by_user')
