@@ -1,7 +1,13 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { Panel } from '@/components/console/Panel'
 
 export function NotFound() {
+  // the tab should not keep the last page's name over a page that is not there
+  useEffect(() => {
+    document.title = 'Not found | Klyro'
+  }, [])
+
   return (
     <Panel label="404 · Not found" className="mx-auto max-w-xl">
       <p className="mt-4 font-sans text-sm text-soft">

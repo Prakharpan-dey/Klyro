@@ -1,18 +1,41 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { cn } from '@/lib/utils'
-import { toolGroups, tools, type Tool } from '@/tools/registry'
+import { categoryLabel, findTool, sections, tools, type Tool } from '@/tools/registry'
 
 /**
  * The tool list, always in reach.
  *
- * Fifty-six tools in eight groups is more than a page of list, so the filter
- * box does the work collapsible sections would otherwise do: one keystroke
- * takes it to a handful, and nothing has to remember which section was open.
+ * A hundred-odd tools is several screens of list, so each section folds. The
+ * one holding the tool you are on opens by itself; the rest stay as you left
+ * them. Typing in the filter ignores the folds and shows every match flat.
  */
 
+const OPEN_KEY = 'klyro.rail.open'
+
+function readOpen(): string[] {
+  try {
+    const raw = localStorage.getItem(OPEN_KEY)
+    const list: unknown = raw ? JSON.parse(raw) : null
+    return Array.isArray(list) ? list.filter((v): v is string => typeof v === 'string') : []
+  } catch {
+    // private mode or a hand-edited value: start folded rather than fail
+    return []
+  }
+}
+
+function writeOpen(list: string[]) {
+  try {
+    localStorage.setItem(OPEN_KEY, JSON.stringify(list))
+  } catch {
+    // storage full or blocked; the folds just will not survive a reload
+  }
+}
+
 function matches(tool: Tool, query: string): boolean {
-  return `${tool.title} ${tool.summary} ${tool.code}`.toLowerCase().includes(query)
+  return `${tool.title} ${tool.summary} ${tool.code} ${categoryLabel[tool.category]}`
+    .toLowerCase()
+    .includes(query)
 }
 
 function itemClass({ isActive }: { isActive: boolean }): string {
@@ -55,6 +78,23 @@ export function ToolNavBody() {
   const q = query.trim().toLowerCase()
   const found = q ? tools.filter((tool) => matches(tool, q)) : []
 
+  const current = findTool(slug)?.category
+  const [open, setOpen] = useState<string[]>(() => {
+    const list = readOpen()
+    return current && !list.includes(current) ? [...list, current] : list
+  })
+  // arriving on a tool opens its section, without closing anything else; done
+  // while rendering, so the rail never paints a frame with it shut
+  const [seen, setSeen] = useState(current)
+  if (current !== seen) {
+    setSeen(current)
+    if (current && !open.includes(current)) setOpen([...open, current])
+  }
+  useEffect(() => writeOpen(open), [open])
+
+  const toggle = (id: string) =>
+    setOpen((list) => (list.includes(id) ? list.filter((v) => v !== id) : [...list, id]))
+
   return (
     <>
       <div className="flex items-baseline justify-between gap-2 border-b border-line px-3 py-[11px]">
@@ -85,17 +125,62 @@ export function ToolNavBody() {
             <p className="px-3 py-4 font-sans text-[12px] text-faint">Nothing matches “{query}”.</p>
           )
         ) : (
-          toolGroups.map((section) => (
-            <div key={section.group}>
-              <div className="flex items-center gap-2 px-3 pt-4 pb-1.5">
-                <span className="label text-faint">{section.group}</span>
-                <span className="h-px flex-1 bg-line-soft" aria-hidden />
+          sections.map((section) => {
+            const isOpen = open.includes(section.id)
+            const showGroups = section.groups.length > 1
+            return (
+              <div key={section.id} className="border-b border-line-soft">
+                <button
+                  type="button"
+                  onClick={() => toggle(section.id)}
+                  aria-expanded={isOpen}
+                  aria-controls={`rail-${section.id}`}
+                  className="flex w-full items-center gap-2 px-3 py-2.5 text-left transition-colors hover:bg-accent"
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'readout w-2.5 text-[9px] text-faint transition-transform',
+                      isOpen && 'rotate-90',
+                    )}
+                  >
+                    ▸
+                  </span>
+                  <span
+                    className={cn(
+                      'flex-1 font-sans text-[12.5px] font-medium',
+                      section.id === current ? 'text-foreground' : 'text-soft',
+                    )}
+                  >
+                    {section.label}
+                  </span>
+                  <span className="readout text-[10px] text-faint">{section.tools.length}</span>
+                </button>
+                {isOpen && (
+                  <div id={`rail-${section.id}`} className="pb-2">
+                    {section.groups.map((g) => (
+                      <div key={g.group}>
+                        {showGroups && (
+                          <div className="flex items-center gap-2 px-3 pt-2.5 pb-1">
+                            <span className="label text-faint">{g.group}</span>
+                            <span className="h-px flex-1 bg-line-soft" aria-hidden />
+                          </div>
+                        )}
+                        {g.tools.map((tool) => (
+                          <ToolLink
+                            key={tool.slug}
+                            tool={tool}
+                            // a cross-listed tool is "here" only in its own section
+                            active={tool.slug === slug && tool.category === section.id}
+                          />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-              {section.tools.map((tool) => (
-                <ToolLink key={tool.slug} tool={tool} active={tool.slug === slug} />
-              ))}
-            </div>
-          ))
+            )
+          })
         )}
       </div>
     </>

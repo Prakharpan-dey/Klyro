@@ -3,7 +3,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { WorkspaceProvider } from '@/features/workspace/WorkspaceContext'
-import { Home } from '@/pages/Home'
+import { Home, SectionPage } from '@/pages/Home'
 import { Landing } from '@/pages/Landing'
 import { NotFound } from '@/pages/NotFound'
 import { Privacy } from '@/pages/Privacy'
@@ -18,6 +18,7 @@ export default function App() {
             <Route index element={<Landing />} />
             <Route element={<AppShell />}>
               <Route path="console" element={<Home />} />
+              <Route path="tools/section/:section" element={<SectionPage />} />
               <Route path="tools/:slug" element={<ToolPage />} />
               <Route path="privacy" element={<Privacy />} />
               <Route path="*" element={<NotFound />} />

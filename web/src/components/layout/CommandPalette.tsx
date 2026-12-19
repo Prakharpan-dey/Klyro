@@ -9,7 +9,7 @@ import {
   CommandList,
   CommandShortcut,
 } from '@/components/ui/command'
-import { toolGroups, tools } from '@/tools/registry'
+import { sections, toolGroups, tools } from '@/tools/registry'
 
 interface CommandPaletteProps {
   open: boolean
@@ -58,7 +58,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
       onCloseAutoFocus={restoreFocus}
       /*
        * The shared dialog is sized for a short menu: sm:max-w-sm wraps these titles
-       * onto two lines and truncates the summaries to nothing. Fifty-six tools with a
+       * onto two lines and truncates the summaries to nothing. A hundred tools with a
        * one-line description each need the width, and sitting high leaves room for a
        * list deep enough to scan.
        */
@@ -68,12 +68,16 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
       <CommandList className="max-h-[min(66vh,560px)]">
         <CommandEmpty>No matching tool.</CommandEmpty>
         {/* same sections as the rail, so the two ways in agree on one taxonomy */}
-        {toolGroups.map((section) => (
-          <CommandGroup key={section.group} heading={`${section.group} · ${section.tools.length}`}>
-            {section.tools.map((t) => (
+        {toolGroups.map(({ section, group, tools: list }) => (
+          <CommandGroup
+            key={`${section.id}/${group}`}
+            heading={`${group === section.label ? group : `${section.label} · ${group}`} · ${list.length}`}
+          >
+            {list.map((t) => (
               <CommandItem
                 key={t.slug}
-                value={`${t.title} ${t.summary} ${t.code}`}
+                // the section id keeps a cross-listed tool's two rows apart
+                value={`${t.title} ${t.summary} ${t.code} ${section.label} ${section.id}`}
                 onSelect={() => go(`/tools/${t.slug}`)}
               >
                 <span className="shrink-0 font-sans text-[13px] text-foreground sm:w-[10.5rem]">
@@ -94,9 +98,24 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
               All tools
             </span>
             <span className="hidden min-w-0 flex-1 truncate text-faint sm:block">
-              Every one of the {tools.length}, by group
+              Every one of the {tools.length}, by section
             </span>
           </CommandItem>
+          {sections.map((s) => (
+            <CommandItem
+              key={s.id}
+              value={`${s.term} section`}
+              onSelect={() => go(`/tools/section/${s.id}`)}
+            >
+              <span className="shrink-0 font-sans text-[13px] text-foreground sm:w-[10.5rem]">
+                {s.term}
+              </span>
+              <span className="hidden min-w-0 flex-1 truncate text-faint sm:block">{s.blurb}</span>
+              <CommandShortcut className="shrink-0 whitespace-nowrap">
+                {s.tools.length}
+              </CommandShortcut>
+            </CommandItem>
+          ))}
           <CommandItem onSelect={() => go('/privacy')}>
             <span className="shrink-0 font-sans text-[13px] text-foreground sm:w-[10.5rem]">
               How privacy works

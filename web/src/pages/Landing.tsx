@@ -163,7 +163,7 @@ export function Landing() {
           <div className="mt-4 border border-line bg-card p-4 sm:p-6">
             <Dropzone
               onFiles={stage}
-              hint="Images, PDFs and video. They are staged in this tab and go nowhere else."
+              hint="PDFs, images, video, audio or any other file. They are staged in this tab and go nowhere else."
             />
             <p className="mt-3 font-sans text-[12.5px] text-dim">
               Drop a file and you get the tools that can take it, with the file already in them.
@@ -207,8 +207,8 @@ export function Landing() {
         <section>
           <SectionRule>Everything in the box</SectionRule>
           <div className="mt-5 grid gap-px bg-line-soft sm:grid-cols-2 lg:grid-cols-4">
-            {toolGroups.map(({ group, tools: list }) => (
-              <div key={group} className="bg-panel p-5">
+            {toolGroups.map(({ section, group, tools: list }) => (
+              <div key={`${section.id}/${group}`} className="bg-panel p-5">
                 <div className="flex items-baseline justify-between gap-2">
                   <h3 className="label text-[10px] text-foreground">{group}</h3>
                   <span className="readout text-[10px] text-primary">{list.length}</span>
@@ -225,8 +225,13 @@ export function Landing() {
                     </li>
                   ))}
                   {list.length > 5 && (
-                    <li className="readout px-2 pt-2 text-[10px] text-faint">
-                      +{list.length - 5} more
+                    <li>
+                      <Link
+                        to={`/tools/section/${section.id}`}
+                        className="readout block px-2 pt-2 text-[10px] text-faint hover:text-primary"
+                      >
+                        +{list.length - 5} more
+                      </Link>
                     </li>
                   )}
                 </ul>

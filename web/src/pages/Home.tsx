@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
-import { PAGE_SEO } from '@/lib/seo'
+import { Link, NavLink, useParams } from 'react-router'
+import { PAGE_SEO, sectionSeo } from '@/lib/seo'
 import { useDocumentMeta } from '@/lib/useDocumentMeta'
 import { Dropzone } from '@/components/console/Dropzone'
 import { describeMeta } from '@/components/console/describeMeta'
@@ -9,18 +9,30 @@ import { Panel, ReadoutRow } from '@/components/console/Panel'
 import { useTelemetry } from '@/features/telemetry/useTelemetry'
 import { useWorkspace } from '@/features/workspace/useWorkspace'
 import { matchesAccept } from '@/lib/fileMeta'
-import { toolGroups, tools, type Tool } from '@/tools/registry'
+import { cn } from '@/lib/utils'
+import {
+  categoryLabel,
+  findSection,
+  sections,
+  tools,
+  type Section,
+  type Tool,
+} from '@/tools/registry'
+import { NotFound } from './NotFound'
 
 /**
  * Every tool on one page.
  *
  * Files dropped on the landing page arrive here staged, and the list narrows to
  * the tools that can take them, so "I have three PDFs" becomes a short list
- * instead of eighty names. Opening a tool carries the staged files in with it.
+ * instead of a hundred names. Opening a tool carries the staged files in with it.
+ *
+ * The same page, scoped to one section, is that section's own page
+ * (/tools/section/audio): one list to keep right instead of two.
  */
 
 function matches(tool: Tool, query: string): boolean {
-  return `${tool.title} ${tool.summary} ${tool.code} ${tool.group} ${tool.slug.replace(/-/g, ' ')}`
+  return `${tool.title} ${tool.summary} ${tool.code} ${tool.group} ${categoryLabel[tool.category]} ${tool.slug.replace(/-/g, ' ')}`
     .toLowerCase()
     .includes(query)
 }
@@ -46,7 +58,29 @@ function ToolTile({ tool }: { tool: Tool }) {
   )
 }
 
-function DirectoryPanel() {
+function SectionChips({ current }: { current?: Section }) {
+  const chip = (active: boolean) =>
+    cn(
+      'readout border px-2.5 py-1.5 text-[10px] transition-colors',
+      active
+        ? 'border-primary bg-primary/12 text-foreground'
+        : 'border-line-soft text-dim hover:border-line-strong hover:text-foreground',
+    )
+  return (
+    <nav aria-label="Tool sections" className="mt-5 flex flex-wrap gap-1.5">
+      <Link to="/console" className={chip(!current)} aria-current={current ? undefined : 'page'}>
+        All · {tools.length}
+      </Link>
+      {sections.map((s) => (
+        <NavLink key={s.id} to={`/tools/section/${s.id}`} className={chip(s.id === current?.id)}>
+          {s.label} · {s.tools.length}
+        </NavLink>
+      ))}
+    </nav>
+  )
+}
+
+function DirectoryPanel({ section }: { section?: Section }) {
   const { files } = useWorkspace()
   const [query, setQuery] = useState('')
   const [showAll, setShowAll] = useState(false)
@@ -56,10 +90,18 @@ function DirectoryPanel() {
   const narrowed = files.length > 0 && !showAll
   const keep = (tool: Tool) => (!q || matches(tool, q)) && (!narrowed || fitting(tool))
 
-  const sections = toolGroups
-    .map((section) => ({ ...section, tools: section.tools.filter(keep) }))
-    .filter((section) => section.tools.length > 0)
-  const shown = sections.reduce((n, section) => n + section.tools.length, 0)
+  const scope = section ? [section] : sections
+  const pool = section ? section.tools : tools
+  const shownSections = scope
+    .map((s) => ({
+      ...s,
+      groups: s.groups
+        .map((g) => ({ ...g, tools: g.tools.filter(keep) }))
+        .filter((g) => g.tools.length > 0),
+    }))
+    .filter((s) => s.groups.length > 0)
+  // a tool listed in two sections is still one tool
+  const shown = new Set(shownSections.flatMap((s) => s.groups.flatMap((g) => g.tools))).size
 
   return (
     <Panel
@@ -68,25 +110,32 @@ function DirectoryPanel() {
       className="px-6 py-[26px]"
       meta={
         <span className="text-primary">
-          {shown === tools.length ? tools.length : `${shown} of ${tools.length}`}
+          {shown === pool.length ? pool.length : `${shown} of ${pool.length}`}
         </span>
       }
     >
       <h1 className="mt-4 font-sans text-[30px] leading-[1.06] font-medium tracking-[-0.035em] text-foreground sm:text-[38px]">
-        All tools
+        {section ? section.term : 'All tools'}
       </h1>
       <p className="mt-3.5 max-w-[52ch] font-sans text-[14.5px] leading-relaxed text-pretty text-soft">
-        {tools.length} tools for images, PDFs and video. Each one runs in this tab, and nothing you
-        give it is sent anywhere.
+        {section
+          ? `${section.blurb} ${plural(section.tools.length, 'tool')}, each running in this tab. Nothing you give them is sent anywhere.`
+          : `${tools.length} tools for PDFs, images, video, audio and files. Each one runs in this tab, and nothing you give it is sent anywhere.`}
       </p>
+
+      <SectionChips current={section} />
 
       <input
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search: compress, merge, heic, sign…"
+        placeholder={
+          section
+            ? `Search ${section.label.toLowerCase()} tools…`
+            : 'Search: compress, merge, heic, sign…'
+        }
         aria-label="Search tools"
-        className="mt-6 h-11 w-full border border-primary bg-sunken px-3.5 font-mono text-[13px] text-foreground shadow-[0_0_0_3px_rgba(77,184,255,.1)] outline-none placeholder:text-faint focus:shadow-[0_0_0_3px_rgba(77,184,255,.25)]"
+        className="mt-5 h-11 w-full border border-primary bg-sunken px-3.5 font-mono text-[13px] text-foreground shadow-[0_0_0_3px_rgba(77,184,255,.1)] outline-none placeholder:text-faint focus:shadow-[0_0_0_3px_rgba(77,184,255,.25)]"
       />
 
       {files.length > 0 && (
@@ -104,19 +153,36 @@ function DirectoryPanel() {
         </p>
       )}
 
-      {sections.length ? (
-        <div className="mt-6 flex flex-col gap-7">
-          {sections.map((section) => (
-            <section key={section.group} aria-label={section.group}>
-              <h2 className="label">
-                {section.group}{' '}
-                <span className="readout text-[10px] text-faint">{section.tools.length}</span>
-              </h2>
-              <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">
-                {section.tools.map((tool) => (
-                  <ToolTile key={tool.slug} tool={tool} />
-                ))}
-              </div>
+      {shownSections.length ? (
+        <div className="mt-6 flex flex-col gap-9">
+          {shownSections.map((s) => (
+            <section key={s.id} aria-label={s.label} className="flex flex-col gap-5">
+              {!section && (
+                <h2 className="flex items-baseline gap-2 border-b border-line-soft pb-2 font-sans text-[17px] font-medium tracking-[-0.01em] text-foreground">
+                  <Link to={`/tools/section/${s.id}`} className="hover:text-primary">
+                    {s.label}
+                  </Link>
+                  <span className="readout text-[10px] text-faint">
+                    {s.groups.reduce((n, g) => n + g.tools.length, 0)}
+                  </span>
+                </h2>
+              )}
+              {s.groups.map((g) => (
+                <div key={g.group}>
+                  {/* a section with one heading named after itself needs no second label */}
+                  {(s.groups.length > 1 || g.group !== s.label) && (
+                    <h3 className="label">
+                      {g.group}{' '}
+                      <span className="readout text-[10px] text-faint">{g.tools.length}</span>
+                    </h3>
+                  )}
+                  <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">
+                    {g.tools.map((tool) => (
+                      <ToolTile key={tool.slug} tool={tool} />
+                    ))}
+                  </div>
+                </div>
+              ))}
             </section>
           ))}
         </div>
@@ -195,12 +261,13 @@ function TelemetryPanel() {
   )
 }
 
-export function Home() {
-  useDocumentMeta(PAGE_SEO['/console'])
+function Directory({ section }: { section?: Section }) {
+  useDocumentMeta(section ? sectionSeo(section) : PAGE_SEO['/console'])
 
   return (
     <div className="grid grid-cols-1 items-start gap-3.5 xl:grid-cols-[minmax(0,1fr)_300px]">
-      <DirectoryPanel />
+      {/* keyed so moving between sections starts with a clean search box */}
+      <DirectoryPanel key={section?.id ?? 'all'} section={section} />
       {/* its own column, so the long tool list cannot stretch the rows beside it */}
       <div className="flex flex-col gap-3.5 xl:sticky xl:top-3.5">
         <IntakePanel />
@@ -208,4 +275,15 @@ export function Home() {
       </div>
     </div>
   )
+}
+
+export function Home() {
+  return <Directory />
+}
+
+export function SectionPage() {
+  const section = findSection(useParams().section)
+  // the hook inside Directory must not run for a section that does not exist
+  if (!section) return <NotFound />
+  return <Directory key={section.id} section={section} />
 }
