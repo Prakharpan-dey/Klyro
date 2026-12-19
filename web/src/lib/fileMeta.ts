@@ -44,6 +44,19 @@ const EXTENSIONS: Record<string, RegExp> = {
   'image/heic': /\.heic$/i,
   'image/heif': /\.heif$/i,
   'image/svg+xml': /\.svg$/i,
+  // some systems and some drag sources label these application/octet-stream;
+  // the decoders sniff the bytes, so the name is enough to let them in
+  'image/jpeg': /\.(jpe?g|jfif)$/i,
+  'image/png': /\.png$/i,
+  'image/webp': /\.webp$/i,
+  'image/bmp': /\.bmp$/i,
+  'image/avif': /\.avif$/i,
+  'image/gif': /\.gif$/i,
+  'video/mp4': /\.mp4$/i,
+  'video/webm': /\.webm$/i,
+  'video/quicktime': /\.mov$/i,
+  'video/x-matroska': /\.mkv$/i,
+  'video/x-m4v': /\.m4v$/i,
   // Windows often reports these with an empty or odd type
   'audio/mpeg': /\.mp3$/i,
   'audio/mp4': /\.m4a$/i,
@@ -55,6 +68,7 @@ const EXTENSIONS: Record<string, RegExp> = {
 
 export function matchesAccept(file: File, accept: string[]): boolean {
   return accept.some((a) => {
+    if (a === '*/*') return true
     if (a.endsWith('/*')) return file.type.startsWith(a.slice(0, -1))
     // some systems hand over PDFs with an empty mime type
     if (a === 'application/pdf') return kindOf(file) === 'pdf'
@@ -99,6 +113,17 @@ export async function readMeta(file: File): Promise<FileMeta> {
       meta.videoCodec = probe.videoCodec
     } catch {
       // unreadable container; the tool will say so when it runs
+    }
+  } else if (
+    /^audio\//.test(file.type) ||
+    /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i.test(file.name)
+  ) {
+    // sound files get their length shown in the intake row, like a clip does
+    try {
+      const { probeVideo } = await import('@/ops/video/probe')
+      meta.durationSec = (await probeVideo(file)).durationSec
+    } catch {
+      // unreadable; the tool says so when it decodes
     }
   } else if (meta.kind === 'pdf') {
     try {
