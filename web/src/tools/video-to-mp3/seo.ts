@@ -1,0 +1,9 @@
+import type { ToolSeo } from '../types'
+
+export const seo: ToolSeo = {
+  title: 'Video to MP3 — convert MP4 and audio, no upload | Klyro',
+  description:
+    'Turn the sound of an MP4, MOV or WebM into an MP3, or convert WAV, M4A, OGG and FLAC, at 128, 192 or 320 kbps. Trim it first if you like. In your browser.',
+  about:
+    'Pull the audio out of a recording, a lecture or a voice note and get an MP3 that plays on anything. Choose the bitrate, and trim to just the part you want before saving. The encoder runs inside this tab, so the recording never leaves your device.',
+}

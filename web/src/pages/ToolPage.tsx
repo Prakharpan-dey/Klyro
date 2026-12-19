@@ -2,11 +2,12 @@ import { Suspense } from 'react'
 import { useParams } from 'react-router'
 import { toolSeo } from '@/lib/seo'
 import { useDocumentMeta } from '@/lib/useDocumentMeta'
+import { useToolSeo } from '@/lib/useToolSeo'
 import { findTool } from '@/tools/registry'
 import { NotFound } from './NotFound'
 
 function ToolView({ tool }: { tool: NonNullable<ReturnType<typeof findTool>> }) {
-  useDocumentMeta(toolSeo(tool))
+  useDocumentMeta(toolSeo(tool, useToolSeo(tool.slug)))
 
   return (
     <Suspense fallback={<p className="readout p-6 text-dim">Loading {tool.title}…</p>}>

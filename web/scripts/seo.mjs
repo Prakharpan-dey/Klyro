@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
  * Writes the static surface a crawler sees, into dist/ after vite build.
  *
  * Every route in this app is the same index.html with an empty root, so search
- * engines and link previews get one title for fifty-eight URLs. This emits a
+ * engines and link previews get one title for every URL. This emits a
  * real HTML file per route — correct title, description, canonical, social tags
  * and a heading — plus robots.txt and sitemap.xml.
  *
@@ -25,19 +25,44 @@ const OG_IMAGE = `${SITE}/og.png`
 const OG_IMAGE_ALT =
   'Klyro: your files never leave this tab. Counters reading zero off-origin requests and zero file bytes sent.'
 
-/** Reads the string literals out of a meta.ts without importing TypeScript. */
+const unescape = (v) => v?.replace(/\\'/g, "'").replace(/\\\\/g, '\\')
+/** Reads `key: '...'` out of TypeScript source, value allowed on the next line. */
+const literal = (src, key) =>
+  unescape(src.match(new RegExp(`\\b${key}:\\s*\\n?\\s*'((?:[^'\\\\]|\\\\.)*)'`))?.[1])
+
+/** Reads the string literals out of a tool's meta.ts and seo.ts without importing TypeScript. */
 function readMeta(slug) {
-  const src = readFileSync(join(web, 'src/tools', slug, 'meta.ts'), 'utf8')
-  const one = (key) => src.match(new RegExp(`\\b${key}:\\s*'((?:[^'\\\\]|\\\\.)*)'`))?.[1]
-  const unescape = (v) => v?.replace(/\\'/g, "'").replace(/\\\\/g, '\\')
+  const dir = join(web, 'src/tools', slug)
+  const meta = readFileSync(join(dir, 'meta.ts'), 'utf8')
+  let seo = ''
+  try {
+    seo = readFileSync(join(dir, 'seo.ts'), 'utf8')
+  } catch {
+    // a tool without search copy still gets a page, with the plain fallback
+  }
+  const alsoIn = meta.match(/alsoIn:\s*\[([^\]]*)\]/)?.[1].match(/'(\w+)'/g) ?? []
   return {
     slug,
-    title: unescape(one('title')),
-    summary: unescape(one('summary')),
-    seoTitle: unescape(src.match(/seo:\s*\{[\s\S]*?title:\s*'((?:[^'\\]|\\.)*)'/)?.[1]),
-    description: unescape(src.match(/description:\s*\n?\s*'((?:[^'\\]|\\.)*)'/)?.[1]),
-    about: unescape(src.match(/about:\s*\n?\s*'((?:[^'\\]|\\.)*)'/)?.[1]),
+    title: literal(meta, 'title'),
+    summary: literal(meta, 'summary'),
+    category: literal(meta, 'category'),
+    alsoIn: alsoIn.map((q) => q.slice(1, -1)),
+    seoTitle: literal(seo, 'title'),
+    description: literal(seo, 'description'),
+    about: literal(seo, 'about'),
   }
+}
+
+/** The section list, read from the registry so the two never disagree. */
+function readSections() {
+  const src = readFileSync(join(web, 'src/tools/registry.ts'), 'utf8')
+  const list = src.slice(src.indexOf('SECTION_INFO: SectionInfo[] = ['))
+  const out = []
+  const re = /id: '(\w+)',\s*label: '([^']*)',\s*term: '([^']*)',\s*blurb:\s*'((?:[^'\\]|\\.)*)'/g
+  for (const m of list.matchAll(re)) {
+    out.push({ id: m[1], label: unescape(m[2]), term: unescape(m[3]), blurb: unescape(m[4]) })
+  }
+  return out
 }
 
 const tools = readdirSync(join(web, 'src/tools'), { withFileTypes: true })
@@ -53,7 +78,7 @@ const escape = (s) =>
     .replace(/"/g, '&quot;')
 
 /** Swaps the head of the built index.html for this route's own. */
-function render(template, { title, description, path, heading, body, jsonLd }) {
+function render(template, { title, description, path, heading, body, jsonLd, links = [] }) {
   // the trailing slash matters: this has to match the sitemap entry exactly,
   // or Search Console reports the canonical as pointing somewhere else
   const url = `${SITE}${path}`
@@ -99,6 +124,9 @@ function render(template, { title, description, path, heading, body, jsonLd }) {
   const seed =
     `<div style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden">` +
     `<h1>${escape(heading)}</h1><p>${escape(body)}</p>` +
+    (links.length
+      ? `<ul>${links.map((l) => `<li><a href="${l.href}">${escape(l.text)}</a></li>`).join('')}</ul>`
+      : '') +
     `</div>`
   html = html.replace('<div id="root"></div>', `<div id="root">${seed}</div>`)
   return html
@@ -106,10 +134,18 @@ function render(template, { title, description, path, heading, body, jsonLd }) {
 
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
 
+// a section is listed only once it has a tool, matching the app's registry
+const sections = readSections()
+  .map((s) => ({
+    ...s,
+    tools: tools.filter((t) => t.category === s.id || t.alsoIn.includes(s.id)),
+  }))
+  .filter((s) => s.tools.length > 0)
+
 /*
  * Routes are written as <path>.html, not <path>/index.html.
  * Amplify rejects a rewrite whose target puts a wildcard before a slash
- * ("/tools/<*>/index.html"), so the one rule that covers all 56 tools has to
+ * ("/tools/<*>/index.html"), so the one rule that covers every tool has to
  * end in an extension. See amplify-rules.json.
  */
 const write = (path, html) => {
@@ -119,7 +155,7 @@ const write = (path, html) => {
 }
 
 const SITE_DESCRIPTION =
-  '56 image, PDF and video tools that run entirely in your browser. No upload, no account, and a live counter on the page proving nothing left the tab.'
+  'Free PDF, image, video and audio tools that run entirely in your browser. No upload, no account, and a live counter proving nothing left the tab.'
 
 write(
   '/',
@@ -145,12 +181,13 @@ write(
 write(
   '/console',
   render(template, {
-    title: 'All Tools — free PDF, image and video tools | Klyro',
+    title: 'All Tools — free PDF, image, video and audio tools | Klyro',
     description:
-      'Every Klyro tool in one place: merge, compress, convert, sign and edit PDFs, images and video in your browser. Nothing is uploaded, nothing is sent.',
+      'Every Klyro tool in one place: PDFs, images, video, audio and files, all handled in your browser. Nothing is uploaded, nothing is sent.',
     path: '/console',
     heading: 'All tools',
-    body: `${tools.length} tools for images, PDFs and video. Each one runs in your browser, and nothing you give it is sent anywhere.`,
+    body: `${tools.length} tools in one place. Each one runs in your browser, and nothing you give it is sent anywhere.`,
+    links: sections.map((s) => ({ href: `/tools/section/${s.id}`, text: s.term })),
   }),
 )
 
@@ -189,7 +226,39 @@ for (const tool of tools) {
   )
 }
 
-const routes = ['/', '/console', '/privacy', ...tools.map((t) => `/tools/${t.slug}`)]
+for (const section of sections) {
+  const path = `/tools/section/${section.id}`
+  const n = section.tools.length
+  // same wording as sectionSeo() in src/lib/seo.ts; the test there holds it to length
+  write(
+    path,
+    render(template, {
+      title: `${section.term} — free, in your browser | Klyro`,
+      description: `${section.blurb} ${n} free ${n === 1 ? 'tool' : 'tools'} that run in this tab: nothing is uploaded, no account, no watermark.`,
+      path,
+      heading: section.term,
+      body: section.blurb,
+      links: section.tools.map((t) => ({ href: `/tools/${t.slug}`, text: t.title })),
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Klyro', item: SITE },
+          { '@type': 'ListItem', position: 2, name: 'Tools', item: `${SITE}/console` },
+          { '@type': 'ListItem', position: 3, name: section.term, item: `${SITE}${path}` },
+        ],
+      },
+    }),
+  )
+}
+
+const routes = [
+  '/',
+  '/console',
+  '/privacy',
+  ...sections.map((s) => `/tools/section/${s.id}`),
+  ...tools.map((t) => `/tools/${t.slug}`),
+]
 const today = new Date().toISOString().slice(0, 10)
 
 writeFileSync(

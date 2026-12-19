@@ -1,8 +1,24 @@
-export type ToolCategory = 'image' | 'pdf' | 'video'
+/**
+ * The top-level sections of the toolkit. Each one gets a fold in the rail, a
+ * chip on the directory and a page of its own; a section with no tools yet is
+ * simply not shown anywhere.
+ */
+export type ToolCategory =
+  | 'pdf'
+  | 'image'
+  | 'video'
+  | 'audio'
+  | 'files'
+  | 'data'
+  | 'dev'
+  | 'text'
+  | 'design'
+  | 'calc'
+  | 'business'
+  | 'social'
 
-/** Section shown in the tool index; tools within a group share a workflow. */
-export type ToolGroup =
-  'Image' | 'Video' | 'Pages' | 'Stamps' | 'Optimise' | 'Convert' | 'Inspect' | 'Secure'
+/** Heading inside a section; tools within a group share a workflow. */
+export type ToolGroup = string
 
 /**
  * What a search engine and a link preview see.
@@ -28,13 +44,18 @@ export interface ToolMeta {
   summary: string
   category: ToolCategory
   group: ToolGroup
-  /** mime types, `image/*` style wildcards allowed */
+  /** also list the tool in these sections, without moving its page */
+  alsoIn?: ToolCategory[]
+  /** 'none' for tools that start from typed text, a recording or nothing at all */
+  input?: 'files' | 'none'
+  /** mime types, `image/*` style wildcards allowed; empty when input is 'none' */
   accept: string[]
   multiple: boolean
-  seo?: ToolSeo
 }
 
 export const PDF_ACCEPT = ['application/pdf']
+/** For tools that work on bytes, not formats: hashing, zipping, encrypting. */
+export const ANY_ACCEPT = ['*/*']
 export const VIDEO_ACCEPT = [
   'video/mp4',
   'video/webm',

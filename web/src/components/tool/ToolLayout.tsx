@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Dropzone } from '@/components/console/Dropzone'
 import { describeMeta } from '@/components/console/describeMeta'
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { formatBytes, formatDuration } from '@/lib/format'
 import type { useFileJob } from '@/lib/useFileJob'
+import { useToolSeo } from '@/lib/useToolSeo'
 import type { ToolMeta } from '@/tools/types'
 import { ResultList } from './ResultList'
 import { SortableFileList } from './SortableFileList'
@@ -21,6 +22,8 @@ interface ToolLayoutProps {
   runLabel: string
   onRun: () => void
   canRun?: boolean
+  /** false when the tool can run from its settings alone, e.g. typed text */
+  needsFiles?: boolean
   footnote?: ReactNode
   /** let the user drag files into order (merge, images to PDF) */
   sortable?: boolean
@@ -43,6 +46,7 @@ export function ToolLayout({
   runLabel,
   onRun,
   canRun = true,
+  needsFiles = true,
   footnote,
   sortable = false,
   intakeHint,
@@ -52,6 +56,26 @@ export function ToolLayout({
   outputLabel,
 }: ToolLayoutProps) {
   const running = job.status === 'running'
+  const about = useToolSeo(meta.slug)?.about
+
+  // a result belongs to the files that made it: once those change, showing it
+  // under the new ones would read as their output
+  const fileKey = files.files.map((f) => f.id).join('|')
+  // a password-protected PDF is not damaged, and a damaged one is exactly what
+  // Repair is for; everywhere else, say so before the run button sits greyed out
+  const unreadable =
+    meta.slug === 'pdf-repair'
+      ? []
+      : files.files.filter(
+          (f) => f.meta?.kind === 'pdf' && f.meta.pages === undefined && !f.meta.encrypted,
+        )
+  const { reset, status } = job
+  const lastKey = useRef(fileKey)
+  useEffect(() => {
+    if (lastKey.current === fileKey) return
+    lastKey.current = fileKey
+    if (status !== 'running') reset()
+  }, [fileKey, status, reset])
   const pct = job.total ? Math.min(100, Math.round((job.done / job.total) * 100)) : 0
   const totalSize = files.list.reduce((n, f) => n + f.size, 0)
 
@@ -131,6 +155,12 @@ export function ToolLayout({
             hint={intakeHint}
             className="mt-[11px] flex-1"
           />
+          {unreadable.length > 0 && (
+            <p role="alert" className="mt-2 readout text-[10px] text-egress">
+              {unreadable.map((f) => f.file.name).join(', ')} could not be read as a PDF · it may be
+              damaged or not a PDF at all
+            </p>
+          )}
           {files.rejected > 0 && (
             <p className="mt-2 readout text-[10px] text-egress">
               {files.rejected} file{files.rejected === 1 ? '' : 's'} skipped · wrong type for this
@@ -143,9 +173,9 @@ export function ToolLayout({
           <div className="flex flex-col gap-5">{settings}</div>
           {/* the same paragraph the prerendered page carries, so what a search
               result promises and what the tool says are one string */}
-          {meta.seo?.about && (
+          {about && (
             <p className="max-w-[62ch] font-sans text-[12.5px] leading-relaxed text-faint">
-              {meta.seo.about}
+              {about}
             </p>
           )}
           <div className="mt-auto flex flex-col gap-3">
@@ -154,7 +184,7 @@ export function ToolLayout({
             )}
             <Button
               onClick={onRun}
-              disabled={running || !files.files.length || !canRun}
+              disabled={running || (needsFiles && !files.files.length) || !canRun}
               className="h-auto py-3 text-[11.5px] font-semibold tracking-[0.12em]"
             >
               {running ? 'RUNNING…' : runLabel}

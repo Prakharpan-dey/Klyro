@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { categoryLabel, tools, toolGroups } from './registry'
+import { categoryLabel, SECTION_INFO, sections, tools, toolGroups } from './registry'
 
 /**
- * The index is built from a fixed list of group names. A tool whose group is
+ * The index is built from a fixed list of sections. A tool whose section is
  * missing from that list still exists, still has a page, and simply never
  * appears anywhere anyone can click — which is the kind of thing you discover
- * on stage rather than in a diff.
+ * after launch rather than in a diff.
  */
 
 describe('tool registry', () => {
@@ -15,19 +15,42 @@ describe('tool registry', () => {
     expect(missing).toEqual([])
   })
 
+  it('files every tool under its own section', () => {
+    for (const tool of tools) {
+      const home = sections.find((s) => s.id === tool.category)
+      expect(home?.tools, `${tool.slug} is not in ${tool.category}`).toContain(tool)
+    }
+  })
+
+  it('only cross-lists a tool into sections that exist', () => {
+    const known = new Set(SECTION_INFO.map((s) => s.id))
+    for (const tool of tools) {
+      for (const id of tool.alsoIn ?? []) expect(known.has(id), `${tool.slug} → ${id}`).toBe(true)
+    }
+  })
+
   it('has a label for every category', () => {
     for (const tool of tools) expect(categoryLabel[tool.category]).toBeTruthy()
   })
 
-  it('gives every tool its own code', () => {
+  it('gives every tool its own code and slug', () => {
     const codes = tools.map((tool) => tool.code)
     expect(new Set(codes).size).toBe(codes.length)
+    const slugs = tools.map((tool) => tool.slug)
+    expect(new Set(slugs).size).toBe(slugs.length)
   })
 
   it('gives every tool something to accept and something to say', () => {
     for (const tool of tools) {
-      expect(tool.accept.length, `${tool.slug} accepts nothing`).toBeGreaterThan(0)
+      if (tool.input !== 'none') {
+        expect(tool.accept.length, `${tool.slug} accepts nothing`).toBeGreaterThan(0)
+      }
       expect(tool.summary.length, `${tool.slug} has no summary`).toBeGreaterThan(10)
     }
+  })
+
+  it('never uses the slug that section pages live under', () => {
+    // /tools/section/<id> would otherwise sit underneath a tool's own page
+    expect(tools.map((t) => t.slug)).not.toContain('section')
   })
 })
