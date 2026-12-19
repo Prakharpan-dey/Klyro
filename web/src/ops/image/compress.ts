@@ -68,7 +68,11 @@ export async function compressImages(
           sourceSize: file.size,
           width: r.width,
           height: r.height,
-          warning: `${NAMES[params.format]} came out larger than the original ${formatBytes(file.size)}. For a photograph, JPG or WebP will be far smaller.`,
+          // the format was asked for, so the file is still handed over, with why
+          warning:
+            params.format === 'image/png'
+              ? `PNG came out larger than the original ${formatBytes(file.size)}. For a photograph, JPG or WebP will be far smaller.`
+              : `${NAMES[params.format]} came out larger than the original ${formatBytes(file.size)}: the original's own format was already packing it tighter. Keep the original unless you need ${NAMES[params.format]}.`,
         }
       }
 
