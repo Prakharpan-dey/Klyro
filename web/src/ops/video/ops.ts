@@ -135,32 +135,63 @@ export function planCompression(
   }
 }
 
-export function compressVideo(
+/** Encoders treat a bitrate as advice; past this many tries a file is left as it came out. */
+const TARGET_PASSES = 3
+
+export async function compressVideo(
   files: File[],
   params: CompressVideoParams,
   onProgress?: Progress,
   signal?: AbortSignal,
 ): Promise<OutputFile[]> {
-  return each(files, onProgress, signal, async (file, probe) => {
+  const results: OutputFile[] = []
+
+  for (const [index, file] of files.entries()) {
+    onProgress?.(index, files.length, `Reading ${file.name}`)
+    const probe = await probeVideo(file)
     const plan = planCompression(probe, params, file.size)
     const spec = CONTAINERS[params.container]
+    const targetBytes = params.targetMB * 1024 * 1024
+    const aiming = params.mode === 'target' && plan.achievable
 
-    return {
-      name: `${baseName(file.name)}-small.${spec.extension}`,
-      note: plan.achievable
-        ? `${Math.round(plan.videoBps / 1000)} kbps`
-        : `${Math.round(plan.videoBps / 1000)} kbps · as small as it goes`,
-      options: {
+    let videoBps = plan.videoBps
+    let result: Awaited<ReturnType<typeof runConversion>> | undefined
+    for (let pass = 1; pass <= TARGET_PASSES; pass++) {
+      const label = pass > 1 ? `${file.name} · pass ${pass}` : file.name
+      result = await runConversion(file, {
         container: params.container,
         video: {
-          bitrate: plan.videoBps,
+          bitrate: videoBps,
           width: plan.size?.width || undefined,
           height: plan.size?.height || undefined,
         },
         audio: params.muted ? { discard: true } : { bitrate: plan.audioBps },
-      },
+        signal,
+        onFraction: (fraction) =>
+          onProgress?.(index + fraction, files.length, `${label} · ${Math.round(fraction * 100)}%`),
+      })
+      // a hardware encoder can overshoot the bitrate it was given by a fifth;
+      // a size the user typed is a promise, so aim lower and go again
+      if (!aiming || result.blob.size <= targetBytes || videoBps <= 120_000) break
+      videoBps = Math.max(120_000, Math.round(videoBps * (targetBytes / result.blob.size) * 0.95))
     }
-  })
+
+    const blob = result!.blob
+    const over = aiming && blob.size > targetBytes
+    results.push({
+      ...out(file, blob, `${baseName(file.name)}-small.${spec.extension}`, '', result!.dropped),
+      note: plan.achievable
+        ? `${Math.round(videoBps / 1000)} kbps`
+        : `${Math.round(videoBps / 1000)} kbps · as small as it goes`,
+      warning:
+        [...result!.dropped, ...(over ? ['Still a little over the size asked for'] : [])].join(
+          '; ',
+        ) || undefined,
+    })
+  }
+
+  onProgress?.(files.length, files.length, 'Done')
+  return results
 }
 
 export interface TrimVideoParams {
