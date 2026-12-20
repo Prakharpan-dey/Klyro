@@ -9,7 +9,7 @@ vi.mock('@neslinesli93/qpdf-wasm/dist/qpdf.wasm?url', async () => {
 })
 
 const { expandPdf } = await import('./qpdf')
-const { scanPrivacy, stripPdf, verifyStrip } = await import('./privacy')
+const { bytesAsText, scanPrivacy, stripPdf, verifyStrip } = await import('./privacy')
 const { readMetadata } = await import('./metadata')
 const { loadPdf, savePdf } = await import('./load')
 
@@ -176,4 +176,12 @@ describe('verifyStrip', () => {
     const before = await verifyStrip(original, secrets)
     expect(before.leaked).toContain('Registrar Office')
   }, 30_000)
+})
+
+describe('bytesAsText', () => {
+  it('keeps every byte as itself, 0x80-0x9f included', () => {
+    const bytes = Uint8Array.from({ length: 256 }, (_, i) => i)
+    const text = bytesAsText(bytes)
+    expect(Array.from(text, (c) => c.charCodeAt(0))).toEqual(Array.from(bytes))
+  })
 })

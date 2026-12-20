@@ -429,6 +429,19 @@ function encodings(value: string): string[] {
 }
 
 /**
+ * One character per byte, exactly. TextDecoder('latin1') is windows-1252 in
+ * browsers, which turns bytes 0x80-0x9f into other characters, so a name
+ * stored as UTF-16 with such a byte (Bengali, for one) could never be found.
+ */
+export function bytesAsText(bytes: Uint8Array): string {
+  let out = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    out += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  }
+  return out
+}
+
+/**
  * Looks for the values the input recorded inside the finished file. Streams are
  * decompressed first, because a name inside a compressed object would otherwise
  * pass a search that proves nothing.
@@ -442,7 +455,7 @@ export async function verifyStrip(output: File, secrets: string[]): Promise<Stri
     thorough = false
   }
 
-  const text = new TextDecoder('latin1').decode(await searchable.arrayBuffer())
+  const text = bytesAsText(new Uint8Array(await searchable.arrayBuffer()))
   const leaked = secrets.filter((secret) => encodings(secret).some((form) => text.includes(form)))
 
   return {
