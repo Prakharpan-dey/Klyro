@@ -1,5 +1,6 @@
 import {
   DndContext,
+  type Announcements,
   KeyboardSensor,
   PointerSensor,
   closestCenter,
@@ -76,12 +77,35 @@ export function SortableFileList({ files, onMove, onRemove, disabled }: Sortable
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
+  // dnd-kit reads out its own ids by default; a screen reader should hear the
+  // file names and where they ended up
+  const nameOf = (id: string | number) => files.find((f) => f.id === id)?.file.name ?? 'file'
+  const placeOf = (id: string | number) => files.findIndex((f) => f.id === id) + 1
+  const announcements: Announcements = {
+    onDragStart: ({ active }) =>
+      `Picked up ${nameOf(active.id)}, position ${placeOf(active.id)} of ${files.length}.`,
+    onDragOver: ({ active, over }) =>
+      over
+        ? `${nameOf(active.id)} is over position ${placeOf(over.id)} of ${files.length}.`
+        : undefined,
+    onDragEnd: ({ active, over }) =>
+      over
+        ? `${nameOf(active.id)} dropped at position ${placeOf(over.id)} of ${files.length}.`
+        : `${nameOf(active.id)} dropped where it was.`,
+    onDragCancel: ({ active }) => `Moving ${nameOf(active.id)} was cancelled.`,
+  }
+
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     if (over && active.id !== over.id) onMove(String(active.id), String(over.id))
   }
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragEnd={onDragEnd}
+      accessibility={{ announcements }}
+    >
       <SortableContext items={files.map((f) => f.id)} strategy={verticalListSortingStrategy}>
         <div className="flex flex-col gap-[7px]">
           {files.map((f, i) => (
