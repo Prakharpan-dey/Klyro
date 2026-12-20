@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { useToolFiles } from '@/components/tool/useToolFiles'
 import { closePdf, openPdf, renderPage } from '@/ops/pdf/pdfjs'
 import { formatBytes } from '@/lib/format'
+import { useToolSeo } from '@/lib/useToolSeo'
 import { cn } from '@/lib/utils'
 import { meta } from './meta'
 
@@ -17,6 +18,7 @@ export default function ViewPdfTool() {
   const [zoom, setZoom] = useState(1.2)
   const [error, setError] = useState<string>()
   const file = files.list[0]
+  const about = useToolSeo(meta.slug)?.about
 
   useEffect(() => {
     if (!file) return
@@ -30,8 +32,18 @@ export default function ViewPdfTool() {
         setPageCount(doc.numPages)
         setPage(0)
         setError(undefined)
-      } catch {
-        if (!cancelled) setError('This file could not be opened as a PDF')
+      } catch (err) {
+        if (cancelled) return
+        // drop the last document's pages so they do not read as this file's
+        setPageCount(0)
+        setPage(0)
+        holder.current?.replaceChildren()
+        const locked = err instanceof Error && err.name === 'PasswordException'
+        setError(
+          locked
+            ? 'This PDF is locked with a password. Unlock it with Decrypt PDF first, then open the copy here.'
+            : `${file.name} could not be opened as a PDF. It may be damaged, or not a PDF at all.`,
+        )
       }
     })()
 
@@ -47,7 +59,12 @@ export default function ViewPdfTool() {
     let cancelled = false
 
     ;(async () => {
-      const doc = await openPdf(file)
+      let doc: Awaited<ReturnType<typeof openPdf>>
+      try {
+        doc = await openPdf(file)
+      } catch {
+        return // the effect above reports it
+      }
       try {
         const canvas = await renderPage(doc, Math.min(page, doc.numPages - 1), zoom)
         if (cancelled || !holder.current) return
@@ -75,6 +92,11 @@ export default function ViewPdfTool() {
           {meta.title}
         </h1>
         <p className="w-full font-sans text-sm text-soft">{meta.summary}</p>
+        {about && (
+          <p className="w-full max-w-[62ch] font-sans text-[12.5px] leading-relaxed text-faint">
+            {about}
+          </p>
+        )}
       </div>
 
       <Panel

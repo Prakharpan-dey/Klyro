@@ -71,7 +71,7 @@ export default function ScanToPdfTool() {
     job.run(async (progress) => {
       const out = await imagesToPdf(
         files.list,
-        { pageSize, orientation: 'auto', marginMm: pageSize === 'fit' ? 0 : 8, name: 'scan' },
+        { pageSize, orientation: 'auto', marginMm: pageSize === 'fit' ? 0 : 8, name: 'scan.pdf' },
         progress,
       )
       return [out]
