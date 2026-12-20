@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { estimateGifBytes, frameTimes, gifHeight, MAX_GIF_SECONDS } from './gif'
+import { estimateGifBytes, frameTimes, gifDelay, gifHeight, MAX_GIF_SECONDS } from './gif'
 
 describe('frame timing', () => {
   it('takes one frame per tick across the range', () => {
@@ -34,5 +34,17 @@ describe('output size', () => {
 
   it('estimates in proportion to pixels and frames', () => {
     expect(estimateGifBytes(360, 200, 60)).toBe(2 * estimateGifBytes(360, 200, 30))
+  })
+})
+
+describe('gifDelay', () => {
+  it('keeps 12 fps at its true length despite hundredth-second steps', () => {
+    const delays = Array.from({ length: 12 }, (_, i) => gifDelay(i, 12))
+    expect(delays.reduce((a, b) => a + b, 0)).toBe(1000)
+    expect(new Set(delays)).toEqual(new Set([80, 90]))
+  })
+
+  it('stays even where the rate divides cleanly', () => {
+    expect([0, 1, 2].map((i) => gifDelay(i, 10))).toEqual([100, 100, 100])
   })
 })

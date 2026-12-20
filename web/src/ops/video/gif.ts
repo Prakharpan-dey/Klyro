@@ -25,6 +25,15 @@ export interface GifParams {
 }
 
 /** The moments to grab, one per frame, inside the clip and under the cap. */
+/**
+ * How long frame i stays up, in milliseconds. A GIF counts in hundredths of a
+ * second, so 12 fps cannot be one fixed delay; each frame takes the gap between
+ * rounded ideal times, and the animation keeps the clip's length.
+ */
+export function gifDelay(i: number, fps: number): number {
+  return 10 * (Math.round((100 * (i + 1)) / fps) - Math.round((100 * i) / fps))
+}
+
 export function frameTimes(start: number, end: number, fps: number): number[] {
   const span = Math.min(Math.max(0, end - start), MAX_GIF_SECONDS)
   const count = Math.max(1, Math.floor(span * fps + 1e-9))
@@ -53,7 +62,10 @@ export async function videoToGif(
   signal?: AbortSignal,
 ): Promise<OutputFile> {
   if (file.size > MAX_VIDEO_BYTES) {
-    throw new VideoEngineError('too-large', 'This file is over 500 MB. Trim it first, then make the GIF.')
+    throw new VideoEngineError(
+      'too-large',
+      'This file is over 500 MB. Trim it first, then make the GIF.',
+    )
   }
   if (typeof VideoDecoder === 'undefined') {
     throw new VideoEngineError(
@@ -75,7 +87,6 @@ export async function videoToGif(
   // the rotation stored in the file is applied by the sink, so phone clips are upright
   const sink = new CanvasSink(track, { width: params.width })
   const gif = GIFEncoder()
-  const delay = Math.round(1000 / params.fps)
 
   let written = 0
   let size = { width: 0, height: 0 }
@@ -93,7 +104,7 @@ export async function videoToGif(
     const palette = quantize(data, 256)
     gif.writeFrame(applyPalette(data, palette), canvas.width, canvas.height, {
       palette,
-      delay,
+      delay: gifDelay(written, params.fps),
       // only the first frame carries the loop setting; 0 means forever, -1 once
       repeat: params.loop ? 0 : -1,
     })
