@@ -1,6 +1,6 @@
 # Klyro
 
-**A privacy-first file toolkit that runs in your browser.** 80 tools for images, PDFs and video, all of them running inside the browser tab. No upload endpoint, no server, no account, no tracking.
+**A privacy-first file toolkit that runs in your browser.** 101 tools for PDFs, images, video, audio and everyday files, all of them running inside the browser tab. No upload endpoint, no server, no account, no tracking.
 
 [![CI](https://github.com/Prakharpan-dey/Klyro/actions/workflows/ci.yml/badge.svg)](https://github.com/Prakharpan-dey/Klyro/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
@@ -20,18 +20,20 @@ None of that work needs a server. Browsers can already do all of it. Klyro does 
 
 ## Tools
 
-| Group | Tools |
+| Section · group | Tools |
 |---|---|
 | **Image** (9) | Compress to an exact KB target, resize by px, percent or **cm at a chosen DPI** (the 3.5 × 4.5 cm photo forms ask for), convert between JPG, PNG, WebP and AVIF, crop, rotate and flip, watermark, HEIC to JPG, SVG to PNG, and see and remove what a photo records about you |
-| **Video** (8) | Compress to a target size with a live estimate, trim with a scrubbing preview, rotate, resize, convert between MP4 and WebM, mute or extract the audio, save the sound as MP3, turn a clip into a GIF |
-| **Pages** (15) | Merge, split, organize by thumbnail, rotate, delete, extract, reverse, insert blanks, alternate and mix, crop, fix page size, N-up, booklet, divide, overlay |
-| **Stamps** (7) | Edit PDF (add text, pictures, shapes and whiteout), highlight and note, page numbers, watermark, header and footer, Bates numbering, and a signature you draw, type or photograph, then drag onto the page |
-| **Optimise** (6) | Compress to a KB target, rasterize, colour filters, remove blank pages, repair, linearize for fast web view |
-| **Convert** (21) | Word, Excel, CSV, ODT, ODS, EPUB, HTML, RTF, text, images and a ZIP of images to PDF; PDF to Word, Excel, PowerPoint, images and text; images to PowerPoint; extract the images inside a PDF; chunked markdown for an LLM; camera scan; OCR a scan into a searchable PDF |
-| **Inspect** (8) | Compare two PDFs by text and by pixel, view and edit metadata, remove annotations, flatten, fill forms, read aloud, in-page viewer |
-| **Secure** (6) | Redact, privacy check that removes what it finds and then proves it, AES-256 encrypt, decrypt a file you have the password for, sign with a certificate, check an existing signature |
+| **Video** (12) | Compress to a target size with a live estimate, trim with a scrubbing preview, crop to a box or an aspect ratio, speed up or slow down, play backwards, rotate, resize, convert between MP4 and WebM, mute or extract the audio, save the sound as MP3, save frames as images, turn a clip into a GIF |
+| **Audio** (11) | Convert between MP3, WAV, M4A and OGG, trim on a waveform, join with an optional crossfade, split by length or at timestamps, change volume or normalise, fade in and out, change speed, reverse, strip silences, draw the waveform as PNG or SVG, and record from the microphone |
+| **Files** (6) | Make and open zip archives, checksums (MD5, SHA-1/256/384/512, CRC32) with a paste-to-compare, encrypt and decrypt any file with a password (AES-256-GCM), split a large file into parts and join them back |
+| **PDF · Pages** (15) | Merge, split, organize by thumbnail, rotate, delete, extract, reverse, insert blanks, alternate and mix, crop, fix page size, N-up, booklet, divide, overlay |
+| **PDF · Stamps** (7) | Edit PDF (add text, pictures, shapes and whiteout), highlight and note, page numbers, watermark, header and footer, Bates numbering, and a signature you draw, type or photograph, then drag onto the page |
+| **PDF · Optimise** (6) | Compress to a KB target, rasterize, colour filters, remove blank pages, repair, linearize for fast web view |
+| **PDF · Convert** (21) | Word, Excel, CSV, ODT, ODS, EPUB, HTML, RTF, text, images and a ZIP of images to PDF; PDF to Word, Excel, PowerPoint, images and text; images to PowerPoint; extract the images inside a PDF; chunked markdown for an LLM; camera scan; OCR a scan into a searchable PDF |
+| **PDF · Inspect** (8) | Compare two PDFs by text and by pixel, view and edit metadata, remove annotations, flatten, fill forms, read aloud, in-page viewer |
+| **PDF · Secure** (6) | Redact, privacy check that removes what it finds and then proves it, AES-256 encrypt, decrypt a file you have the password for, sign with a certificate, check an existing signature |
 
-Every tool is one click away in the left rail, with a filter that narrows 80 down to a handful as you type, or `Ctrl`/`⌘ K` for the command palette. The *All tools* page lists them by group; drop files on it first and it shows only the tools that can take them, with the files already loaded.
+Every tool is one click away in the left rail, where each section folds away and a filter narrows all 101 down to a handful as you type, or `Ctrl`/`⌘ K` for the command palette. The *All tools* page lists them by section, and each section has a page of its own (`/tools/section/audio`); drop files on it first and it shows only the tools that can take them, with the files already loaded.
 
 Two behaviours worth knowing because most tools get them wrong:
 
@@ -84,7 +86,7 @@ web/                     the app; everything that touches a file lives here
     pdf/                 pdf-lib, pdf.js, qpdf (WASM), tesseract, node-forge
     office/              .docx and .xlsx readers and writers, built on jszip
     video/               WebCodecs via mediabunny
-  src/tools/<slug>/      one folder per tool: meta.ts + Tool.tsx
+  src/tools/<slug>/      one folder per tool: meta.ts + seo.ts + Tool.tsx
   src/components/
     console/             the design system: Panel, Field, Segmented, Dropzone…
     tool/                ToolLayout and the intake/settings/output shell
@@ -99,7 +101,7 @@ The split that matters: **`ops/` never imports React, and components never conta
 
 ## Adding a tool
 
-A tool is a folder. Drop `meta.ts` and `Tool.tsx` into `web/src/tools/<slug>/` and it registers itself — `registry.ts` picks it up with `import.meta.glob`, and it appears in the rail, the command palette and the router with no wiring.
+A tool is a folder. Drop `meta.ts`, `seo.ts` and `Tool.tsx` into `web/src/tools/<slug>/` and it registers itself — `registry.ts` picks it up with `import.meta.glob`, and it appears in the rail, the command palette, its section page, the sitemap and the router with no wiring. `seo.ts` holds the search title, description and about paragraph; it is loaded only when the tool's own page opens, so a hundred tools' worth of copy stays out of the bundle every page downloads.
 
 ```ts
 // web/src/tools/pdf-example/meta.ts
@@ -107,11 +109,11 @@ import { PDF_ACCEPT, type ToolMeta } from '../types'
 
 export const meta: ToolMeta = {
   slug: 'pdf-example',
-  code: 'PDF-49',            // unique; a test fails if it is not
+  code: 'PDF-64',            // unique; a test fails if it is not
   title: 'Example',
   summary: 'One sentence, shown in the rail and the palette.',
-  category: 'pdf',
-  group: 'Pages',            // must exist in toolGroups, or a test fails
+  category: 'pdf',           // the section: pdf, image, video, audio, files, …
+  group: 'Pages',            // a heading inside the section
   accept: PDF_ACCEPT,
   multiple: true,
 }
@@ -163,7 +165,7 @@ Running costs are bandwidth and nothing else, because nothing is processed serve
 ## Testing
 
 ```bash
-cd web && npm test        # 336 tests
+cd web && npm test        # 481 tests
 ```
 
 Tests run in Node, so anything needing a canvas, a worker or WebCodecs is verified by hand in the browser instead. Two of the unit tests exist to catch failures that would otherwise be silent: that every tool reaches the index, and that the third-party engines still export what the code calls.
@@ -208,7 +210,7 @@ Reasonable places to start contributing:
 
 - Presets for common exam and government form requirements, each linked to its official source
 - Offline support with a service worker
-- A frame grab from a video, audio-only compression, merging clips
+- Merging video clips, audio-only compression, a pitch-keeping time stretch
 - Edit bookmarks, deskew crooked scans, split a PDF by size or by bookmark
 - More OCR languages (the build script stages them; adding one is a few lines)
 
