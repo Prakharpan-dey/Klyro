@@ -71,6 +71,15 @@ describe('opendocument spreadsheets', () => {
     expect(table.rows[0]).toEqual(['Asha', 92.5])
   })
 
+  it('keeps the paragraphs of one cell apart', () => {
+    const [table] = readOdsSheets(
+      sheet(
+        '<table:table-cell office:value-type="string"><text:p>first para</text:p><text:p>second para</text:p></table:table-cell>',
+      ),
+    )
+    expect(String(table.rows[0][0]).replace(/\s+/g, ' ')).toBe('first para second para')
+  })
+
   it('expands a repeated cell', () => {
     const [table] = readOdsSheets(
       sheet(

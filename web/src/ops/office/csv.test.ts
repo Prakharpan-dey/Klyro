@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseCsv, parseRows, sniffDelimiter, toCell } from './csv'
-import { LegacyExcelError, readSheets } from './excelToPdf'
+import { excelToPdf, LegacyExcelError, readSheets } from './excelToPdf'
 import { writeWorkbook } from './xlsx'
 
 describe('splitting rows', () => {
@@ -103,5 +103,71 @@ describe('reading a spreadsheet by its bytes', () => {
   it('honours a separator chosen by hand', async () => {
     const [sheet] = await readSheets(new File(['a|b;c'], 'x.csv'), ';')
     expect(sheet.rows[0]).toEqual(['a|b', 'c'])
+  })
+})
+
+describe('awkward input', () => {
+  it('drops control characters but keeps the line breaks', () => {
+    const sheet = parseCsv('a\u0000b,c\r\nd\u0007,e', 'x.csv')
+    expect(sheet.rows).toEqual([
+      ['ab', 'c'],
+      ['d', 'e'],
+    ])
+  })
+
+  it('refuses an empty file instead of writing a blank table', async () => {
+    const params = {
+      pageSize: 'a4',
+      landscape: false,
+      marginMm: 10,
+      size: 9,
+      family: 'sans',
+      header: true,
+      grid: true,
+    } as unknown as Parameters<typeof excelToPdf>[1]
+    await expect(excelToPdf(new File(['\n\n'], 'empty.csv'), params)).rejects.toThrow(/no rows/)
+  })
+
+  it('refuses a picture renamed as a spreadsheet, with a plain message', async () => {
+    const params = {
+      pageSize: 'a4',
+      marginMm: 10,
+      size: 9,
+      family: 'helvetica',
+    } as unknown as Parameters<typeof excelToPdf>[1]
+    const jpeg = new Uint8Array(2048).map((_, i) => (i % 7 === 0 ? 0 : (i * 31) % 256))
+    jpeg.set([0xff, 0xd8, 0xff, 0xe0])
+    await expect(excelToPdf(new File([jpeg], 'photo.csv'), params)).rejects.toThrow(
+      /not a spreadsheet/,
+    )
+    await expect(excelToPdf(new File(['a,b\n1,2'], 'notes.xlsx'), params)).rejects.toThrow(
+      /not a spreadsheet/,
+    )
+  })
+
+  it('draws a quoted cell holding a line break or a tab on one line', async () => {
+    const params = {
+      pageSize: 'a4',
+      marginMm: 10,
+      size: 9,
+      family: 'helvetica',
+    } as unknown as Parameters<typeof excelToPdf>[1]
+    const csv = 'name,note\r\nAsha,"line1\nline2"\r\nBen,"left\tright"\r\n'
+    const out = await excelToPdf(new File([csv], 'notes.csv'), params)
+    expect(out.file.size).toBeGreaterThan(0)
+  })
+
+  it('still reads a CSV with one stray NUL byte', async () => {
+    const params = {
+      pageSize: 'a4',
+      marginMm: 10,
+      size: 9,
+      family: 'helvetica',
+    } as unknown as Parameters<typeof excelToPdf>[1]
+    const out = await excelToPdf(
+      new File(['name,score\nA\u0000sha,91\nRavi,88'], 'marks.csv'),
+      params,
+    )
+    expect(out.file.size).toBeGreaterThan(0)
   })
 })

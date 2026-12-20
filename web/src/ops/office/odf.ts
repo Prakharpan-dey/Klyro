@@ -79,7 +79,9 @@ function cellValue(cell: { attrs: Record<string, string>; inner: string }): Cell
     const n = Number(cell.attrs['office:value'])
     if (Number.isFinite(n)) return n
   }
-  const text = plainText(cell.inner).trim()
+  // pressing Enter in a cell starts a new paragraph; joined bare, the last word
+  // of one would run into the first of the next
+  const text = plainText(cell.inner.replace(/<\/text:p>\s*<text:p\b/g, '</text:p>\n<text:p')).trim()
   return text || null
 }
 

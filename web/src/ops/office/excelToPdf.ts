@@ -54,18 +54,30 @@ export function columnWidths(
   const total = natural.reduce((sum, width) => sum + width, 0)
   if (total <= available) return natural
 
-  // shrink the greedy columns first so short ones stay readable
-  const floor = Math.min(available / count, mmToPt(18))
-  const fixed = natural.map((width) => Math.min(width, floor))
-  const spare = available - fixed.reduce((sum, width) => sum + width, 0)
-  const hungry = natural.map((width, i) => Math.max(0, width - fixed[i]))
-  const hunger = hungry.reduce((sum, width) => sum + width, 0)
-  if (spare <= 0 || hunger === 0) return fixed.map(() => available / count)
-  return fixed.map((width, i) => width + (hungry[i] / hunger) * spare)
+  // one common cap, as high as the page allows: every column narrower than it
+  // keeps its full width, so a column of short numbers is never cut to make
+  // room, and only the widest columns are clipped, all to the same width
+  const sorted = [...natural].sort((a, b) => a - b)
+  let used = 0
+  let cap = available / count
+  for (const [i, width] of sorted.entries()) {
+    const rest = count - i
+    const share = (available - used) / rest
+    if (width > share) {
+      cap = share
+      break
+    }
+    used += width
+  }
+  return natural.map((width) => Math.min(width, cap))
 }
 
 /** Cuts text to what fits, ending in an ellipsis when something was dropped. */
 export function clip(text: string, font: PDFFont, size: number, max: number): string {
+  // a column sized to its text, less its padding, comes back a hair under the
+  // text's own width in floating point; without the allowance every such cell
+  // lost its last character to an ellipsis
+  max += 0.01
   if (!text || font.widthOfTextAtSize(text, size) <= max) return text
   let cut = text
   while (cut.length > 1 && font.widthOfTextAtSize(`${cut}…`, size) > max) {
@@ -73,7 +85,6 @@ export function clip(text: string, font: PDFFont, size: number, max: number): st
   }
   return `${cut}…`
 }
-
 
 export class LegacyExcelError extends Error {
   constructor() {
@@ -97,6 +108,25 @@ export async function readSheets(file: File, delimiter?: Delimiter): Promise<She
 
   if (isZip) return readWorkbook(file)
   if (isOle) throw new LegacyExcelError()
+
+  // past this point the file is read as delimited text, which suits a CSV under
+  // any name; a workbook name, or bytes no text file has, means it is not one
+  const notSheet = new Error(
+    `${file.name} is not a spreadsheet this can read. It may be damaged, or another kind of file renamed.`,
+  )
+  if (/\.(xlsx|xlsm|ods)$/i.test(file.name)) throw notSheet
+  // a stray control byte is an export glitch the parser drops; a file made of
+  // them (a photo, a PDF) is binary
+  const sample = new Uint8Array(await file.slice(0, 4096).arrayBuffer())
+  const control = sample.filter((b) => b < 9 || (b > 13 && b < 32)).length
+  const magic = [
+    [0xff, 0xd8, 0xff], // JPEG
+    [0x89, 0x50, 0x4e, 0x47], // PNG
+    [0x25, 0x50, 0x44, 0x46], // %PDF
+    [0x47, 0x49, 0x46, 0x38], // GIF8
+  ].some((sig) => sig.every((b, i) => sample[i] === b))
+  // a ratio means little in a few dozen bytes, where two stray NULs are already 5%
+  if (magic || (sample.length >= 256 && control / sample.length > 0.05)) throw notSheet
   return [parseCsv(await file.text(), file.name, delimiter)]
 }
 
@@ -106,7 +136,12 @@ export async function excelToPdf(
   onProgress?: Progress,
   delimiter?: Delimiter,
 ): Promise<OutputFile> {
-  return sheetsToPdf(await readSheets(file, delimiter), file, params, onProgress)
+  const sheets = await readSheets(file, delimiter)
+  // a PDF holding only the file's name is not a result anyone wanted
+  if (sheets.every((sheet) => !sheet.rows.length)) {
+    throw new Error(`${file.name} has no rows to put in a table.`)
+  }
+  return sheetsToPdf(sheets, file, params, onProgress)
 }
 
 /**
@@ -136,10 +171,17 @@ export async function sheetsToPdf(
   const rule = rgb(0.75, 0.75, 0.75)
 
   let dropped = 0
+  // a cell is drawn on one line, and the PDF fonts cannot encode a line break
+  // or a tab, so a multi-line note or address reads with spaces instead
   const clean = (value: CellValue) =>
-    stripNonLatin(cellToText(value), (count) => {
-      dropped += count
-    })
+    stripNonLatin(
+      cellToText(value)
+        .replace(/\s*[\r\n\t]+\s*/g, ' ')
+        .trim(),
+      (count) => {
+        dropped += count
+      },
+    )
 
   let pageCount = 0
 

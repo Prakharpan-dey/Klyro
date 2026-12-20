@@ -22,7 +22,10 @@ const CANDIDATES: Delimiter[] = [',', ';', '\t']
  * file full of prose has semicolons in it too, but not the same number per row.
  */
 export function sniffDelimiter(text: string): Delimiter {
-  const lines = text.split(/\r?\n/).filter((line) => line.trim()).slice(0, 10)
+  const lines = text
+    .split(/\r?\n/)
+    .filter((line) => line.trim())
+    .slice(0, 10)
   if (!lines.length) return ','
 
   let best: Delimiter = ','
@@ -121,7 +124,12 @@ export function toCell(raw: string): CellValue {
 }
 
 export function parseCsv(text: string, name: string, delimiter?: Delimiter): Sheet {
-  const clean = text.replace(/^﻿/, '')
+  // control characters are never meant to be read, and the PDF fonts refuse
+  // them outright; tabs and line breaks are kept, they carry the structure
+  const clean = text
+    .replace(/^\uFEFF/, '')
+    // oxlint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
   const rows = parseRows(clean, delimiter ?? sniffDelimiter(clean))
     .map((row) => row.map(toCell))
     // a blank line between rows is not a row
