@@ -111,17 +111,22 @@ async function ocrPdf(
   const doc = await openPdf(file)
   const pages: string[] = []
   const layers: (Uint8Array | null)[] = []
+  const unsure: number[] = []
+  const hadText: number[] = []
   let confidence = 0
 
   try {
     for (let i = 0; i < doc.numPages; i++) {
       report(i, doc.numPages)
+      const existing = await (await doc.getPage(i + 1)).getTextContent()
+      if (existing.items.some((item) => 'str' in item && item.str.trim())) hadText.push(i + 1)
       const canvas = await renderPage(doc, i, params.dpi / 72)
       const result = await engine.read(canvas, params.output === 'searchable')
       canvas.width = 0
       canvas.height = 0
       pages.push(result.text.trim())
       layers.push(result.layer)
+      if (result.text.trim() && result.confidence < SURE_ENOUGH) unsure.push(i + 1)
       confidence += result.confidence
     }
   } finally {
@@ -139,29 +144,98 @@ async function ocrPdf(
     sourceName: file.name,
     sourceSize: file.size,
     note: `${words} words · ${Math.round(confidence / Math.max(1, layers.length))}% sure`,
-    warning: words ? undefined : 'No text was found on these pages.',
+    warning: !words
+      ? 'No text was found on these pages.'
+      : [
+          hadText.length &&
+            `${pageList(hadText)} already had text, so a second, invisible copy was added; a search may find words twice.`,
+          unsure.length &&
+            `${pageList(unsure)} read poorly. If a page is sideways, turn it upright with Rotate PDF first and run this again.`,
+        ]
+          .filter(Boolean)
+          .join(' ') || undefined,
   }
+}
+
+function pageList(pages: number[]): string {
+  if (pages.length === 1) return `Page ${pages[0]}`
+  return pages.length > 6 ? `${pages.length} pages` : `Pages ${pages.join(', ')}`
+}
+
+/** Below this, a read is likely garbage: often a page lying on its side. */
+const SURE_ENOUGH = 60
+
+/** The picture turned a quarter, half or three quarters clockwise, as a JPEG. */
+async function turned(source: Blob, quarters: 1 | 2 | 3): Promise<ArrayBuffer> {
+  const bitmap = await createImageBitmap(source)
+  const sideways = quarters % 2 === 1
+  const canvas = document.createElement('canvas')
+  canvas.width = sideways ? bitmap.height : bitmap.width
+  canvas.height = sideways ? bitmap.width : bitmap.height
+  const ctx = canvas.getContext('2d')!
+  ctx.translate(canvas.width / 2, canvas.height / 2)
+  ctx.rotate((quarters * Math.PI) / 2)
+  ctx.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2)
+  bitmap.close()
+  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', 0.92))
+  canvas.width = 0
+  canvas.height = 0
+  if (!blob) throw new OcrError('This image could not be turned upright')
+  return blob.arrayBuffer()
 }
 
 async function ocrImage(file: File, engine: Recognizer, params: OcrParams): Promise<OutputFile> {
   // The same upright pixels go to the reader and into the PDF. A phone photo
   // is stored sideways with a tag saying so, which a PDF ignores; reading the
   // raw file would also place the words for a picture the page doesn't show.
-  const { bytes, kind } = await embeddableBytes(file).catch(() => {
+  const opened = await embeddableBytes(file).catch(() => {
     throw new OcrError('This image could not be opened')
   })
+  let bytes = opened.bytes
+  let kind = opened.kind
   const upright = new Blob([bytes], { type: kind === 'png' ? 'image/png' : 'image/jpeg' })
+  const wantLayer = params.output === 'searchable'
 
-  const result = await engine.read(upright, params.output === 'searchable')
-  if (params.output === 'text') return textFile(file, [result.text.trim()])
+  let result = await engine.read(upright, wantLayer)
+  let turn = 0
+  // a scan fed in sideways carries no tag to say so and reads as noise; the
+  // other three ways up are tried, and the one that reads best is kept
+  if (result.confidence < SURE_ENOUGH) {
+    for (const quarters of [1, 2, 3] as const) {
+      const candidate = await turned(upright, quarters)
+      const attempt = await engine.read(new Blob([candidate], { type: 'image/jpeg' }), wantLayer)
+      if (attempt.confidence > result.confidence + 10) {
+        result = attempt
+        bytes = candidate
+        kind = 'jpg'
+        turn = quarters
+      }
+    }
+  }
+
+  const turnNote = turn ? ` · turned ${turn * 90}° to read` : ''
+  const unsure =
+    result.confidence < SURE_ENOUGH
+      ? 'The text was hard to read, so expect mistakes. A sharper, straight-on photo reads better.'
+      : undefined
+
+  if (params.output === 'text') {
+    const out = textFile(file, [result.text.trim()])
+    return { ...out, note: `${out.note}${turnNote}`, warning: unsure }
+  }
 
   const { PDFDocument } = await pdfLib()
   const doc = await PDFDocument.create()
   const image = kind === 'png' ? await doc.embedPng(bytes) : await doc.embedJpg(bytes)
 
-  // a pixel becomes a point, which is the scale Tesseract assumes as well
-  const page = doc.addPage([image.width, image.height])
-  page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height })
+  // a phone photo has thousands of pixels a side; one point each would make a
+  // page a metre tall, so the long side is brought down to an A4 page's
+  const scale = Math.min(1, 842 / Math.max(image.width, image.height))
+  const width = image.width * scale
+  const height = image.height * scale
+  const page = doc.addPage([width, height])
+  page.drawImage(image, { x: 0, y: 0, width, height })
+  // the layer is drawn stretched to the page, so the words still land on the pixels
   if (result.layer) await layerOnto(doc, 0, result.layer)
 
   const words = result.text.split(/\s+/).filter(Boolean).length
@@ -169,8 +243,8 @@ async function ocrImage(file: File, engine: Recognizer, params: OcrParams): Prom
     file: await savePdf(doc, `${baseName(file.name)}-searchable.pdf`),
     sourceName: file.name,
     sourceSize: file.size,
-    note: `${words} words · ${Math.round(result.confidence)}% sure`,
-    warning: words ? undefined : 'No text was found in this image.',
+    note: `${words} words · ${Math.round(result.confidence)}% sure${turnNote}`,
+    warning: words ? unsure : 'No text was found in this image.',
   }
 }
 
