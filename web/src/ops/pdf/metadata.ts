@@ -55,7 +55,8 @@ export async function writeMetadata(file: File, fields: PdfMetadata): Promise<Ou
   doc.setTitle(fields.title ?? '')
   doc.setAuthor(fields.author ?? '')
   doc.setSubject(fields.subject ?? '')
-  doc.setKeywords(fields.keywords ? fields.keywords.split(',').map((k) => k.trim()) : [])
+  // stored as typed: pdf-lib joins a list with spaces, which loses the commas
+  doc.setKeywords(fields.keywords?.trim() ? [fields.keywords.trim()] : [])
   doc.setCreator(fields.creator ?? '')
   doc.setProducer(fields.producer ?? '')
   doc.setModificationDate(new Date())
@@ -71,14 +72,16 @@ export async function writeMetadata(file: File, fields: PdfMetadata): Promise<Ou
 /** Empties every document information field and drops the XMP metadata stream. */
 export async function clearMetadata(file: File): Promise<OutputFile> {
   const doc = await loadPdf(file)
-  const { PDFName } = await pdfLib()
-  doc.setTitle('')
-  doc.setAuthor('')
-  doc.setSubject('')
-  doc.setKeywords([])
-  doc.setCreator('')
-  doc.setProducer('')
+  const { PDFName, PDFRef } = await pdfLib()
+  // pdf-lib writes every object it holds, linked or not, so unlinking the
+  // information dictionary would leave its dates (when the file was made) in
+  // the bytes. The objects themselves are deleted, then the links to them.
+  const xmp = doc.catalog.get(PDFName.of('Metadata'))
+  if (xmp instanceof PDFRef) doc.context.delete(xmp)
   doc.catalog.delete(PDFName.of('Metadata'))
+  const info = doc.context.trailerInfo.Info
+  if (info instanceof PDFRef) doc.context.delete(info)
+  delete doc.context.trailerInfo.Info
 
   return {
     file: await savePdf(doc, `${baseName(file.name)}-clean.pdf`),

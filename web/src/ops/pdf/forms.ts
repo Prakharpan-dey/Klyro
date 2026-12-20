@@ -96,12 +96,23 @@ export async function flattenPdf(file: File): Promise<OutputFile> {
   const doc = await loadPdf(file)
   const form = doc.getForm()
   const fields = form.getFields().length
-  if (fields) form.flatten()
+  // nothing to bake in: hand the file back as it came rather than rewritten
+  if (!fields) {
+    return {
+      file: new File([await file.arrayBuffer()], `${baseName(file.name)}-flat.pdf`, {
+        type: 'application/pdf',
+      }),
+      sourceName: file.name,
+      sourceSize: file.size,
+      note: 'no form fields',
+    }
+  }
+  form.flatten()
 
   return {
     file: await savePdf(doc, `${baseName(file.name)}-flat.pdf`),
     sourceName: file.name,
     sourceSize: file.size,
-    note: fields ? `${fields} field(s) flattened` : 'no form fields',
+    note: `${fields} field(s) flattened`,
   }
 }

@@ -373,11 +373,30 @@ export async function removeAnnotations(file: File): Promise<OutputFile> {
   const doc = await loadPdf(file)
   const { PDFName } = await pdfLib()
   doc.getPages().forEach((page) => page.node.delete(PDFName.of('Annots')))
+  // form fields are annotations too; with their widgets gone the field tree
+  // would only keep the old values reachable
+  doc.catalog.delete(PDFName.of('AcroForm'))
+  const name = `${baseName(file.name)}-no-annotations.pdf`
+  const rewritten = await savePdf(doc, name)
+
+  // unlinked is not erased: the notes and link targets stay in the bytes until
+  // the file is rebuilt from what is still reachable
+  let cleaned = rewritten
+  let tidied = true
+  try {
+    cleaned = (await collectGarbagePdf(rewritten)).file
+  } catch {
+    tidied = false
+  }
+
   return {
-    file: await savePdf(doc, `${baseName(file.name)}-no-annotations.pdf`),
+    file: new File([await cleaned.arrayBuffer()], name, { type: 'application/pdf' }),
     sourceName: file.name,
     sourceSize: file.size,
     note: `${doc.getPageCount()} pp`,
+    warning: tidied
+      ? undefined
+      : 'Removed from the pages, but the file could not be rebuilt, so their text may remain in the bytes.',
   }
 }
 

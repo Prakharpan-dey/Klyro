@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts } from 'pdf-lib'
+import { PDFDocument, PDFName, PDFString, StandardFonts } from 'pdf-lib'
 import { describe, expect, it, vi } from 'vitest'
 import { fillForm, flattenPdf, readFormFields } from './forms'
 import { clearMetadata, inspectPdf, metadataToText, writeMetadata } from './metadata'
@@ -61,6 +61,23 @@ describe('metadata', () => {
     expect(report.pages).toBe(2)
   })
 
+  it('leaves no copy of the old dates anywhere in the file', async () => {
+    const doc = await PDFDocument.create()
+    doc.addPage()
+    doc.setCreationDate(new Date('2001-02-03T04:05:06Z'))
+    doc.setAuthor('Registrar Office')
+    const source = new File([(await doc.save()) as BlobPart], 'dated.pdf')
+
+    const out = await clearMetadata(source)
+    const back = await PDFDocument.load(await out.file.arrayBuffer(), { updateMetadata: false })
+    const everything = back.context
+      .enumerateIndirectObjects()
+      .map(([, object]) => object.toString())
+      .join('\n')
+    expect(everything).not.toContain('D:2001')
+    expect(everything).not.toContain('Registrar')
+  })
+
   it('renders a readable report, skipping empty fields', async () => {
     const report = await inspectPdf(await richPdf())
     const text = metadataToText(report, 'marksheet.pdf')
@@ -93,6 +110,28 @@ describe('privacy', () => {
     const scan = await scanPrivacy(out.file)
     expect(scan.findings.find((f) => f.id === 'annotations')?.present).toBe(false)
     expect(scan.report.title).toBe('Semester 4 marksheet')
+  })
+
+  it('erases the notes from the bytes, not just from the page', async () => {
+    const doc = await PDFDocument.create()
+    const page = doc.addPage([300, 300])
+    const note = doc.context.register(
+      doc.context.obj({
+        Type: 'Annot',
+        Subtype: 'Text',
+        Rect: [10, 10, 30, 30],
+        Contents: PDFString.of('Secret sticky note'),
+      }),
+    )
+    page.node.set(PDFName.of('Annots'), doc.context.obj([note]))
+    const source = new File([(await doc.save({ useObjectStreams: false })) as BlobPart], 'n.pdf')
+    expect(new TextDecoder('latin1').decode(await source.arrayBuffer())).toContain('Secret sticky')
+
+    const out = await removeAnnotations(source)
+    expect(out.warning).toBeUndefined()
+    const { expandPdf } = await import('./qpdf')
+    const expanded = await (await expandPdf(out.file)).file.arrayBuffer()
+    expect(new TextDecoder('latin1').decode(expanded)).not.toContain('Secret sticky')
   })
 })
 
