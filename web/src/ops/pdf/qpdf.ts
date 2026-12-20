@@ -1,6 +1,6 @@
 import wasmUrl from '@neslinesli93/qpdf-wasm/dist/qpdf.wasm?url'
 import type { OutputFile } from '../types'
-import { baseName } from './load'
+import { baseName, pdfLib } from './load'
 
 /**
  * qpdf compiled to WebAssembly, used for the things pdf-lib cannot do:
@@ -146,12 +146,61 @@ export async function decryptPdf(file: File, password: string): Promise<OutputFi
 }
 
 export async function repairPdf(file: File): Promise<OutputFile> {
-  return runQpdf({
-    file,
-    args: ['--object-streams=generate'],
-    suffix: '-repaired',
-    failure: 'This file is damaged beyond what qpdf can rebuild',
-  })
+  const failure = 'This file is damaged beyond what can be rebuilt'
+  try {
+    return await runQpdf({
+      file,
+      args: ['--object-streams=generate'],
+      suffix: '-repaired',
+      failure,
+    })
+  } catch (first) {
+    // qpdf's own rebuild of a lost cross-reference table does not run in this
+    // build, so a file whose table or its pointer is broken fails outright.
+    // pdf-lib reads a file object by object, never trusting that table, so it
+    // can recover what qpdf then tidies into a sound file.
+    const rescued = await rebuildByScanning(file)
+    if (!rescued) throw first
+    try {
+      const out = await runQpdf({
+        file: rescued,
+        args: ['--object-streams=generate'],
+        suffix: '-repaired',
+        failure,
+      })
+      return {
+        ...out,
+        file: renamed(out.file, file, '-repaired'),
+        sourceName: file.name,
+        sourceSize: file.size,
+      }
+    } catch {
+      return {
+        file: renamed(rescued, file, '-repaired'),
+        sourceName: file.name,
+        sourceSize: file.size,
+      }
+    }
+  }
+}
+
+function renamed(bytes: File, source: File, suffix: string): File {
+  return new File([bytes], `${baseName(source.name)}${suffix}.pdf`, { type: 'application/pdf' })
+}
+
+/** The document as pdf-lib can piece it together, or null when it has no pages. */
+async function rebuildByScanning(file: File): Promise<File | null> {
+  try {
+    const { PDFDocument } = await pdfLib()
+    const doc = await PDFDocument.load(await file.arrayBuffer(), {
+      throwOnInvalidObject: false,
+      updateMetadata: false,
+    })
+    if (!doc.getPageCount()) return null
+    return new File([(await doc.save()) as BlobPart], file.name, { type: 'application/pdf' })
+  } catch {
+    return null
+  }
 }
 
 export async function linearizePdf(file: File): Promise<OutputFile> {

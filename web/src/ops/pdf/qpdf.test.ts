@@ -101,3 +101,30 @@ describe('linearizePdf', () => {
     expect(out.file.name).toBe('fixture-web.pdf')
   }, 30_000)
 })
+
+describe('repairPdf on a lost cross-reference table', () => {
+  async function broken(objectStreams: boolean, keep = 1): Promise<File> {
+    const doc = await PDFDocument.create()
+    for (let i = 0; i < 3; i++) doc.addPage([200 + i, 300])
+    const text = new TextDecoder('latin1')
+      .decode(await doc.save({ useObjectStreams: objectStreams }))
+      .replace(/startxref\s+\d+/, 'startxref\n999999')
+    const bytes = Uint8Array.from(text, (c) => c.charCodeAt(0))
+    return new File([bytes.slice(0, Math.floor(bytes.length * keep))], 'broken.pdf')
+  }
+
+  it('rebuilds a file whose table pointer is wrong', async () => {
+    for (const streams of [true, false]) {
+      const out = await repairPdf(await broken(streams))
+      expect(out.file.name).toBe('broken-repaired.pdf')
+      const doc = await PDFDocument.load(await out.file.arrayBuffer())
+      expect(doc.getPageCount()).toBe(3)
+    }
+  })
+
+  it('rebuilds a file cut short, from the objects that survived', async () => {
+    const out = await repairPdf(await broken(false, 0.8))
+    const doc = await PDFDocument.load(await out.file.arrayBuffer())
+    expect(doc.getPageCount()).toBeGreaterThan(0)
+  })
+})
