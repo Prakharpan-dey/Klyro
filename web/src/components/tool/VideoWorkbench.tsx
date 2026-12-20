@@ -31,10 +31,17 @@ export function VideoWorkbench({
   const element = videoRef ?? own
   const url = useMemo(() => (file ? URL.createObjectURL(file) : undefined), [file])
 
-  // a clip can be hundreds of megabytes, so the handle goes as soon as it changes
+  // a clip can be hundreds of megabytes, so the handle goes as soon as it
+  // changes. The revoke waits a tick: a remount that comes straight back with
+  // the same URL (StrictMode does exactly that) cancels it instead of leaving
+  // the <video> pointing at nothing.
+  const revoking = useRef<{ url: string; timer: number }>(undefined)
   useEffect(() => {
+    const pending = revoking.current
+    if (pending && pending.url === url) clearTimeout(pending.timer)
     return () => {
-      if (url) URL.revokeObjectURL(url)
+      if (!url) return
+      revoking.current = { url, timer: window.setTimeout(() => URL.revokeObjectURL(url), 0) }
     }
   }, [url])
 
