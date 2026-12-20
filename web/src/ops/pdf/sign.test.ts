@@ -2,7 +2,13 @@ import forge from 'node-forge'
 import { PDFDocument } from 'pdf-lib'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { readCertificate, signPdf, SignError } from './sign'
-import { readSignatures, signatureReportText, verifySignatures, VerifyError } from './verifySign'
+import {
+  pdfDate,
+  readSignatures,
+  signatureReportText,
+  VerifyError,
+  verifySignatures,
+} from './verifySign'
 
 /** A throwaway self-signed certificate, the way a test user would make one. */
 function makeP12(password: string, name = 'Asha Verma') {
@@ -181,4 +187,17 @@ describe('signatureReportText', () => {
     expect(text).toContain('Content unchanged yes')
     expect(text).toContain('self-signed')
   }, 30_000)
+})
+
+describe('pdfDate', () => {
+  it('reads the zone a signing time is written in', () => {
+    expect(pdfDate('D:20261219030830Z')?.toISOString()).toBe('2026-12-19T03:08:30.000Z')
+    expect(pdfDate("D:20261219083830+05'30'")?.toISOString()).toBe('2026-12-19T03:08:30.000Z')
+    expect(pdfDate("D:20261218220830-05'00")?.toISOString()).toBe('2026-12-19T03:08:30.000Z')
+  })
+
+  it('treats a time with no zone as local, and rejects junk', () => {
+    expect(pdfDate('D:20261219')?.getDate()).toBe(19)
+    expect(pdfDate('yesterday')).toBeNull()
+  })
 })

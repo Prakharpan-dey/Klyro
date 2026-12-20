@@ -97,11 +97,20 @@ function claim(dictionary: string, key: string): string | null {
   return match[1].replace(/\\([()\\])/g, '$1').trim() || null
 }
 
-function pdfDate(value: string | null): Date | null {
-  const match = value && /D:(\d{4})(\d{2})(\d{2})(\d{2})?(\d{2})?(\d{2})?/.exec(value)
+export function pdfDate(value: string | null): Date | null {
+  const match =
+    value &&
+    /D:(\d{4})(\d{2})?(\d{2})?(\d{2})?(\d{2})?(\d{2})?(?:(Z)|([+-])(\d{2})'?(\d{2})?'?)?/.exec(
+      value,
+    )
   if (!match) return null
-  const [, y, m, d, hh = '0', mm = '0', ss = '0'] = match
-  return new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm), Number(ss))
+  const [, y, m = '01', d = '01', hh = '0', mm = '0', ss = '0', zulu, sign, oh, om = '0'] = match
+  const parts = [Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm), Number(ss)] as const
+  // the time is written in the signer's zone, or UTC when it ends in Z; only a
+  // date with neither is the reader's own local time
+  if (!zulu && !sign) return new Date(...parts)
+  const offset = sign ? (sign === '-' ? -1 : 1) * (Number(oh) * 60 + Number(om)) : 0
+  return new Date(Date.UTC(...parts) - offset * 60_000)
 }
 
 const DIGESTS: Record<string, 'sha1' | 'sha256' | 'sha384' | 'sha512'> = {
