@@ -106,8 +106,12 @@ describe('repairPdf on a lost cross-reference table', () => {
   async function broken(objectStreams: boolean, keep = 1): Promise<File> {
     const doc = await PDFDocument.create()
     for (let i = 0; i < 3; i++) doc.addPage([200 + i, 300])
-    const text = new TextDecoder('latin1')
-      .decode(await doc.save({ useObjectStreams: objectStreams }))
+    // one character per byte, both ways. TextDecoder('latin1') is really
+    // windows-1252, which turns 0x80-0x9f into other characters and so
+    // corrupted the compressed streams whenever they happened to hold those bytes
+    const saved = await doc.save({ useObjectStreams: objectStreams })
+    const text = Array.from(saved, (b) => String.fromCharCode(b))
+      .join('')
       .replace(/startxref\s+\d+/, 'startxref\n999999')
     const bytes = Uint8Array.from(text, (c) => c.charCodeAt(0))
     return new File([bytes.slice(0, Math.floor(bytes.length * keep))], 'broken.pdf')
