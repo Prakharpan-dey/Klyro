@@ -53,6 +53,7 @@ export default function TextToPdfTool() {
       intakeHint="Drop a .txt file, or just type below. Files are optional here."
       runLabel="MAKE PDF"
       onRun={run}
+      needsFiles={false}
       canRun={Boolean(text.trim())}
       footnote={text ? `${text.length} characters` : 'Type or drop some text first'}
       settings={

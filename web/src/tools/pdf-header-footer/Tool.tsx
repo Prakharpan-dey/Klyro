@@ -43,7 +43,8 @@ export default function HeaderFooterTool() {
             family,
             size,
             marginMm,
-            suffix: '-stamped',
+            // the second pass works on the first one's output, already renamed
+            suffix: current === file ? '-stamped' : '',
           })
           current = result.file
         }

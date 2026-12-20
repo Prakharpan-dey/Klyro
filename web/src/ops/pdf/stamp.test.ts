@@ -61,6 +61,10 @@ describe('assertLatin', () => {
     expect(() => assertLatin('Marksheet 2026 - Page 1')).not.toThrow()
     expect(() => assertLatin('नमस्ते')).toThrow(UnsupportedTextError)
   })
+
+  it('accepts the punctuation a word processor puts in by itself', () => {
+    expect(() => assertLatin('“Draft” — €120 … ‘ok’ • Brand™')).not.toThrow()
+  })
 })
 
 describe('stampText', () => {

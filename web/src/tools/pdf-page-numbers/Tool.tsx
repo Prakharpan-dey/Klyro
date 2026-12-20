@@ -38,7 +38,10 @@ export default function PageNumbersTool() {
         out.push(
           await stampText(file, {
             textFor: (index, count) =>
-              index < skip ? '' : fillTemplate(format, startAt + index - skip, count - skip),
+              // the total is the last number printed, so it follows "start at" too
+              index < skip
+                ? ''
+                : fillTemplate(format, startAt + index - skip, startAt + count - skip - 1),
             anchor,
             family,
             size,
