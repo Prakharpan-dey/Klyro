@@ -19,7 +19,9 @@ const SIZES: Record<Exclude<PageSize, 'fit'>, [number, number]> = {
   letter: [612, 792],
 }
 
-export async function embeddableBytes(file: File): Promise<{ bytes: ArrayBuffer; kind: 'jpg' | 'png' }> {
+export async function embeddableBytes(
+  file: File,
+): Promise<{ bytes: ArrayBuffer; kind: 'jpg' | 'png' }> {
   if (file.type === 'image/jpeg') {
     const bytes = await file.arrayBuffer()
     // Passed through untouched only when it is already the right way up. A
@@ -46,8 +48,14 @@ export async function imagesToPdf(
 
   for (const [i, file] of files.entries()) {
     onProgress?.(i, files.length, file.name)
-    const { bytes, kind } = await embeddableBytes(file)
-    const image = kind === 'jpg' ? await doc.embedJpg(bytes) : await doc.embedPng(bytes)
+    let image: Awaited<ReturnType<typeof doc.embedPng>>
+    try {
+      const { bytes, kind } = await embeddableBytes(file)
+      image = kind === 'jpg' ? await doc.embedJpg(bytes) : await doc.embedPng(bytes)
+    } catch {
+      // the PDF library's own words here are about JPEG markers
+      throw new Error(`${file.name} could not be read as a picture. It may be damaged.`)
+    }
     const landscapeImage = image.width > image.height
 
     let pageW: number
@@ -82,7 +90,7 @@ export async function imagesToPdf(
   }
 
   onProgress?.(files.length, files.length, 'Writing')
-  const file = await savePdf(doc, params.name ?? 'images.pdf')
+  const file = await savePdf(doc, `${params.name?.trim().replace(/\.pdf$/i, '') || 'images'}.pdf`)
   return {
     file,
     sourceName: `${files.length} image${files.length === 1 ? '' : 's'}`,

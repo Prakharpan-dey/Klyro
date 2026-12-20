@@ -1,3 +1,4 @@
+import { openZip } from '../office/ooxml'
 import type { OutputFile, Progress } from '../types'
 import { imagesToPdf, type ImagesToPdfParams } from './fromImages'
 import { baseName, loadPdf, pdfLib, savePdf } from './load'
@@ -34,8 +35,7 @@ export async function zipToPdf(
   onProgress?: Progress,
 ): Promise<OutputFile> {
   onProgress?.(0, 1, 'Opening the archive')
-  const { default: JSZip } = await import('jszip')
-  const zip = await JSZip.loadAsync(await file.arrayBuffer())
+  const zip = await openZip(file)
 
   const entries = Object.values(zip.files)
     .filter((entry) => !entry.dir && (IMAGE.test(entry.name) || PDF.test(entry.name)))
