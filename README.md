@@ -68,7 +68,7 @@ That is the whole app; there is no backend to run.
 Useful commands:
 
 ```bash
-npm test               # 997 tests
+npm test               # 1011 tests
 npm run lint           # oxlint
 npm run typecheck      # tsc -b
 npm run build
@@ -82,16 +82,26 @@ npm run preview        # serves the production build under the real CSP
 ```
 web/                     the app; everything that touches a file lives here
   src/ops/               pure operations, no React
-    image/               canvas + Web Worker pool
     pdf/                 pdf-lib, pdf.js, qpdf (WASM), tesseract, node-forge
-    office/              .docx and .xlsx readers and writers, built on jszip
-    video/               WebCodecs via mediabunny
-  src/tools/<slug>/      one folder per tool: meta.ts + seo.ts + Tool.tsx
+      core/              loading, saving, text, stamping: what the rest is built on
+      pages/ stamps/ optimise/ convert/ inspect/ secure/
+    image/               engine/ (canvas + Web Worker pool), edit/ and formats/
+    office/              .docx, .xlsx, .pptx, Markdown and friends, built on jszip
+    video/ audio/        WebCodecs via mediabunny
+    files/               zip, hashing, encryption, splitting
+  src/tools/<section>/<slug>/   one folder per tool: meta.ts + seo.ts + Tool.tsx
+  src/tools/<section>/_shared/  parts that several tools of a section use
   src/components/
     console/             the design system: Panel, Field, Segmented, Dropzone…
     tool/                ToolLayout and the intake/settings/output shell
     layout/              app shell, left rail, command palette
-  scripts/               build-time asset staging (the OCR engine)
+    ui/                  buttons, inputs, sliders and other small parts
+  src/hooks/             React hooks that more than one place uses
+  src/workspace/         the files you have added, kept while you move between tools
+  src/lib/               plain helpers: formatting, page ranges, search
+  src/pages/             home, console, tool and privacy pages
+  src/workers/           the image worker
+  scripts/               the OCR engine's files, search pages, the new-tool starter
 infra/budget.yaml        an optional AWS spending alarm
 customHttp.yml           the production CSP and security headers
 amplify.yml              monorepo build spec
@@ -101,11 +111,17 @@ The split that matters: **`ops/` never imports React, and components never conta
 
 ## Adding a tool
 
-A tool is a folder. Drop `meta.ts`, `seo.ts` and `Tool.tsx` into `web/src/tools/<slug>/` and it registers itself — `registry.ts` picks it up with `import.meta.glob`, and it appears in the rail, the command palette, its section page, the sitemap and the router with no wiring. `seo.ts` holds the search title, description and about paragraph; it is loaded only when the tool's own page opens, so a hundred tools' worth of copy stays out of the bundle every page downloads.
+Start one with the section it belongs to and the address you want:
+
+```bash
+cd web && npm run new-tool -- pdf pdf-example "Example"
+```
+
+That makes a folder, `web/src/tools/pdf/pdf-example/`, holding `meta.ts`, `seo.ts` and `Tool.tsx` with the next free code. The tests fail until the search copy is written. There is nothing else to wire up: a tool registers itself — `registry.ts` picks it up with `import.meta.glob`, and it appears in the rail, the command palette, its section page, the sitemap and the router with no wiring. `seo.ts` holds the search title, description and about paragraph; it is loaded only when the tool's own page opens, so a hundred tools' worth of copy stays out of the bundle every page downloads.
 
 ```ts
-// web/src/tools/pdf-example/meta.ts
-import { PDF_ACCEPT, type ToolMeta } from '../types'
+// web/src/tools/pdf/pdf-example/meta.ts
+import { PDF_ACCEPT, type ToolMeta } from '@/tools/types'
 
 export const meta: ToolMeta = {
   slug: 'pdf-example',
@@ -120,7 +136,7 @@ export const meta: ToolMeta = {
 ```
 
 ```tsx
-// web/src/tools/pdf-example/Tool.tsx
+// web/src/tools/pdf/pdf-example/Tool.tsx
 export default function ExampleTool() {
   const files = useToolFiles(meta.accept, meta.multiple)
   const job = useFileJob()
@@ -165,7 +181,7 @@ Running costs are bandwidth and nothing else, because nothing is processed serve
 ## Testing
 
 ```bash
-cd web && npm test        # 997 tests
+cd web && npm test        # 1011 tests
 ```
 
 Tests run in Node, so anything needing a canvas, a worker or WebCodecs is verified by hand in the browser instead. Two of the unit tests exist to catch failures that would otherwise be silent: that every tool reaches the index, and that the third-party engines still export what the code calls.

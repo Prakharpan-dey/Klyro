@@ -42,9 +42,12 @@ All four are clean on `main`, and CI runs the same ones. If `npm run preview` is
 ## How the code is arranged
 
 - `web/src/ops/` — operations. Pure functions, no React, tested in Node. Everything that touches a file lives here.
-- `web/src/tools/<slug>/` — one folder per tool: `meta.ts` and `Tool.tsx`. It self-registers; nothing else needs editing.
+- `web/src/tools/<section>/<slug>/` — one folder per tool: `meta.ts`, `seo.ts` and `Tool.tsx`. Make one with `npm run new-tool -- <section> <slug>`. It self-registers; nothing else needs editing. Parts that several tools of a section use go in that section's `_shared/`.
+- `web/src/hooks/` — React hooks that more than one place uses. A hook only one tool needs stays in that tool's folder.
 - `web/src/components/console/` — the design system. Reach for `Panel`, `Field`, `Segmented`, `Dropzone` before writing new chrome.
 - `web/src/components/tool/ToolLayout.tsx` — the intake / settings / output shell every tool uses.
+
+`web/src/structure.test.ts` checks these rules, so a file in the wrong place fails the tests.
 
 The README's [Adding a tool](README.md#adding-a-tool) section has a worked example.
 
