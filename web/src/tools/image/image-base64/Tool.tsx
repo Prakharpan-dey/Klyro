@@ -62,9 +62,11 @@ export default function ImageBase64Tool() {
   }>()
 
   // a picture dropped in means encoding it
-  useEffect(() => {
+  const [lastFile, setLastFile] = useState(file)
+  if (file !== lastFile) {
+    setLastFile(file)
     if (file) setMode('encode')
-  }, [file])
+  }
 
   useEffect(() => {
     if (!file) return
@@ -94,18 +96,10 @@ export default function ImageBase64Tool() {
     }
   }, [pasted])
 
-  const [previewUrl, setPreviewUrl] = useState<string>()
-  useEffect(() => {
+  const previewUrl = useMemo(() => {
     const ok = decoded.ok
-    if (!ok || !PREVIEWABLE.has(ok.type.mime)) {
-      setPreviewUrl(undefined)
-      return
-    }
-    const url = URL.createObjectURL(
-      new Blob([ok.bytes as Uint8Array<ArrayBuffer>], { type: ok.type.mime }),
-    )
-    setPreviewUrl(url)
-    return () => URL.revokeObjectURL(url)
+    if (!ok || !PREVIEWABLE.has(ok.type.mime)) return undefined
+    return `data:${ok.type.mime};base64,${bytesToBase64(ok.bytes)}`
   }, [decoded])
 
   // a saved result belongs to the text or settings that made it
