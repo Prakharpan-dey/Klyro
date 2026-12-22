@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  byCode,
-  categoryLabel,
-  homeGroups,
-  SECTION_INFO,
-  sections,
-  tools,
-  toolGroups,
-} from './registry'
+import { byCode, categoryLabel, homeGroups, sections, tools, toolGroups } from './registry'
+import { SECTION_INFO } from './sections'
 
 /**
  * The index is built from a fixed list of sections. A tool whose section is

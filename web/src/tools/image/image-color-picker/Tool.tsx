@@ -80,7 +80,7 @@ function Loupe({ source, x, y }: { source: Decoded; x: number; y: number }) {
 export default function ColorPickerTool() {
   const files = useToolFiles(meta.accept, meta.multiple)
   const file = files.list[0]
-  const about = useToolSeo(meta.slug)?.about
+  const about = useToolSeo(meta)?.about
   const canvas = useRef<HTMLCanvasElement>(null)
 
   const [decoded, setDecoded] = useState<{ file: File; value?: Decoded; error?: string }>()

@@ -40,7 +40,7 @@ interface Live {
 }
 
 export default function VoiceRecorderTool() {
-  const about = useToolSeo(meta.slug)?.about
+  const about = useToolSeo(meta)?.about
   const job = useFileJob()
   const output = useOutputChoice('wav')
   const [status, setStatus] = useState<Status>('idle')

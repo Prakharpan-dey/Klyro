@@ -59,7 +59,7 @@ export function ToolLayout({
   zipName,
 }: ToolLayoutProps) {
   const running = job.status === 'running'
-  const about = useToolSeo(meta.slug)?.about
+  const about = useToolSeo(meta)?.about
 
   // a result belongs to the files that made it: once those change, showing it
   // under the new ones would read as their output

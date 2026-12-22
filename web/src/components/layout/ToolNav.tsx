@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { cn } from '@/lib/utils'
-import { categoryLabel, findTool, sections, tools, type Tool } from '@/tools/registry'
+import { categoryLabel, findTool, sections, tools } from '@/tools/registry'
+import type { ToolMeta } from '@/tools/types'
 
 /**
  * The tool list, always in reach.
@@ -32,7 +33,7 @@ function writeOpen(list: string[]) {
   }
 }
 
-function matches(tool: Tool, query: string): boolean {
+function matches(tool: ToolMeta, query: string): boolean {
   return `${tool.title} ${tool.summary} ${tool.code} ${categoryLabel[tool.category]}`
     .toLowerCase()
     .includes(query)
@@ -47,7 +48,7 @@ function itemClass({ isActive }: { isActive: boolean }): string {
   )
 }
 
-function ToolLink({ tool, active }: { tool: Tool; active: boolean }) {
+function ToolLink({ tool, active }: { tool: ToolMeta; active: boolean }) {
   const ref = useRef<HTMLAnchorElement>(null)
 
   // arriving by palette or by deep link should reveal where you landed

@@ -10,7 +10,8 @@ import {
   CommandShortcut,
 } from '@/components/ui/command'
 import { scoreSearch } from '@/lib/toolSearch'
-import { categoryLabel, sections, toolGroups, tools, type Tool } from '@/tools/registry'
+import { categoryLabel, sections, toolGroups, tools } from '@/tools/registry'
+import type { ToolMeta } from '@/tools/types'
 
 interface CommandPaletteProps {
   open: boolean
@@ -18,7 +19,7 @@ interface CommandPaletteProps {
 }
 
 /** Every tool once (cross-listed ones under their own section), best match first. */
-function rank(query: string): Tool[] {
+function rank(query: string): ToolMeta[] {
   return tools
     .map((t) => ({
       t,

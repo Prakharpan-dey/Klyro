@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { loadSeo } from '@/tools/registry'
-import type { ToolSeo } from '@/tools/types'
+import type { ToolMeta, ToolSeo } from '@/tools/types'
 
 const cache = new Map<string, ToolSeo>()
 
@@ -9,21 +8,24 @@ const cache = new Map<string, ToolSeo>()
  * paragraphs is not in the bundle every page downloads; the prerendered HTML
  * already carries it for anything that reads the page without running it.
  */
-export function useToolSeo(slug: string): ToolSeo | undefined {
+export function useToolSeo(tool: ToolMeta): ToolSeo | undefined {
+  const { slug } = tool
   const [loaded, setLoaded] = useState<{ slug: string; seo: ToolSeo }>()
 
   useEffect(() => {
     if (cache.has(slug)) return
     let live = true
-    loadSeo(slug).then((seo) => {
-      if (!seo) return
-      cache.set(slug, seo)
-      if (live) setLoaded({ slug, seo })
-    })
+    import('@/tools/loaders')
+      .then(({ loadSeo }) => loadSeo(tool))
+      .then((seo) => {
+        if (!seo) return
+        cache.set(slug, seo)
+        if (live) setLoaded({ slug, seo })
+      })
     return () => {
       live = false
     }
-  }, [slug])
+  }, [slug, tool])
 
   return cache.get(slug) ?? (loaded?.slug === slug ? loaded.seo : undefined)
 }

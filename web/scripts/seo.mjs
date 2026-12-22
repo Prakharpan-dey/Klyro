@@ -52,9 +52,9 @@ function readMeta(dir, slug) {
   }
 }
 
-/** The section list, read from the registry so the two never disagree. */
+/** The section list, read from the app's own so the two never disagree. */
 function readSections() {
-  const src = readFileSync(join(web, 'src/tools/registry.ts'), 'utf8')
+  const src = readFileSync(join(web, 'src/tools/sections.ts'), 'utf8')
   const list = src.slice(src.indexOf('SECTION_INFO: SectionInfo[] = ['))
   const out = []
   const re = /id: '(\w+)',\s*label: '([^']*)',\s*term: '([^']*)',\s*blurb:\s*'((?:[^'\\]|\\.)*)'/g
@@ -209,11 +209,21 @@ write(
   }),
 )
 
+// A tool page needs the list of tool code before it can ask for its own, and
+// would otherwise only find that out once the app is running.
+const loaders = readdirSync(join(dist, 'assets')).find((f) => /^loaders-.*\.js$/.test(f))
+if (!loaders)
+  throw new Error('seo: no loaders chunk in dist/assets, so tool pages would load slowly')
+const toolTemplate = template.replace(
+  '</head>',
+  `  <link rel="modulepreload" crossorigin href="/assets/${loaders}">\n  </head>`,
+)
+
 for (const tool of tools) {
   const path = `/tools/${tool.slug}`
   write(
     path,
-    render(template, {
+    render(toolTemplate, {
       title: tool.seoTitle ?? `${tool.title} — Klyro`,
       description: tool.description ?? `${tool.summary} Runs entirely in your browser.`,
       path,

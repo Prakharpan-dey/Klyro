@@ -18,7 +18,7 @@ export default function ViewPdfTool() {
   const [zoom, setZoom] = useState(1.2)
   const [error, setError] = useState<string>()
   const file = files.list[0]
-  const about = useToolSeo(meta.slug)?.about
+  const about = useToolSeo(meta)?.about
 
   useEffect(() => {
     if (!file) return

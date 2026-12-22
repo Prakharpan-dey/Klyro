@@ -10,14 +10,8 @@ import { useTelemetry } from '@/features/telemetry/useTelemetry'
 import { useWorkspace } from '@/features/workspace/useWorkspace'
 import { matchesAccept } from '@/lib/fileMeta'
 import { cn } from '@/lib/utils'
-import {
-  categoryLabel,
-  findSection,
-  sections,
-  tools,
-  type Section,
-  type Tool,
-} from '@/tools/registry'
+import { categoryLabel, findSection, sections, tools, type Section } from '@/tools/registry'
+import type { ToolMeta } from '@/tools/types'
 import { NotFound } from './NotFound'
 
 /**
@@ -31,7 +25,7 @@ import { NotFound } from './NotFound'
  * (/tools/section/audio): one list to keep right instead of two.
  */
 
-function matches(tool: Tool, query: string): boolean {
+function matches(tool: ToolMeta, query: string): boolean {
   return `${tool.title} ${tool.summary} ${tool.code} ${tool.group} ${categoryLabel[tool.category]} ${tool.slug.replace(/-/g, ' ')}`
     .toLowerCase()
     .includes(query)
@@ -39,7 +33,7 @@ function matches(tool: Tool, query: string): boolean {
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
-function ToolTile({ tool }: { tool: Tool }) {
+function ToolTile({ tool }: { tool: ToolMeta }) {
   return (
     <Link
       to={`/tools/${tool.slug}`}
@@ -86,9 +80,9 @@ function DirectoryPanel({ section }: { section?: Section }) {
   const [showAll, setShowAll] = useState(false)
 
   const q = query.trim().toLowerCase()
-  const fitting = (tool: Tool) => files.some((f) => matchesAccept(f.file, tool.accept))
+  const fitting = (tool: ToolMeta) => files.some((f) => matchesAccept(f.file, tool.accept))
   const narrowed = files.length > 0 && !showAll
-  const keep = (tool: Tool) => (!q || matches(tool, q)) && (!narrowed || fitting(tool))
+  const keep = (tool: ToolMeta) => (!q || matches(tool, q)) && (!narrowed || fitting(tool))
 
   const scope = section ? [section] : sections
   const pool = section ? section.tools : tools
