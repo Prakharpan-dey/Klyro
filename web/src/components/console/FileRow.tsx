@@ -1,17 +1,29 @@
-import { useEffect, useMemo, type ReactNode } from 'react'
+import { useCallback, type ReactNode } from 'react'
 import { XIcon } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 
 function Thumb({ file }: { file: File }) {
   const isImage = file.type.startsWith('image/')
-  // derived during render, not assigned afterwards: an <img> that exists for
-  // even one paint without a src flashes the browser's broken-image glyph
-  const url = useMemo(() => (isImage ? URL.createObjectURL(file) : undefined), [file, isImage])
-  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url])
+  // The URL is made and freed by the <img> itself (a ref with cleanup): its
+  // src is set in the same commit, before any paint, so no broken-image glyph
+  // flashes, and a StrictMode remount gets a fresh URL instead of a freed one.
+  const attach = useCallback(
+    (img: HTMLImageElement | null) => {
+      if (!img) return
+      const url = URL.createObjectURL(file)
+      // a format the browser cannot draw (HEIC in most) falls back to the stripes
+      img.onerror = () => {
+        img.hidden = true
+      }
+      img.src = url
+      return () => URL.revokeObjectURL(url)
+    },
+    [file],
+  )
 
   return (
     <div className="stripes h-[34px] w-[26px] shrink-0 overflow-hidden border border-line">
-      {url && <img src={url} alt="" className="size-full object-cover" />}
+      {isImage && <img ref={attach} alt="" className="size-full object-cover" />}
     </div>
   )
 }
