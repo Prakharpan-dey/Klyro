@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Field } from '@/components/console/Field'
 import { ToolLayout } from '@/components/tool/ToolLayout'
-import { useRasterPreview } from '@/components/tool/useRasterPreview'
-import { useToolFiles } from '@/components/tool/useToolFiles'
+import { useRasterPreview } from '@/hooks/useRasterPreview'
+import { useToolFiles } from '@/hooks/useToolFiles'
 import { Slider } from '@/components/ui/slider'
-import { useFileJob } from '@/lib/useFileJob'
+import { useFileJob } from '@/hooks/useFileJob'
 import {
   BLUR_MAX,
   blurSteps,

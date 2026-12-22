@@ -3,13 +3,13 @@ import { Field } from '@/components/console/Field'
 import { Panel } from '@/components/console/Panel'
 import { Segmented } from '@/components/console/Segmented'
 import { ToolLayout } from '@/components/tool/ToolLayout'
-import { useImageFormats } from '@/components/tool/useImageFormats'
-import { useToolFiles } from '@/components/tool/useToolFiles'
+import { useImageFormats } from '@/hooks/useImageFormats'
+import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import type { ImageFormat } from '@/lib/imageMath'
-import { useFileJob } from '@/lib/useFileJob'
+import { useFileJob } from '@/hooks/useFileJob'
 import {
   canvasProblem,
   planStitch,
@@ -18,7 +18,7 @@ import {
   type StitchLayout,
 } from '@/ops/image/combine'
 import { meta } from './meta'
-import { isThumbnail, useThumbnails, type Thumbnail } from '@/components/tool/useThumbnails'
+import { isThumbnail, useThumbnails, type Thumbnail } from '@/hooks/useThumbnails'
 
 const CHECKER =
   'repeating-conic-gradient(var(--color-line) 0% 25%, transparent 0% 50%) 50% / 14px 14px'

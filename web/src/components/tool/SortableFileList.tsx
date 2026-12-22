@@ -19,7 +19,7 @@ import { DotsSixVerticalIcon } from '@phosphor-icons/react'
 import { describeMeta } from '@/components/console/describeMeta'
 import { FileRow } from '@/components/console/FileRow'
 import { cn } from '@/lib/utils'
-import type { ToolFile } from './useToolFiles'
+import type { ToolFile } from '@/hooks/useToolFiles'
 
 interface SortableFileListProps {
   files: ToolFile[]

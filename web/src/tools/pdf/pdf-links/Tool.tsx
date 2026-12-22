@@ -4,9 +4,9 @@ import { Panel } from '@/components/console/Panel'
 import { Segmented } from '@/components/console/Segmented'
 import { CopyButton } from '@/components/tool/CopyButton'
 import { ToolLayout } from '@/components/tool/ToolLayout'
-import { useStaleReset } from '@/components/tool/useStaleReset'
-import { useToolFiles } from '@/components/tool/useToolFiles'
-import { useFileJob } from '@/lib/useFileJob'
+import { useStaleReset } from '@/hooks/useStaleReset'
+import { useToolFiles } from '@/hooks/useToolFiles'
+import { useFileJob } from '@/hooks/useFileJob'
 import { keepGood } from '@/ops/batch'
 import {
   linksToCsv,
@@ -19,7 +19,7 @@ import {
 import { baseName } from '@/ops/pdf/load'
 import type { OutputFile } from '@/ops/types'
 import { ReadProblem } from '@/components/tool/ReadProblem'
-import { useFileRead } from '@/components/tool/useFileRead'
+import { useFileRead } from '@/hooks/useFileRead'
 import { meta } from './meta'
 
 type Task = 'csv' | 'remove'

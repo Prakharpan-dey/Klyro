@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Panel, ReadoutRow } from '@/components/console/Panel'
 import { formatDuration } from '@/lib/format'
-import type { VideoState } from './useVideoProbe'
+import type { VideoState } from '@/hooks/useVideoProbe'
 
 /**
  * The staged video, playing from memory. The object URL is created and revoked

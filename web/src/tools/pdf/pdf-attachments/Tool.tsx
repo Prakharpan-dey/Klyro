@@ -5,12 +5,12 @@ import { Dropzone } from '@/components/console/Dropzone'
 import { Field } from '@/components/console/Field'
 import { Panel } from '@/components/console/Panel'
 import { ToolLayout } from '@/components/tool/ToolLayout'
-import { useToolFiles } from '@/components/tool/useToolFiles'
+import { useToolFiles } from '@/hooks/useToolFiles'
 import { Button } from '@/components/ui/button'
 import { saveFile, saveZip } from '@/lib/download'
 import { formatBytes } from '@/lib/format'
 import { formatPageList } from '@/lib/pageRange'
-import { useFileJob } from '@/lib/useFileJob'
+import { useFileJob } from '@/hooks/useFileJob'
 import { cn } from '@/lib/utils'
 import {
   changeAttachments,
@@ -20,7 +20,7 @@ import {
 } from '@/ops/pdf/attachments'
 import { baseName } from '@/ops/pdf/load'
 import { ReadProblem } from '@/components/tool/ReadProblem'
-import { useFileRead } from '@/components/tool/useFileRead'
+import { useFileRead } from '@/hooks/useFileRead'
 import { meta } from './meta'
 
 interface Plan {

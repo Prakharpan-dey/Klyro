@@ -4,10 +4,10 @@ import { toast } from 'sonner'
 import { Field } from '@/components/console/Field'
 import { Panel } from '@/components/console/Panel'
 import { ToolLayout } from '@/components/tool/ToolLayout'
-import { useToolFiles } from '@/components/tool/useToolFiles'
+import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { formatBytes } from '@/lib/format'
-import { useFileJob } from '@/lib/useFileJob'
+import { useFileJob } from '@/hooks/useFileJob'
 import { cn } from '@/lib/utils'
 import {
   findMatches,

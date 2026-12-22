@@ -3,11 +3,11 @@ import { Field } from '@/components/console/Field'
 import { Panel } from '@/components/console/Panel'
 import { Segmented } from '@/components/console/Segmented'
 import { ToolLayout } from '@/components/tool/ToolLayout'
-import { useToolFiles } from '@/components/tool/useToolFiles'
+import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { formatBytes } from '@/lib/format'
-import { useFileJob } from '@/lib/useFileJob'
+import { useFileJob } from '@/hooks/useFileJob'
 import {
   bytesToBase64,
   decodeImageText,

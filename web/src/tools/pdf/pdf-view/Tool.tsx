@@ -3,10 +3,10 @@ import { CaretLeftIcon, CaretRightIcon, MinusIcon, PlusIcon } from '@phosphor-ic
 import { Dropzone } from '@/components/console/Dropzone'
 import { Panel } from '@/components/console/Panel'
 import { Button } from '@/components/ui/button'
-import { useToolFiles } from '@/components/tool/useToolFiles'
+import { useToolFiles } from '@/hooks/useToolFiles'
 import { closePdf, openPdf, renderPage } from '@/ops/pdf/pdfjs'
 import { formatBytes } from '@/lib/format'
-import { useToolSeo } from '@/lib/useToolSeo'
+import { useToolSeo } from '@/hooks/useToolSeo'
 import { cn } from '@/lib/utils'
 import { meta } from './meta'
 

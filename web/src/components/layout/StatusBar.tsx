@@ -1,4 +1,4 @@
-import { useTelemetry } from '@/features/telemetry/useTelemetry'
+import { useTelemetry } from '@/hooks/useTelemetry'
 import { cn } from '@/lib/utils'
 
 export function StatusBar() {

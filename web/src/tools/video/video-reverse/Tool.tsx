@@ -1,9 +1,9 @@
 import { Link } from 'react-router'
 import { ToolLayout } from '@/components/tool/ToolLayout'
-import { useToolFiles } from '@/components/tool/useToolFiles'
-import { useVideoProbe } from '@/components/tool/useVideoProbe'
+import { useToolFiles } from '@/hooks/useToolFiles'
+import { useVideoProbe } from '@/hooks/useVideoProbe'
 import { VideoWorkbench } from '@/components/tool/VideoWorkbench'
-import { useFileJob } from '@/lib/useFileJob'
+import { useFileJob } from '@/hooks/useFileJob'
 import { MAX_REVERSE_SECONDS, reverseRefusal, reverseSize, reverseVideo } from '@/ops/video/extras'
 import { meta } from './meta'
 

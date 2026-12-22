@@ -2,14 +2,14 @@ import { useRef, useState } from 'react'
 import { Field } from '@/components/console/Field'
 import { Segmented } from '@/components/console/Segmented'
 import { ToolLayout } from '@/components/tool/ToolLayout'
-import { useToolFiles } from '@/components/tool/useToolFiles'
-import { useVideoProbe } from '@/components/tool/useVideoProbe'
+import { useToolFiles } from '@/hooks/useToolFiles'
+import { useVideoProbe } from '@/hooks/useVideoProbe'
 import { VideoWorkbench } from '@/components/tool/VideoWorkbench'
 import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { formatBytes, formatDuration } from '@/lib/format'
-import { useFileJob } from '@/lib/useFileJob'
+import { useFileJob } from '@/hooks/useFileJob'
 import {
   estimateGifBytes,
   frameTimes,

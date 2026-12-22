@@ -1,7 +1,7 @@
 import { Field } from '@/components/console/Field'
 import { Segmented } from '@/components/console/Segmented'
 import { Slider } from '@/components/ui/slider'
-import type { useLayoutParams } from './useLayoutParams'
+import type { useLayoutParams } from '@/hooks/useLayoutParams'
 
 export function LayoutFields({ layout }: { layout: ReturnType<typeof useLayoutParams> }) {
   const { params } = layout

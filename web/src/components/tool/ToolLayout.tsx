@@ -7,12 +7,12 @@ import { Panel, ReadoutRow } from '@/components/console/Panel'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { formatBytes, formatDuration } from '@/lib/format'
-import type { useFileJob } from '@/lib/useFileJob'
-import { useToolSeo } from '@/lib/useToolSeo'
+import type { useFileJob } from '@/hooks/useFileJob'
+import { useToolSeo } from '@/hooks/useToolSeo'
 import type { ToolMeta } from '@/tools/types'
 import { ResultList } from './ResultList'
 import { SortableFileList } from './SortableFileList'
-import type { useToolFiles } from './useToolFiles'
+import type { useToolFiles } from '@/hooks/useToolFiles'
 
 interface ToolLayoutProps {
   meta: ToolMeta

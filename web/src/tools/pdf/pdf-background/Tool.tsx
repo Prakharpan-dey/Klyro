@@ -5,13 +5,13 @@ import { Segmented } from '@/components/console/Segmented'
 import { ColourInput } from '@/components/tool/EditPreview'
 import { PagePreview } from '@/components/tool/PagePreview'
 import { ToolLayout } from '@/components/tool/ToolLayout'
-import { useStaleReset } from '@/components/tool/useStaleReset'
-import { useToolFiles } from '@/components/tool/useToolFiles'
+import { useStaleReset } from '@/hooks/useStaleReset'
+import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { Slider } from '@/components/ui/slider'
 import { matchesAccept } from '@/lib/fileMeta'
 import { formatPageList, parsePageList } from '@/lib/pageRange'
-import { useFileJob } from '@/lib/useFileJob'
+import { useFileJob } from '@/hooks/useFileJob'
 import { keepGood } from '@/ops/batch'
 import {
   addBackground,
@@ -20,7 +20,7 @@ import {
   type PictureFit,
 } from '@/ops/pdf/background'
 import type { OutputFile } from '@/ops/types'
-import { usePicture } from '@/components/tool/usePicture'
+import { usePicture } from '@/hooks/usePicture'
 import { IMAGE_ACCEPT, SVG_ACCEPT } from '@/tools/types'
 import { meta } from './meta'
 

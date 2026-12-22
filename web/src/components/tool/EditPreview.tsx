@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { Panel } from '@/components/console/Panel'
-import type { RasterPreview } from '@/components/tool/useRasterPreview'
+import type { RasterPreview } from '@/hooks/useRasterPreview'
 
 /**
  * The live preview shared by the Edit tools: the result of the same steps

@@ -3,12 +3,12 @@ import { Field } from '@/components/console/Field'
 import { Panel, ReadoutRow } from '@/components/console/Panel'
 import { Segmented } from '@/components/console/Segmented'
 import { ToolLayout } from '@/components/tool/ToolLayout'
-import { useStaleReset } from '@/components/tool/useStaleReset'
-import { useToolFiles } from '@/components/tool/useToolFiles'
+import { useStaleReset } from '@/hooks/useStaleReset'
+import { useToolFiles } from '@/hooks/useToolFiles'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { useFileJob } from '@/lib/useFileJob'
+import { useFileJob } from '@/hooks/useFileJob'
 import {
   readPermissions,
   WrongPasswordError,

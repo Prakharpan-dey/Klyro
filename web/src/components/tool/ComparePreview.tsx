@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Panel } from '@/components/console/Panel'
-import type { RasterPreview } from '@/components/tool/useRasterPreview'
-import { useRasterUrl } from '@/components/tool/useRasterUrl'
+import type { RasterPreview } from '@/hooks/useRasterPreview'
+import { useRasterUrl } from '@/hooks/useRasterUrl'
 
 /**
  * The live preview the Adjust tools share: the first picture with the current

@@ -3,10 +3,10 @@ import { Field } from '@/components/console/Field'
 import { Panel } from '@/components/console/Panel'
 import { Segmented } from '@/components/console/Segmented'
 import { ToolLayout } from '@/components/tool/ToolLayout'
-import { useToolFiles } from '@/components/tool/useToolFiles'
+import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { formatBytes } from '@/lib/format'
-import { useFileJob } from '@/lib/useFileJob'
+import { useFileJob } from '@/hooks/useFileJob'
 import {
   delayToFps,
   encodeGif,
@@ -23,7 +23,7 @@ import {
 import { createCanvas, type Context } from '@/ops/image/pipeline'
 import type { Raster } from '@/ops/image/pixels'
 import { decodeImage, rasterToCanvas } from '@/ops/image/raster'
-import { isThumbnail, useThumbnails, type Thumbnail } from '@/components/tool/useThumbnails'
+import { isThumbnail, useThumbnails, type Thumbnail } from '@/hooks/useThumbnails'
 import { meta } from './meta'
 
 type Timing = 'delay' | 'fps'

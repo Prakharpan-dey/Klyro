@@ -4,9 +4,9 @@ import { Field } from '@/components/console/Field'
 import { Panel } from '@/components/console/Panel'
 import { Segmented } from '@/components/console/Segmented'
 import { ToolLayout } from '@/components/tool/ToolLayout'
-import { useStaleReset } from '@/components/tool/useStaleReset'
-import { useToolFiles } from '@/components/tool/useToolFiles'
-import { useFileJob } from '@/lib/useFileJob'
+import { useStaleReset } from '@/hooks/useStaleReset'
+import { useToolFiles } from '@/hooks/useToolFiles'
+import { useFileJob } from '@/hooks/useFileJob'
 import { baseName } from '@/ops/pdf/load'
 import {
   planSections,
@@ -16,7 +16,7 @@ import {
   type SplitLevel,
 } from '@/ops/pdf/splitOutline'
 import { ReadProblem } from '@/components/tool/ReadProblem'
-import { useFileRead } from '@/components/tool/useFileRead'
+import { useFileRead } from '@/hooks/useFileRead'
 import { meta } from './meta'
 
 export default function SplitBookmarksTool() {

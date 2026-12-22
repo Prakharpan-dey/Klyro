@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Field } from '@/components/console/Field'
 import { ToolLayout } from '@/components/tool/ToolLayout'
-import { useToolFiles } from '@/components/tool/useToolFiles'
+import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { useFileJob } from '@/lib/useFileJob'
+import { useFileJob } from '@/hooks/useFileJob'
 import { alternateMix } from '@/ops/pdf/arrange'
 import { meta } from './meta'
 

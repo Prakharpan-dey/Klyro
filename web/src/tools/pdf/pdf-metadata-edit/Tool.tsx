@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Field } from '@/components/console/Field'
 import { ToolLayout } from '@/components/tool/ToolLayout'
-import { useToolFiles } from '@/components/tool/useToolFiles'
+import { useToolFiles } from '@/hooks/useToolFiles'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useFileJob } from '@/lib/useFileJob'
+import { useFileJob } from '@/hooks/useFileJob'
 import { clearMetadata, inspectPdf, writeMetadata, type PdfMetadata } from '@/ops/pdf/metadata'
 import { meta } from './meta'
 

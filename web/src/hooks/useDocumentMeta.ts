@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { SITE_URL, type PageSeo } from './seo'
+import { SITE_URL, type PageSeo } from '../lib/seo'
 
 function setMeta(selector: string, attr: 'name' | 'property', key: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(selector)

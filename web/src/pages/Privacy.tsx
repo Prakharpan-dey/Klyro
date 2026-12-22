@@ -1,6 +1,6 @@
 import { Panel } from '@/components/console/Panel'
 import { PAGE_SEO } from '@/lib/seo'
-import { useDocumentMeta } from '@/lib/useDocumentMeta'
+import { useDocumentMeta } from '@/hooks/useDocumentMeta'
 
 const points = [
   {

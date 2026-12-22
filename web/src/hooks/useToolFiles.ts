@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { matchesAccept, readMeta, type FileMeta } from '@/lib/fileMeta'
-import { useWorkspace } from '@/features/workspace/useWorkspace'
+import { useWorkspace } from '@/workspace/useWorkspace'
 
 export interface ToolFile {
   id: string

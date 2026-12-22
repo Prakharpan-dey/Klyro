@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { Field } from '@/components/console/Field'
 import { Panel, ReadoutRow } from '@/components/console/Panel'
 import { ToolLayout } from '@/components/tool/ToolLayout'
-import { useToolFiles } from '@/components/tool/useToolFiles'
+import { useToolFiles } from '@/hooks/useToolFiles'
 import { formatBytes } from '@/lib/format'
-import { useFileJob } from '@/lib/useFileJob'
+import { useFileJob } from '@/hooks/useFileJob'
 import { cn } from '@/lib/utils'
 import {
   scanPrivacy,
