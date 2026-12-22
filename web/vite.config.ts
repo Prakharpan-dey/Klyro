@@ -36,6 +36,15 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         /*
+         * The host once answered requests for .wasm files with the home page,
+         * and browsers were told to keep that answer for a year. The hash in a
+         * name only changes with the file, so these live at a new address.
+         */
+        assetFileNames: ({ names }) =>
+          names.some((name) => name.endsWith('.wasm'))
+            ? 'assets/wasm/[name]-[hash][extname]'
+            : 'assets/[name]-[hash][extname]',
+        /*
          * The heavy readers only matter once a file is staged, so they are kept
          * out of the entry chunk: a visitor who reads the landing page and
          * leaves never downloads pdf.js or the office writers.
