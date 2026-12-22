@@ -106,7 +106,7 @@ function sized(text: string, out: Size): string {
   const doc = new DOMParser().parseFromString(text, 'image/svg+xml')
   const root = doc.documentElement
   if (doc.querySelector('parsererror') || root.localName !== 'svg') {
-    throw new SvgError('This SVG could not be read; it may be damaged')
+    throw new SvgError('This SVG could not be read; it may be damaged.')
   }
   // without a viewBox the drawing would not scale with the new size
   if (!root.hasAttribute('viewBox')) {
