@@ -26,6 +26,10 @@ interface PagePlacerProps {
   /** width divided by height of that mark, to keep it undistorted */
   aspect: number
   onUnavailable?: () => void
+  /** what is being placed, for screen readers */
+  name?: string
+  /** 0 to 1, so a faint mark looks faint here too */
+  opacity?: number
 }
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
@@ -39,6 +43,8 @@ export function PagePlacer({
   src,
   aspect,
   onUnavailable,
+  name = 'Signature',
+  opacity = 1,
 }: PagePlacerProps) {
   const holder = useRef<HTMLDivElement>(null)
   const overlay = useRef<HTMLDivElement>(null)
@@ -191,7 +197,8 @@ export function PagePlacer({
       event.preventDefault()
       const rect = overlay.current!.getBoundingClientRect()
       const w = clamp(box.w + (event.key === '+' ? 0.02 : -0.02), 0.04, 1 - box.x)
-      onBoxChange({ ...box, w, h: (w * rect.width) / aspect / rect.height })
+      const h = (w * rect.width) / aspect / rect.height
+      if (h <= 1) onBoxChange({ ...box, y: Math.min(box.y, 1 - h), w, h })
     }
   }
 
@@ -248,8 +255,8 @@ export function PagePlacer({
               <div
                 role="application"
                 tabIndex={0}
-                aria-label="Signature position"
-                aria-roledescription="Draggable signature box"
+                aria-label={`${name} position`}
+                aria-roledescription={`Draggable ${name.toLowerCase()} box`}
                 aria-describedby={hintId}
                 onPointerDown={startDrag}
                 onKeyDown={onKeyDown}
@@ -261,7 +268,12 @@ export function PagePlacer({
                   height: `${box.h * 100}%`,
                 }}
               >
-                <img src={src} alt="" className="pointer-events-none size-full object-contain" />
+                <img
+                  src={src}
+                  alt=""
+                  className="pointer-events-none size-full object-contain"
+                  style={{ opacity }}
+                />
                 <span
                   onPointerDown={startResize}
                   className="absolute -right-1.5 -bottom-1.5 size-3 cursor-nwse-resize border border-primary bg-primary"

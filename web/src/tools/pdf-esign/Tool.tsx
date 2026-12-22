@@ -23,17 +23,20 @@ export default function ESignTool() {
   const job = useFileJob()
   const [signature, setSignature] = useState<SignatureImage | null>(null)
   const [box, setBox] = useState<PlacedBox>(START)
-  const [page, setPage] = useState(0)
+  const [turned, setPage] = useState(0)
   const [scope, setScope] = useState<Scope>('this')
   const [pages, setPages] = useState('1')
-  const [placerFailed, setPlacerFailed] = useState(false)
+  const [unseen, setUnseen] = useState<File>()
 
   // the fallback, for a file the previewer cannot draw
   const [anchor, setAnchor] = useState<Anchor>('bottom-right')
   const [widthMm, setWidthMm] = useState(50)
 
   const file = files.list[0]
+  const placerFailed = Boolean(file) && unseen === file
   const pageCount = files.files[0]?.meta?.pages ?? 1
+  // a shorter file dropped later must not leave the panel past its last page
+  const page = Math.min(turned, pageCount - 1)
   const parsed = scope === 'pages' ? parsePageList(pages, pageCount) : undefined
   const ready = Boolean(signature && file && !parsed?.error)
 
@@ -81,6 +84,7 @@ export default function ESignTool() {
       workbench={
         file && !placerFailed ? (
           <PagePlacer
+            key={files.files[0].id}
             file={file}
             page={page}
             onPageChange={setPage}
@@ -88,7 +92,7 @@ export default function ESignTool() {
             onBoxChange={setBox}
             src={signature?.url}
             aspect={signature?.aspect ?? 3}
-            onUnavailable={() => setPlacerFailed(true)}
+            onUnavailable={() => setUnseen(file)}
           />
         ) : undefined
       }

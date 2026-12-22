@@ -70,7 +70,8 @@ export default function EditPdfTool() {
     urls: Record<string, string>
     aspects: Record<string, number>
   }>({ urls: {}, aspects: {} })
-  const [previewFailed, setPreviewFailed] = useState(false)
+  const [unseen, setUnseen] = useState<File>()
+  const previewFailed = Boolean(file) && unseen === file
   const [imageError, setImageError] = useState<string>()
   const picker = useRef<HTMLInputElement>(null)
   const textBox = useRef<HTMLTextAreaElement>(null)
@@ -230,8 +231,9 @@ export default function EditPdfTool() {
       workbench={
         file && !previewFailed ? (
           <PageEditor
+            key={files.files[0].id}
             file={file}
-            page={page}
+            page={Math.min(page, (files.files[0].meta?.pages ?? page + 1) - 1)}
             onPageChange={setPage}
             items={items}
             onItemsChange={change}
@@ -242,7 +244,7 @@ export default function EditPdfTool() {
             imageUrls={images.urls}
             imageAspects={images.aspects}
             addAspect={pending?.aspect}
-            onUnavailable={() => setPreviewFailed(true)}
+            onUnavailable={() => setUnseen(file)}
           />
         ) : undefined
       }
