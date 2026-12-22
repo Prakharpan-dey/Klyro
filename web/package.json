@@ -38,7 +38,8 @@
     "format": "prettier --write .",
     "typecheck": "tsc -b",
     "test": "vitest run --passWithNoTests",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "new-tool": "node scripts/new-tool.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
