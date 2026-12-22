@@ -1,6 +1,6 @@
 # Klyro
 
-**A privacy-first file toolkit that runs in your browser.** 101 tools for PDFs, images, video, audio and everyday files, all of them running inside the browser tab. No upload endpoint, no server, no account, no tracking.
+**A privacy-first file toolkit that runs in your browser.** 123 tools for PDFs, images, video, audio and everyday files, all of them running inside the browser tab. No upload endpoint, no server, no account, no tracking.
 
 [![CI](https://github.com/Prakharpan-dey/Klyro/actions/workflows/ci.yml/badge.svg)](https://github.com/Prakharpan-dey/Klyro/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
@@ -22,7 +22,7 @@ None of that work needs a server. Browsers can already do all of it. Klyro does 
 
 | Section · group | Tools |
 |---|---|
-| **Image** (9) | Compress to an exact KB target, resize by px, percent or **cm at a chosen DPI** (the 3.5 × 4.5 cm photo forms ask for), convert between JPG, PNG, WebP and AVIF, crop, rotate and flip, watermark, HEIC to JPG, SVG to PNG, and see and remove what a photo records about you |
+| **Image** (31) | Compress to an exact KB target, resize by px, percent or **cm at a chosen DPI** (the 3.5 × 4.5 cm photo forms ask for), convert between JPG, PNG, WebP and AVIF, crop, rotate and flip, watermark, HEIC to JPG, SVG to PNG, and see and remove what a photo records about you. Adjust colour and light, filters and duotone, sharpen, blur, pixelate, and redact boxes for good. Straighten, borders and shadows, round corners and circles, fit to square over a blurred fill, remove a flat background colour, and memes. Stitch and split into a grid, compare two pictures pixel by pixel, make and unpick GIFs, favicon packs, colour palettes, a colour picker with a loupe, Base64 both ways, and print DPI set without re-encoding |
 | **Video** (12) | Compress to a target size with a live estimate, trim with a scrubbing preview, crop to a box or an aspect ratio, speed up or slow down, play backwards, rotate, resize, convert between MP4 and WebM, mute or extract the audio, save the sound as MP3, save frames as images, turn a clip into a GIF |
 | **Audio** (11) | Convert between MP3, WAV, M4A and OGG, trim on a waveform, join with an optional crossfade, split by length or at timestamps, change volume or normalise, fade in and out, change speed, reverse, strip silences, draw the waveform as PNG or SVG, and record from the microphone |
 | **Files** (6) | Make and open zip archives, checksums (MD5, SHA-1/256/384/512, CRC32) with a paste-to-compare, encrypt and decrypt any file with a password (AES-256-GCM), split a large file into parts and join them back |
@@ -33,7 +33,7 @@ None of that work needs a server. Browsers can already do all of it. Klyro does 
 | **PDF · Inspect** (8) | Compare two PDFs by text and by pixel, view and edit metadata, remove annotations, flatten, fill forms, read aloud, in-page viewer |
 | **PDF · Secure** (6) | Redact, privacy check that removes what it finds and then proves it, AES-256 encrypt, decrypt a file you have the password for, sign with a certificate, check an existing signature |
 
-Every tool is one click away in the left rail, where each section folds away and a filter narrows all 101 down to a handful as you type, or `Ctrl`/`⌘ K` for the command palette. The *All tools* page lists them by section, and each section has a page of its own (`/tools/section/audio`); drop files on it first and it shows only the tools that can take them, with the files already loaded.
+Every tool is one click away in the left rail, where each section folds away and a filter narrows all 123 down to a handful as you type, or `Ctrl`/`⌘ K` for the command palette. The *All tools* page lists them by section, and each section has a page of its own (`/tools/section/audio`); drop files on it first and it shows only the tools that can take them, with the files already loaded.
 
 Two behaviours worth knowing because most tools get them wrong:
 
@@ -68,7 +68,7 @@ That is the whole app; there is no backend to run.
 Useful commands:
 
 ```bash
-npm test               # 336 tests
+npm test               # 694 tests
 npm run lint           # oxlint
 npm run typecheck      # tsc -b
 npm run build
@@ -165,7 +165,7 @@ Running costs are bandwidth and nothing else, because nothing is processed serve
 ## Testing
 
 ```bash
-cd web && npm test        # 481 tests
+cd web && npm test        # 694 tests
 ```
 
 Tests run in Node, so anything needing a canvas, a worker or WebCodecs is verified by hand in the browser instead. Two of the unit tests exist to catch failures that would otherwise be silent: that every tool reaches the index, and that the third-party engines still export what the code calls.
