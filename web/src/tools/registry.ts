@@ -12,12 +12,17 @@ const metas = import.meta.glob<ToolMeta>('./*/meta.ts', { eager: true, import: '
 const loaders = import.meta.glob<{ default: ComponentType }>('./*/Tool.tsx')
 const seoLoaders = import.meta.glob<ToolSeo>('./*/seo.ts', { import: 'seo' })
 
+/** By letters, then by number: as plain text PDF-100 would land before PDF-64. */
+export function byCode(a: Pick<ToolMeta, 'code'>, b: Pick<ToolMeta, 'code'>): number {
+  return a.code.localeCompare(b.code, 'en', { numeric: true })
+}
+
 export const tools: Tool[] = Object.entries(metas)
   .map(([path, meta]) => {
     const load = loaders[path.replace('meta.ts', 'Tool.tsx')]
     return { ...meta, Component: lazy(load) }
   })
-  .sort((a, b) => a.code.localeCompare(b.code))
+  .sort(byCode)
 
 export function findTool(slug: string | undefined): Tool | undefined {
   return tools.find((t) => t.slug === slug)

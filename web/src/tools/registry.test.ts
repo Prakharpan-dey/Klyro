@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { categoryLabel, homeGroups, SECTION_INFO, sections, tools, toolGroups } from './registry'
+import {
+  byCode,
+  categoryLabel,
+  homeGroups,
+  SECTION_INFO,
+  sections,
+  tools,
+  toolGroups,
+} from './registry'
 
 /**
  * The index is built from a fixed list of sections. A tool whose section is
@@ -38,6 +46,17 @@ describe('tool registry', () => {
 
   it('has a label for every category', () => {
     for (const tool of tools) expect(categoryLabel[tool.category]).toBeTruthy()
+  })
+
+  it('keeps codes in number order past 99', () => {
+    const codes = ['PDF-100', 'IMG-02', 'PDF-64', 'PDF-9', 'IMG-101'].map((code) => ({ code }))
+    expect(codes.sort(byCode).map((c) => c.code)).toEqual([
+      'IMG-02',
+      'IMG-101',
+      'PDF-9',
+      'PDF-64',
+      'PDF-100',
+    ])
   })
 
   it('gives every tool its own code and slug', () => {
