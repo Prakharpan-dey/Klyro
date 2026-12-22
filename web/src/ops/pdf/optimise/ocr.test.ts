@@ -1,9 +1,10 @@
 import { mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 // @ts-expect-error a plain build script, not part of the app's type graph
 import { assetSources, copyOcrAssets, ENGINES, LANGUAGES } from '../../../../scripts/ocr-assets.mjs'
+import { OcrError, runOcr } from './ocr'
 
 /**
  * The OCR engine is served from our own origin, which only works while the
@@ -37,5 +38,34 @@ describe('ocr assets', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
+  })
+})
+
+describe('starting the reader', () => {
+  afterEach(() => {
+    vi.doUnmock('tesseract.js')
+  })
+
+  const scan = [new File(['x'], 'scan.png', { type: 'image/png' })]
+  const params = { language: 'eng', dpi: 200, output: 'text' } as const
+
+  it('gives up when a language file cannot be used, instead of waiting forever', async () => {
+    // the library reports this to errorHandler and never settles its promise
+    vi.doMock('tesseract.js', () => ({
+      createWorker: (_: string, __: number, options: { errorHandler?: (e: unknown) => void }) => {
+        queueMicrotask(() => options.errorHandler?.('initialization failed'))
+        return new Promise(() => {})
+      },
+    }))
+    const run = runOcr(scan, params)
+    await expect(run).rejects.toThrow(OcrError)
+    await expect(run).rejects.toThrow(/could not start/)
+  })
+
+  it('says the same when the engine itself does not load', async () => {
+    vi.doMock('tesseract.js', () => ({
+      createWorker: () => Promise.reject('NetworkError'),
+    }))
+    await expect(runOcr(scan, params)).rejects.toThrow(/could not start/)
   })
 })

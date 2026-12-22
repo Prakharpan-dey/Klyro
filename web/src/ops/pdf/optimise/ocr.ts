@@ -51,7 +51,15 @@ async function startEngine(
 ): Promise<Recognizer> {
   const { createWorker } = await import('tesseract.js')
 
-  const worker = await createWorker(params.language, 1, {
+  // createWorker only settles when the engine's own code loads; a language file
+  // that fails to arrive or cannot be read is reported to errorHandler alone,
+  // and waiting on the promise by itself would wait forever
+  let fail: (reason: unknown) => void
+  const failed = new Promise<never>((_, reject) => {
+    fail = reject
+  })
+
+  const starting = createWorker(params.language, 1, {
     workerPath: `${base}ocr/worker.min.js`,
     corePath: `${base}ocr/`,
     langPath: `${base}ocr/lang`,
@@ -60,6 +68,13 @@ async function startEngine(
       if (message.status === 'loading tesseract core') onStage('Starting the reader')
       else if (message.status?.startsWith('load')) onStage('Loading the language')
     },
+    errorHandler: (reason: unknown) => fail(reason),
+  })
+
+  const worker = await Promise.race([starting, failed]).catch(() => {
+    throw new OcrError(
+      'The reader could not start because one of its files did not load. Check your connection and try again',
+    )
   })
 
   return {
