@@ -5,7 +5,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { pdfForAi } from '@/ops/pdf/text'
+import { pdfForAi } from '@/ops/pdf/core/text'
 import { meta } from './meta'
 
 const SIZES = [

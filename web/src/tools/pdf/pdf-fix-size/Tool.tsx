@@ -6,7 +6,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { resizePages, type Orientation } from '@/ops/pdf/geometry'
+import { resizePages, type Orientation } from '@/ops/pdf/core/geometry'
 import { meta } from './meta'
 
 export default function FixSizeTool() {

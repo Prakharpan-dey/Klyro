@@ -12,7 +12,7 @@ import {
   FILE_COLUMN,
   type FormDataParams,
   type FormTable,
-} from '@/ops/pdf/formData'
+} from '@/ops/pdf/inspect/formData'
 import { meta } from './meta'
 
 /** rows drawn on screen; the saved file always has them all */

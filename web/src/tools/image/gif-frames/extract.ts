@@ -1,4 +1,4 @@
-import { baseName } from '@/ops/pdf/load'
+import { baseName } from '@/ops/names'
 import { gifFrames } from '@/ops/image/gifDecode'
 import { encodeImage } from '@/ops/image/raster'
 import type { OutputFile, Progress } from '@/ops/types'

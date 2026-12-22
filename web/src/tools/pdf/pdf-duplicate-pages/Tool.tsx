@@ -14,7 +14,7 @@ import {
   duplicatePages,
   MAX_DUPLICATED,
   type DuplicateParams,
-} from '@/ops/pdf/pageExtras'
+} from '@/ops/pdf/pages/pageExtras'
 import { meta } from './meta'
 
 const SHOWN = 10

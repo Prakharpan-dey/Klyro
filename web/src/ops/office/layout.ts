@@ -1,8 +1,9 @@
 import type { PDFFont } from 'pdf-lib'
 import type { OutputFile, Progress } from '../types'
-import { baseName, pdfLib, savePdf } from '../pdf/load'
-import { sheetSize } from '../pdf/geometry'
-import { mmToPt, stripNonLatin, type FontFamily } from '../pdf/stamp'
+import { baseName } from '../names'
+import { pdfLib, savePdf } from '../pdf/core/load'
+import { sheetSize } from '../pdf/core/geometry'
+import { mmToPt, stripNonLatin, type FontFamily } from '../pdf/core/stamp'
 
 /**
  * One renderer for every document format that reduces to a run of paragraphs.
@@ -64,7 +65,15 @@ const STYLES: Record<ParagraphStyle, StyleRule> = {
   h3: { scale: 1.15, bold: true, italic: false, mono: false, before: 0.7, after: 0.25, indent: 0 },
   body: { scale: 1, bold: false, italic: false, mono: false, before: 0, after: 0.45, indent: 0 },
   quote: { scale: 1, bold: false, italic: true, mono: false, before: 0.2, after: 0.5, indent: 18 },
-  code: { scale: 0.92, bold: false, italic: false, mono: true, before: 0.2, after: 0.5, indent: 18 },
+  code: {
+    scale: 0.92,
+    bold: false,
+    italic: false,
+    mono: true,
+    before: 0.2,
+    after: 0.5,
+    indent: 18,
+  },
   break: { scale: 1, bold: false, italic: false, mono: false, before: 0, after: 0, indent: 0 },
 }
 

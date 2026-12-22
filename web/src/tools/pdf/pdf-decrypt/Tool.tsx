@@ -5,7 +5,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { useFileJob } from '@/hooks/useFileJob'
 import { keepGood } from '@/ops/batch'
-import { decryptPdf } from '@/ops/pdf/qpdf'
+import { decryptPdf } from '@/ops/pdf/core/qpdf'
 import { meta } from './meta'
 
 export default function DecryptTool() {

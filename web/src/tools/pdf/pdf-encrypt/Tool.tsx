@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { useFileJob } from '@/hooks/useFileJob'
 import { keepGood } from '@/ops/batch'
-import { encryptPdf, passwordProblem } from '@/ops/pdf/qpdf'
+import { encryptPdf, passwordProblem } from '@/ops/pdf/core/qpdf'
 import { meta } from './meta'
 
 export default function EncryptTool() {

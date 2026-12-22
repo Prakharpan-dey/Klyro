@@ -5,7 +5,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { inspectPdf, metadataToText, type PdfReport } from '@/ops/pdf/metadata'
+import { inspectPdf, metadataToText, type PdfReport } from '@/ops/pdf/inspect/metadata'
 import { meta } from './meta'
 
 interface Row {

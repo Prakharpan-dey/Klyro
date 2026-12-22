@@ -7,14 +7,14 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useStaleReset } from '@/hooks/useStaleReset'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { useFileJob } from '@/hooks/useFileJob'
-import { baseName } from '@/ops/pdf/load'
+import { baseName } from '@/ops/names'
 import {
   planSections,
   readBookmarks,
   sectionNames,
   splitByOutline,
   type SplitLevel,
-} from '@/ops/pdf/splitOutline'
+} from '@/ops/pdf/pages/splitOutline'
 import { ReadProblem } from '@/components/tool/ReadProblem'
 import { useFileRead } from '@/hooks/useFileRead'
 import { meta } from './meta'

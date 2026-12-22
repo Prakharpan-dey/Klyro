@@ -6,7 +6,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/hooks/useFileJob'
-import { extractText } from '@/ops/pdf/text'
+import { extractText } from '@/ops/pdf/core/text'
 import { cn } from '@/lib/utils'
 import { meta } from './meta'
 

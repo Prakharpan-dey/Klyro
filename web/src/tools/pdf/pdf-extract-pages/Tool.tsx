@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { parsePageList, parsePageRanges } from '@/lib/pageRange'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { splitPdf } from '@/ops/pdf/split'
+import { splitPdf } from '@/ops/pdf/pages/split'
 import { meta } from './meta'
 
 type Mode = 'one' | 'each'

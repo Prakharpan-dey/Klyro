@@ -1,5 +1,5 @@
 import { eachFile } from '../batch'
-import { baseName } from '../pdf/load'
+import { baseName } from '../names'
 import type { OutputFile, Progress } from '../types'
 import { decodeAudio } from './decode'
 import {

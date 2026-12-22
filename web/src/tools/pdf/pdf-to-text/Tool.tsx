@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { pdfToText, type TextExportParams } from '@/ops/pdf/text'
+import { pdfToText, type TextExportParams } from '@/ops/pdf/core/text'
 import { meta } from './meta'
 
 export default function PdfToTextTool() {

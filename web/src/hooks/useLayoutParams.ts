@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { LAYOUT_DEFAULTS, type LayoutParams } from '@/ops/office/layout'
-import type { FontFamily } from '@/ops/pdf/stamp'
+import type { FontFamily } from '@/ops/pdf/core/stamp'
 
 /**
  * The page setup shared by every document converter.

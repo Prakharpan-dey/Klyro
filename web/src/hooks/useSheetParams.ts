@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ExcelToPdfParams } from '@/ops/office/excelToPdf'
-import type { FontFamily } from '@/ops/pdf/stamp'
+import type { FontFamily } from '@/ops/pdf/core/stamp'
 
 /**
  * Page setup for the spreadsheet renderer, shared by the Excel, CSV and

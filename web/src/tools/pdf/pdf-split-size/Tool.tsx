@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { formatBytes, plural } from '@/lib/format'
 import { useFileJob } from '@/hooks/useFileJob'
 import { keepGoodLists } from '@/ops/batch'
-import { MB, splitBySize } from '@/ops/pdf/splitSize'
+import { MB, splitBySize } from '@/ops/pdf/pages/splitSize'
 import { meta } from './meta'
 
 /** Below this the bookkeeping in a PDF outweighs its pages. */

@@ -7,8 +7,8 @@ import { Input } from '@/components/ui/input'
 import { Slider } from '@/components/ui/slider'
 import { Textarea } from '@/components/ui/textarea'
 import { useFileJob } from '@/hooks/useFileJob'
-import { textToPdf, type TextToPdfParams } from '@/ops/pdf/textToPdf'
-import type { FontFamily } from '@/ops/pdf/stamp'
+import { textToPdf, type TextToPdfParams } from '@/ops/pdf/convert/textToPdf'
+import type { FontFamily } from '@/ops/pdf/core/stamp'
 import { meta } from './meta'
 
 export default function TextToPdfTool() {

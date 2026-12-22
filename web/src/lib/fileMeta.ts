@@ -130,7 +130,7 @@ export async function readMeta(file: File): Promise<FileMeta> {
     }
   } else if (meta.kind === 'pdf') {
     try {
-      const { loadPdf } = await import('@/ops/pdf/load')
+      const { loadPdf } = await import('@/ops/pdf/core/load')
       meta.pages = (await loadPdf(file)).getPageCount()
     } catch (err) {
       meta.encrypted = err instanceof Error && /password/i.test(err.message)

@@ -3,7 +3,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { linearizePdf } from '@/ops/pdf/qpdf'
+import { linearizePdf } from '@/ops/pdf/core/qpdf'
 import { meta } from './meta'
 
 export default function LinearizeTool() {

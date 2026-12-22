@@ -5,7 +5,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { rasterizePdf, type ColourFilter } from '@/ops/pdf/raster'
+import { rasterizePdf, type ColourFilter } from '@/ops/pdf/optimise/raster'
 import { meta } from './meta'
 
 const NOTES: Record<Exclude<ColourFilter, 'none'>, string> = {

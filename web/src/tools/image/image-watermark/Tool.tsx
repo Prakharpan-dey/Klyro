@@ -11,7 +11,7 @@ import { Switch } from '@/components/ui/switch'
 import { useFileJob } from '@/hooks/useFileJob'
 import { watermarkImages } from '@/ops/image/edit'
 import type { WatermarkAnchor } from '@/ops/image/geometry'
-import type { Anchor } from '@/ops/pdf/stamp'
+import type { Anchor } from '@/ops/pdf/core/stamp'
 import { meta } from './meta'
 
 export default function ImageWatermarkTool() {

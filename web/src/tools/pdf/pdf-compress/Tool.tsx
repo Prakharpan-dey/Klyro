@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { rasterizePdf } from '@/ops/pdf/raster'
+import { rasterizePdf } from '@/ops/pdf/optimise/raster'
 import { meta } from './meta'
 
 type Mode = 'target' | 'quality'

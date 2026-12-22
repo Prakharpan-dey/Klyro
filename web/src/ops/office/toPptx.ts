@@ -1,8 +1,8 @@
 import type { OutputFile, Progress } from '../types'
 import { runTransform } from '../image/pool'
-import { baseName } from '../pdf/load'
-import { closePdf, openPdf, renderPage } from '../pdf/pdfjs'
-import { extractPageText } from '../pdf/text'
+import { baseName } from '../names'
+import { closePdf, openPdf, renderPage } from '../pdf/core/pdfjs'
+import { extractPageText } from '../pdf/core/text'
 import {
   buildPptx,
   PPTX_MIME,

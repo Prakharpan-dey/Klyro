@@ -1,6 +1,6 @@
 import type { OutputFile, Progress } from '../types'
-import { baseName } from '../pdf/load'
-import { extractText } from '../pdf/text'
+import { baseName } from '../names'
+import { extractText } from '../pdf/core/text'
 import { escapeXml, XML_HEADER, zipParts } from './ooxml'
 
 /**

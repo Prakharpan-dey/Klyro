@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { useFileJob } from '@/hooks/useFileJob'
-import { alternateMix } from '@/ops/pdf/arrange'
+import { alternateMix } from '@/ops/pdf/pages/arrange'
 import { meta } from './meta'
 
 export default function AlternateMixTool() {

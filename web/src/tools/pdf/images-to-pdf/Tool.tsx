@@ -6,7 +6,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/hooks/useFileJob'
-import { imagesToPdf, type Orientation, type PageSize } from '@/ops/pdf/fromImages'
+import { imagesToPdf, type Orientation, type PageSize } from '@/ops/pdf/convert/fromImages'
 import { meta } from './meta'
 
 export default function ImagesToPdfTool() {

@@ -1,5 +1,5 @@
 import type { AudioSample, VideoSample } from 'mediabunny'
-import { baseName } from '../pdf/load'
+import { baseName } from '../names'
 import type { OutputFile, Progress } from '../types'
 import { CONTAINERS, containerOf, defaultAudioCodec, defaultVideoCodec } from './compatibility'
 import { MAX_VIDEO_BYTES, probeCapability, runConversion, VideoEngineError } from './engine'

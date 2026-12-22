@@ -3,7 +3,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { flattenPdf } from '@/ops/pdf/forms'
+import { flattenPdf } from '@/ops/pdf/inspect/forms'
 import { meta } from './meta'
 
 export default function FlattenTool() {

@@ -6,7 +6,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { commonName, readCertificate, signPdf } from '@/ops/pdf/sign'
+import { commonName, readCertificate, signPdf } from '@/ops/pdf/secure/sign'
 import { meta } from './meta'
 
 const CERT_ACCEPT = ['application/x-pkcs12', '.p12', '.pfx']

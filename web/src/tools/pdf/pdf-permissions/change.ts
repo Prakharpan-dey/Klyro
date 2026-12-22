@@ -7,7 +7,7 @@ import {
   type PdfPermissions,
   type PermissionReport,
   type PrintPermission,
-} from '@/ops/pdf/qpdf'
+} from '@/ops/pdf/core/qpdf'
 import type { OutputFile } from '@/ops/types'
 
 export const PRINT_LABELS: Record<PrintPermission, string> = {

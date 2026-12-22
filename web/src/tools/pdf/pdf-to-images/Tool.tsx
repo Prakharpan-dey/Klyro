@@ -5,7 +5,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/hooks/useFileJob'
-import { pdfToImages, type PdfToImagesParams } from '@/ops/pdf/toImages'
+import { pdfToImages, type PdfToImagesParams } from '@/ops/pdf/convert/toImages'
 import { meta } from './meta'
 
 const dpis = ['72', '150', '200', '300'] as const

@@ -6,7 +6,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { chunkPages, parsePageList, parsePageRanges } from '@/lib/pageRange'
 import { useFileJob } from '@/hooks/useFileJob'
-import { splitPdf, type SplitParams } from '@/ops/pdf/split'
+import { splitPdf, type SplitParams } from '@/ops/pdf/pages/split'
 import { meta } from './meta'
 
 type Mode = SplitParams['mode']

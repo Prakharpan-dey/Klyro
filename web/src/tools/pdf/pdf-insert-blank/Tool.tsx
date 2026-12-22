@@ -6,7 +6,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { parsePageList } from '@/lib/pageRange'
 import { useFileJob } from '@/hooks/useFileJob'
-import { insertBlankPages, type InsertBlankParams } from '@/ops/pdf/arrange'
+import { insertBlankPages, type InsertBlankParams } from '@/ops/pdf/pages/arrange'
 import { meta } from './meta'
 
 export default function InsertBlankTool() {

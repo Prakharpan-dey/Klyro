@@ -5,7 +5,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { cropPages } from '@/ops/pdf/geometry'
+import { cropPages } from '@/ops/pdf/core/geometry'
 import { meta } from './meta'
 
 const EDGES = ['top', 'right', 'bottom', 'left'] as const

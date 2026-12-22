@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { useFileJob } from '@/hooks/useFileJob'
-import { fillForm, readFormFields, type FormField } from '@/ops/pdf/forms'
+import { fillForm, readFormFields, type FormField } from '@/ops/pdf/inspect/forms'
 import { meta } from './meta'
 
 export default function FillFormTool() {

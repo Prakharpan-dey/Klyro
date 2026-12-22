@@ -6,7 +6,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { gridFor, pagesPerSheet, type NUpParams, type Orientation } from '@/ops/pdf/geometry'
+import { gridFor, pagesPerSheet, type NUpParams, type Orientation } from '@/ops/pdf/core/geometry'
 import { meta } from './meta'
 
 export default function NUpTool() {

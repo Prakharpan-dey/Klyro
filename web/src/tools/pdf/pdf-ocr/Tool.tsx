@@ -4,7 +4,7 @@ import { Segmented } from '@/components/console/Segmented'
 import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { useFileJob } from '@/hooks/useFileJob'
-import { runOcr, type OcrLanguage, type OcrParams } from '@/ops/pdf/ocr'
+import { runOcr, type OcrLanguage, type OcrParams } from '@/ops/pdf/optimise/ocr'
 import { meta } from './meta'
 
 export default function OcrTool() {

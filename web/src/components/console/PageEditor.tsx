@@ -18,9 +18,9 @@ import {
   moveItem,
   type EditItem,
   type Point,
-} from '@/ops/pdf/edit'
-import { closePdf, openPdf, renderPage } from '@/ops/pdf/pdfjs'
-import type { PlacedBox } from '@/ops/pdf/stamp'
+} from '@/ops/pdf/stamps/edit'
+import { closePdf, openPdf, renderPage } from '@/ops/pdf/core/pdfjs'
+import type { PlacedBox } from '@/ops/pdf/core/stamp'
 
 /**
  * A page you can put things on: text, pictures, shapes, whiteout.

@@ -8,7 +8,7 @@ vi.mock('@neslinesli93/qpdf-wasm/dist/qpdf.wasm?url', async () => {
 })
 
 const { passwordProblem, readPermissions, setPermissions, WrongPasswordError } =
-  await import('@/ops/pdf/qpdf')
+  await import('@/ops/pdf/core/qpdf')
 const { changePermissions } = await import('./change')
 
 const TIGHT = { print: 'none', copy: false, modify: 'none' } as const

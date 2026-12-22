@@ -3,7 +3,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { Field } from '@/components/console/Field'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { reversePdf } from '@/ops/pdf/arrange'
+import { reversePdf } from '@/ops/pdf/pages/arrange'
 import { meta } from './meta'
 
 export default function ReverseTool() {

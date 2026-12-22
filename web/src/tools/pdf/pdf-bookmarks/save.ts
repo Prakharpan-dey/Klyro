@@ -1,7 +1,8 @@
 import type { OutputFile } from '@/ops/types'
-import { baseName, loadPdf, pdfLib, savePdf } from '@/ops/pdf/load'
-import { writeOutline } from '@/ops/pdf/outline'
-import { dropUnreachable } from '@/ops/pdf/pagePicker'
+import { baseName } from '@/ops/names'
+import { loadPdf, pdfLib, savePdf } from '@/ops/pdf/core/load'
+import { writeOutline } from '@/ops/pdf/core/outline'
+import { dropUnreachable } from '@/ops/pdf/core/pagePicker'
 import { checkRow, toTree, type Row } from './tree'
 
 export async function saveBookmarks(file: File, rows: Row[]): Promise<OutputFile> {

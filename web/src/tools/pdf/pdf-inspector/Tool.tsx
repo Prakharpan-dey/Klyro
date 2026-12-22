@@ -4,8 +4,12 @@ import { Field } from '@/components/console/Field'
 import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { useFileJob } from '@/hooks/useFileJob'
-import { inspectionToText, inspectPdfContents, type PdfInspection } from '@/ops/pdf/inspector'
-import { baseName } from '@/ops/pdf/load'
+import {
+  inspectionToText,
+  inspectPdfContents,
+  type PdfInspection,
+} from '@/ops/pdf/inspect/inspector'
+import { baseName } from '@/ops/names'
 import { Findings } from './Findings'
 import { meta } from './meta'
 

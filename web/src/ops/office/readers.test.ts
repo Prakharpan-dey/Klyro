@@ -3,7 +3,7 @@ import { resolveHref, spineOrder } from './epub'
 import { decodeHtml, htmlToParagraphs, htmlTitle } from './html'
 import { readOdsSheets, readOdtParagraphs } from './odf'
 import { rtfToParagraphs } from './rtf'
-import { naturalOrder } from '../pdf/fromZip'
+import { naturalOrder } from '../pdf/convert/fromZip'
 
 /**
  * Each reader turns one container format into paragraphs or sheets. What is

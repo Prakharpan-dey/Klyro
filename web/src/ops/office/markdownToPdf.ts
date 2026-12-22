@@ -1,7 +1,8 @@
 import type { PDFFont, PDFPage } from 'pdf-lib'
-import { sheetSize } from '../pdf/geometry'
-import { baseName, pdfLib, savePdf } from '../pdf/load'
-import { mmToPt, stripNonLatin, type FontFamily } from '../pdf/stamp'
+import { sheetSize } from '../pdf/core/geometry'
+import { baseName } from '../names'
+import { pdfLib, savePdf } from '../pdf/core/load'
+import { mmToPt, stripNonLatin, type FontFamily } from '../pdf/core/stamp'
 import type { OutputFile, Progress } from '../types'
 import { parseMarkdown, spansText, type Align, type Block, type Span } from './markdown'
 

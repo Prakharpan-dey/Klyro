@@ -1,5 +1,5 @@
 import type { OutputFile, Progress } from '../types'
-import { baseName } from '../pdf/load'
+import { baseName } from '../names'
 import { MAX_VIDEO_BYTES, VideoEngineError } from './engine'
 
 /**

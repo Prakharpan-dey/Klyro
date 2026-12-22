@@ -4,7 +4,7 @@ import { Segmented } from '@/components/console/Segmented'
 import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { useFileJob } from '@/hooks/useFileJob'
-import { extractImages } from '@/ops/pdf/extractImages'
+import { extractImages } from '@/ops/pdf/convert/extractImages'
 import { meta } from './meta'
 
 export default function ExtractImagesTool() {

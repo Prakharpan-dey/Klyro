@@ -16,7 +16,7 @@ import {
   type PdfPermissions,
   type PermissionReport,
   passwordProblem,
-} from '@/ops/pdf/qpdf'
+} from '@/ops/pdf/core/qpdf'
 import {
   changePermissions,
   MODIFY_LABELS,

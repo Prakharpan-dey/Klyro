@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Slider } from '@/components/ui/slider'
 import { parsePageList } from '@/lib/pageRange'
 import { useFileJob } from '@/hooks/useFileJob'
-import { stampImage, stampImageAt, type Anchor, type PlacedBox } from '@/ops/pdf/stamp'
+import { stampImage, stampImageAt, type Anchor, type PlacedBox } from '@/ops/pdf/core/stamp'
 import { meta } from './meta'
 
 type Scope = 'this' | 'last' | 'first' | 'all' | 'pages'

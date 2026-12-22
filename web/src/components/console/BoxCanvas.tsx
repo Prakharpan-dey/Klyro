@@ -3,8 +3,8 @@ import { CaretLeftIcon, CaretRightIcon, TrashIcon } from '@phosphor-icons/react'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { Panel } from '@/components/console/Panel'
 import { Button } from '@/components/ui/button'
-import { closePdf, openPdf, renderPage } from '@/ops/pdf/pdfjs'
-import type { FractionBox } from '@/ops/pdf/redact'
+import { closePdf, openPdf, renderPage } from '@/ops/pdf/core/pdfjs'
+import type { FractionBox } from '@/ops/pdf/secure/redact'
 
 /**
  * Draws boxes over a page: the areas to remove, or the passages to highlight.

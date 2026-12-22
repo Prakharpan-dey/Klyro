@@ -1,4 +1,4 @@
-import { baseName } from '../pdf/load'
+import { baseName } from '../names'
 import type { OutputFile, Progress } from '../types'
 import {
   budgetForTarget,

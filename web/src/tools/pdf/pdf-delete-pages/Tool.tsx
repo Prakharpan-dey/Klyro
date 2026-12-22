@@ -7,8 +7,8 @@ import { plural } from '@/lib/format'
 import { formatPageList, parsePageList } from '@/lib/pageRange'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { loadPdf } from '@/ops/pdf/load'
-import { deletePages } from '@/ops/pdf/pages'
+import { loadPdf } from '@/ops/pdf/core/load'
+import { deletePages } from '@/ops/pdf/core/pages'
 import { meta } from './meta'
 
 export default function DeletePagesTool() {

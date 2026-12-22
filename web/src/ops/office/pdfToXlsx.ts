@@ -1,7 +1,7 @@
 import type { OutputFile, Progress } from '../types'
-import { baseName } from '../pdf/load'
-import { closePdf, openPdf } from '../pdf/pdfjs'
-import { extractPageItems, type TextPiece } from '../pdf/text'
+import { baseName } from '../names'
+import { closePdf, openPdf } from '../pdf/core/pdfjs'
+import { extractPageItems, type TextPiece } from '../pdf/core/text'
 import { writeWorkbook, type CellValue, type Sheet } from './xlsx'
 
 /**

@@ -9,7 +9,7 @@ import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { stampText } from '@/ops/pdf/stamp'
+import { stampText } from '@/ops/pdf/core/stamp'
 import { meta } from './meta'
 
 const PRESETS = ['DRAFT', 'COPY', 'CONFIDENTIAL', 'DO NOT COPY']

@@ -4,7 +4,11 @@ import { Panel } from '@/components/console/Panel'
 import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { useFileJob } from '@/hooks/useFileJob'
-import { signatureReportText, verifySignatures, type SignatureReport } from '@/ops/pdf/verifySign'
+import {
+  signatureReportText,
+  verifySignatures,
+  type SignatureReport,
+} from '@/ops/pdf/secure/verifySign'
 import { cn } from '@/lib/utils'
 import { meta } from './meta'
 

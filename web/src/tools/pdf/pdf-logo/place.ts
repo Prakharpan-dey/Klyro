@@ -1,8 +1,8 @@
 import { plural } from '@/lib/format'
 import type { OutputFile } from '@/ops/types'
-import { pageView, preparePicture } from '@/ops/pdf/background'
-import { loadPdf } from '@/ops/pdf/load'
-import { stampImageAt, type Anchor, type PlacedBox } from '@/ops/pdf/stamp'
+import { pageView, preparePicture } from '@/ops/pdf/stamps/background'
+import { loadPdf } from '@/ops/pdf/core/load'
+import { stampImageAt, type Anchor, type PlacedBox } from '@/ops/pdf/core/stamp'
 
 /**
  * One placement that means the same thing on any page.

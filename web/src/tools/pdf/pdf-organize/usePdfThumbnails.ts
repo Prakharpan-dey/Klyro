@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { closePdf, openPdf, renderThumbnail } from '@/ops/pdf/pdfjs'
+import { closePdf, openPdf, renderThumbnail } from '@/ops/pdf/core/pdfjs'
 
 interface ThumbState {
   file?: File

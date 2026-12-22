@@ -41,11 +41,6 @@ export async function readInto(
   await forEachChunk(blob, (bytes, offset) => target.set(bytes, at + offset), options)
 }
 
-export function baseName(name: string): string {
-  const dot = name.lastIndexOf('.')
-  return dot > 0 ? name.slice(0, dot) : name
-}
-
 /** "notes.txt" twice becomes "notes.txt", "notes (2).txt"; case is ignored, as Windows does. */
 export function dedupeName(name: string, taken: Set<string>): string {
   const key = (n: string) => n.toLowerCase()

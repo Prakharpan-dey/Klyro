@@ -1,9 +1,9 @@
 import { PDFDocument, PDFName, PDFString, StandardFonts } from 'pdf-lib'
 import { describe, expect, it, vi } from 'vitest'
-import { fillForm, flattenPdf, readFormFields } from './forms'
-import { clearMetadata, inspectPdf, metadataToText, writeMetadata } from './metadata'
-import { removeAnnotations, scanPrivacy, stripPdf } from './privacy'
-import { textToPdf, wrapText } from './textToPdf'
+import { fillForm, flattenPdf, readFormFields } from './inspect/forms'
+import { clearMetadata, inspectPdf, metadataToText, writeMetadata } from './inspect/metadata'
+import { removeAnnotations, scanPrivacy, stripPdf } from './secure/privacy'
+import { textToPdf, wrapText } from './convert/textToPdf'
 
 /** A document carrying metadata, a text field and a checkbox. */
 async function richPdf(): Promise<File> {
@@ -129,7 +129,7 @@ describe('privacy', () => {
 
     const out = await removeAnnotations(source)
     expect(out.warning).toBeUndefined()
-    const { expandPdf } = await import('./qpdf')
+    const { expandPdf } = await import('./core/qpdf')
     const expanded = await (await expandPdf(out.file)).file.arrayBuffer()
     expect(new TextDecoder('latin1').decode(expanded)).not.toContain('Secret sticky')
   })

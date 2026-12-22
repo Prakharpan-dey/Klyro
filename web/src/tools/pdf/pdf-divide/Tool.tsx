@@ -5,7 +5,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { dividePages, type DivideMode } from '@/ops/pdf/geometry'
+import { dividePages, type DivideMode } from '@/ops/pdf/core/geometry'
 import { meta } from './meta'
 
 export default function DivideTool() {

@@ -1,4 +1,4 @@
-import type { OutlineNode } from '@/ops/pdf/outline'
+import type { OutlineNode } from '@/ops/pdf/core/outline'
 
 /**
  * Bookmark editing as plain functions.

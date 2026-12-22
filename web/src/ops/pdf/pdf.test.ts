@@ -1,10 +1,10 @@
 import { PDFDocument, PDFPageLeaf, degrees } from 'pdf-lib'
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { describe, expect, it } from 'vitest'
-import { alternateMix, insertBlankPages } from './arrange'
-import { mergePdfs } from './merge'
-import { deletePages, rebuildPdf, rotatePages } from './pages'
-import { splitPdf } from './split'
+import { alternateMix, insertBlankPages } from './pages/arrange'
+import { mergePdfs } from './pages/merge'
+import { deletePages, rebuildPdf, rotatePages } from './core/pages'
+import { splitPdf } from './pages/split'
 
 // pages get distinct widths so we can tell them apart after reordering
 async function makePdf(name: string, pages: number, widthOffset = 0): Promise<File> {

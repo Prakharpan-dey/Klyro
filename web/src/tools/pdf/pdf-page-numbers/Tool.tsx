@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { fillTemplate, stampText, type Anchor, type FontFamily } from '@/ops/pdf/stamp'
+import { fillTemplate, stampText, type Anchor, type FontFamily } from '@/ops/pdf/core/stamp'
 import { meta } from './meta'
 
 const FORMATS = [

@@ -17,7 +17,7 @@ const PIXEL = Uint8Array.from(
 
 // the drawing half needs a browser; which pages end up in the file does not
 vi.mock('pdfjs-dist', () => import('pdfjs-dist/legacy/build/pdf.mjs'))
-vi.mock('./pdfjs', () => ({
+vi.mock('./core/pdfjs', () => ({
   openPdf: async (file: File) =>
     getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise,
   closePdf: (doc: { loadingTask: { destroy: () => Promise<void> } }) => doc.loadingTask.destroy(),
@@ -29,8 +29,8 @@ vi.mock('./pdfjs', () => ({
   }),
 }))
 
-const { deletePages, extractGroups, rebuildPdf } = await import('./pages')
-const { redactPdf } = await import('./redact')
+const { deletePages, extractGroups, rebuildPdf } = await import('./core/pages')
+const { redactPdf } = await import('./secure/redact')
 
 const SECRET = 'TopSecretWords'
 const ANSWER = 'Answer4111'

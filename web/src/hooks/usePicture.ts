@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { preparePicture, type PreparedPicture } from '@/ops/pdf/background'
+import { preparePicture, type PreparedPicture } from '@/ops/pdf/stamps/background'
 
 export interface LoadedPicture extends PreparedPicture {
   /** the file the person picked */

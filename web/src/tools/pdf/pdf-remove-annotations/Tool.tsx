@@ -3,7 +3,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { removeAnnotations } from '@/ops/pdf/privacy'
+import { removeAnnotations } from '@/ops/pdf/secure/privacy'
 import { meta } from './meta'
 
 export default function RemoveAnnotationsTool() {

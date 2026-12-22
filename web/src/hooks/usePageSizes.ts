@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { readPageSizes, type Size } from '@/ops/pdf/margins'
+import { readPageSizes, type Size } from '@/ops/pdf/core/margins'
 
 /**
  * The size of every page of every file, as the reader sees them. A file is

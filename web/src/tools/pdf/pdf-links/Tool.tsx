@@ -15,8 +15,8 @@ import {
   webAddresses,
   type FoundLink,
   type LinkKind,
-} from '@/ops/pdf/links'
-import { baseName } from '@/ops/pdf/load'
+} from '@/ops/pdf/inspect/links'
+import { baseName } from '@/ops/names'
 import type { OutputFile } from '@/ops/types'
 import { ReadProblem } from '@/components/tool/ReadProblem'
 import { useFileRead } from '@/hooks/useFileRead'

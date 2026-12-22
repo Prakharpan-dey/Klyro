@@ -4,7 +4,7 @@ import { Segmented } from '@/components/console/Segmented'
 import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { useFileJob } from '@/hooks/useFileJob'
-import { comparePdfs } from '@/ops/pdf/compare'
+import { comparePdfs } from '@/ops/pdf/inspect/compare'
 import { meta } from './meta'
 
 type Sensitivity = 'strict' | 'normal' | 'loose'

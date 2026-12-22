@@ -12,7 +12,7 @@ import {
   verifyStrip,
   type PrivacyScan,
   type StripVerdict,
-} from '@/ops/pdf/privacy'
+} from '@/ops/pdf/secure/privacy'
 import { meta } from './meta'
 
 export default function PrivacyCheckTool() {

@@ -1,4 +1,4 @@
-import type { Anchor } from '@/ops/pdf/stamp'
+import type { Anchor } from '@/ops/pdf/core/stamp'
 import { cn } from '@/lib/utils'
 
 const LAYOUT: { value: Anchor; label: string }[][] = [

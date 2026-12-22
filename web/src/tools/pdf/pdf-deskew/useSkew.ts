@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { findSkew, type PageSkew } from '@/ops/pdf/deskew'
+import { findSkew, type PageSkew } from '@/ops/pdf/optimise/deskew'
 import type { Progress } from '@/ops/types'
 
 export interface FileSkew {

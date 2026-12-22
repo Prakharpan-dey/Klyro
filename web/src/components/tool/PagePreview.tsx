@@ -3,7 +3,7 @@ import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { Panel } from '@/components/console/Panel'
 import { Button } from '@/components/ui/button'
-import { closePdf, openPdf, renderPage } from '@/ops/pdf/pdfjs'
+import { closePdf, openPdf, renderPage } from '@/ops/pdf/core/pdfjs'
 
 /**
  * One page of a PDF, with room to show what a setting will do to it.

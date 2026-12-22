@@ -7,7 +7,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { plural } from '@/lib/format'
 import { useFileJob } from '@/hooks/useFileJob'
 import { keepGoodLists } from '@/ops/batch'
-import { splitOddEven, type OddEven } from '@/ops/pdf/pageExtras'
+import { splitOddEven, type OddEven } from '@/ops/pdf/pages/pageExtras'
 import { meta } from './meta'
 
 export default function OddEvenTool() {

@@ -1,8 +1,8 @@
 import { PDFDict, PDFDocument, PDFName, PDFString } from 'pdf-lib'
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { describe, expect, it } from 'vitest'
-import { writeOutline, type OutlineNode } from '@/ops/pdf/outline'
-import { readBookmarks } from '@/ops/pdf/splitOutline'
+import { writeOutline, type OutlineNode } from '@/ops/pdf/core/outline'
+import { readBookmarks } from '@/ops/pdf/pages/splitOutline'
 import { saveBookmarks } from './save'
 import { addRow, checkRow, editRow, movesFor, moveRow, removeRow, toRows, toTree } from './tree'
 

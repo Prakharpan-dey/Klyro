@@ -8,7 +8,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { plural } from '@/lib/format'
 import { useFileJob } from '@/hooks/useFileJob'
-import { redactPdf, type FractionBox } from '@/ops/pdf/redact'
+import { redactPdf, type FractionBox } from '@/ops/pdf/secure/redact'
 import { meta } from './meta'
 
 const BLANK = { page: 0, boxes: [] as FractionBox[] }

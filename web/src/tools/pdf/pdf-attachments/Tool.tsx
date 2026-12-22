@@ -17,8 +17,8 @@ import {
   namesForAdded,
   readAttachments,
   type Attachment,
-} from '@/ops/pdf/attachments'
-import { baseName } from '@/ops/pdf/load'
+} from '@/ops/pdf/inspect/attachments'
+import { baseName } from '@/ops/names'
 import { ReadProblem } from '@/components/tool/ReadProblem'
 import { useFileRead } from '@/hooks/useFileRead'
 import { meta } from './meta'

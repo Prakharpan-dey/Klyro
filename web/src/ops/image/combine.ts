@@ -1,5 +1,5 @@
 import { extensionFor, type ImageFormat } from '@/lib/imageMath'
-import { baseName } from '../pdf/load'
+import { baseName } from '../names'
 import type { OutputFile, Progress } from '../types'
 import { toDecodable } from './heic'
 import { createCanvas, pickFormat, toBlob, type Context } from './pipeline'

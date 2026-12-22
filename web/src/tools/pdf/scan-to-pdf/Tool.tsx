@@ -7,7 +7,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { Button } from '@/components/ui/button'
 import { useFileJob } from '@/hooks/useFileJob'
-import { imagesToPdf, type PageSize } from '@/ops/pdf/fromImages'
+import { imagesToPdf, type PageSize } from '@/ops/pdf/convert/fromImages'
 import { meta } from './meta'
 
 export default function ScanToPdfTool() {

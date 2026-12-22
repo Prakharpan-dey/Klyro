@@ -5,7 +5,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/hooks/useFileJob'
-import { overlayPdf, type OverlayParams } from '@/ops/pdf/geometry'
+import { overlayPdf, type OverlayParams } from '@/ops/pdf/core/geometry'
 import { meta } from './meta'
 
 export default function OverlayTool() {

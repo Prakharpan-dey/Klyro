@@ -4,7 +4,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { useFileJob } from '@/hooks/useFileJob'
-import { mergePdfs } from '@/ops/pdf/merge'
+import { mergePdfs } from '@/ops/pdf/pages/merge'
 import { meta } from './meta'
 
 export default function MergeTool() {

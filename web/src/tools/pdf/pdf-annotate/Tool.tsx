@@ -9,9 +9,9 @@ import { Input } from '@/components/ui/input'
 import { Slider } from '@/components/ui/slider'
 import { parsePageList } from '@/lib/pageRange'
 import { useFileJob } from '@/hooks/useFileJob'
-import { annotatePdf, type HighlightColour } from '@/ops/pdf/annotate'
-import type { FractionBox } from '@/ops/pdf/redact'
-import type { Anchor } from '@/ops/pdf/stamp'
+import { annotatePdf, type HighlightColour } from '@/ops/pdf/stamps/annotate'
+import type { FractionBox } from '@/ops/pdf/secure/redact'
+import type { Anchor } from '@/ops/pdf/core/stamp'
 import { meta } from './meta'
 
 const FILLS: Record<HighlightColour, string> = {

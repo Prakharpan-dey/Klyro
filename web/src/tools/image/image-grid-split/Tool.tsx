@@ -9,7 +9,7 @@ import { extensionFor } from '@/lib/imageMath'
 import { useFileJob } from '@/hooks/useFileJob'
 import { splitEdges, splitIntoGrid } from '@/ops/image/combine'
 import { pickFormat } from '@/ops/image/pipeline'
-import { baseName } from '@/ops/pdf/load'
+import { baseName } from '@/ops/names'
 import { isThumbnail, useThumbnails } from '@/hooks/useThumbnails'
 import { meta } from './meta'
 

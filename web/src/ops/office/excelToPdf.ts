@@ -1,7 +1,8 @@
 import type { PDFFont } from 'pdf-lib'
 import type { OutputFile, Progress } from '../types'
-import { baseName, pdfLib, savePdf } from '../pdf/load'
-import { embedFont, mmToPt, stripNonLatin, type FontFamily } from '../pdf/stamp'
+import { baseName } from '../names'
+import { pdfLib, savePdf } from '../pdf/core/load'
+import { embedFont, mmToPt, stripNonLatin, type FontFamily } from '../pdf/core/stamp'
 import { parseCsv, type Delimiter } from './csv'
 import { readWorkbook, type CellValue, type Sheet } from './xlsx'
 

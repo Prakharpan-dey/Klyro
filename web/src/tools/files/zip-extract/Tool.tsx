@@ -8,7 +8,7 @@ import { saveFile } from '@/lib/download'
 import { formatBytes } from '@/lib/format'
 import { useFileJob } from '@/hooks/useFileJob'
 import { cn } from '@/lib/utils'
-import { baseName } from '@/ops/files/read'
+import { baseName } from '@/ops/names'
 import { entryToFile, readZip, rezipEntries, type ZipEntry, type ZipListing } from '@/ops/files/zip'
 import { meta } from './meta'
 

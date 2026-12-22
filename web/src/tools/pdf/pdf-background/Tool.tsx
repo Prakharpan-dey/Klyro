@@ -18,7 +18,7 @@ import {
   findCoveredPages,
   type Backdrop,
   type PictureFit,
-} from '@/ops/pdf/background'
+} from '@/ops/pdf/stamps/background'
 import type { OutputFile } from '@/ops/types'
 import { usePicture } from '@/hooks/usePicture'
 import { IMAGE_ACCEPT, SVG_ACCEPT } from '@/tools/types'

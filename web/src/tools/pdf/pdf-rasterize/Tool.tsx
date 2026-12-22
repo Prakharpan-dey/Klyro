@@ -8,7 +8,7 @@ import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
-import { rasterizePdf } from '@/ops/pdf/raster'
+import { rasterizePdf } from '@/ops/pdf/optimise/raster'
 import { meta } from './meta'
 
 const DPIS = [

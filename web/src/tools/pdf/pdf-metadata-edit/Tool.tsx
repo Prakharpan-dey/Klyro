@@ -5,7 +5,12 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useFileJob } from '@/hooks/useFileJob'
-import { clearMetadata, inspectPdf, writeMetadata, type PdfMetadata } from '@/ops/pdf/metadata'
+import {
+  clearMetadata,
+  inspectPdf,
+  writeMetadata,
+  type PdfMetadata,
+} from '@/ops/pdf/inspect/metadata'
 import { meta } from './meta'
 
 const FIELDS: { key: keyof PdfMetadata; label: string; placeholder: string }[] = [

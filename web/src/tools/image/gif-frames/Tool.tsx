@@ -8,7 +8,7 @@ import { formatDuration } from '@/lib/format'
 import { useFileJob } from '@/hooks/useFileJob'
 import { readGifInfo, type GifInfo } from '@/ops/image/gifDecode'
 import { extractGifFrames, frameName, keptFrames } from './extract'
-import { baseName } from '@/ops/pdf/load'
+import { baseName } from '@/ops/names'
 import { meta } from './meta'
 
 interface Read {

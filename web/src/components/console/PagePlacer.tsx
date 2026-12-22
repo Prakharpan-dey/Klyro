@@ -2,8 +2,8 @@ import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEv
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react'
 import { Panel } from '@/components/console/Panel'
 import { Button } from '@/components/ui/button'
-import { closePdf, openPdf, renderPage } from '@/ops/pdf/pdfjs'
-import type { PlacedBox } from '@/ops/pdf/stamp'
+import { closePdf, openPdf, renderPage } from '@/ops/pdf/core/pdfjs'
+import type { PlacedBox } from '@/ops/pdf/core/stamp'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 
 /**

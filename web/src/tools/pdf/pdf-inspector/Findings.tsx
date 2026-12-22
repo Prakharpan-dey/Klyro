@@ -15,7 +15,7 @@ import {
   SPACE_LABELS,
   type PdfInspection,
   type SpaceCategory,
-} from '@/ops/pdf/inspector'
+} from '@/ops/pdf/inspect/inspector'
 
 const SWATCH: Record<SpaceCategory, string> = {
   images: 'bg-primary',
