@@ -14,7 +14,7 @@ import { rotateImages } from '@/ops/image/edit'
 import type { Flip, QuarterTurn } from '@/ops/image/geometry'
 import { meta } from './meta'
 
-const turn = (from: QuarterTurn, by: 90 | -90) => (((from + by) % 360) + 360) % 360 as QuarterTurn
+const turn = (from: QuarterTurn, by: 90 | -90) => ((((from + by) % 360) + 360) % 360) as QuarterTurn
 
 export default function ImageRotateTool() {
   const files = useToolFiles(meta.accept, meta.multiple)

@@ -67,13 +67,13 @@ export default function CompareTool() {
 
           <p className="font-sans text-[12px] leading-relaxed text-faint">
             You get two files: a report of every line added or removed, and the new version with
-            each visual difference painted red. Use Loose for two scans of the same paper, where
-            the scanner alone makes every pixel slightly different.
+            each visual difference painted red. Use Loose for two scans of the same paper, where the
+            scanner alone makes every pixel slightly different.
           </p>
 
           <p className="font-sans text-[12px] leading-relaxed text-faint">
-            Pages are matched by position. If a page was inserted, everything after it will show
-            as changed, and the report says so.
+            Pages are matched by position. If a page was inserted, everything after it will show as
+            changed, and the report says so.
           </p>
         </>
       }

@@ -12,8 +12,10 @@ const TITLE_MAX = 60
 const DESCRIPTION_MAX = 160
 
 // the app loads these one at a time; the test wants them all up front
-const seoFiles = import.meta.glob<ToolSeo>('../tools/*/seo.ts', { eager: true, import: 'seo' })
-const seoOf = (slug: string) => seoFiles[`../tools/${slug}/seo.ts`]
+const seoFiles = import.meta.glob<ToolSeo>('../tools/*/*/seo.ts', { eager: true, import: 'seo' })
+const slugOf = (path: string) => path.split('/')[3]
+const bySlug = new Map(Object.entries(seoFiles).map(([path, seo]) => [slugOf(path), seo]))
+const seoOf = (slug: string) => bySlug.get(slug)
 
 describe('tool metadata for search', () => {
   it('gives every tool its own seo file', () => {
@@ -24,7 +26,7 @@ describe('tool metadata for search', () => {
   it('has no seo file without a tool beside it', () => {
     const slugs = new Set(tools.map((t) => t.slug))
     const orphans = Object.keys(seoFiles)
-      .map((p) => p.split('/')[2])
+      .map(slugOf)
       .filter((slug) => !slugs.has(slug))
     expect(orphans).toEqual([])
   })

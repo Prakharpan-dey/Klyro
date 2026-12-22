@@ -15,9 +15,9 @@ import { saveTake } from '@/ops/audio/ops'
 import { meterFraction, micErrorMessage, pickRecordingType, rmsDb } from '@/ops/audio/recorder'
 import { durationOf, formatStamp, type Pcm } from '@/ops/audio/types'
 import { cn } from '@/lib/utils'
-import { OutputFields } from '../audio-trim/OutputFields'
-import { useOutputChoice } from '../audio-trim/useOutputChoice'
-import { Waveform } from '../audio-trim/Waveform'
+import { OutputFields } from '../_shared/OutputFields'
+import { useOutputChoice } from '../_shared/useOutputChoice'
+import { Waveform } from '../_shared/Waveform'
 import { meta } from './meta'
 
 /**

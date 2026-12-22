@@ -5,12 +5,13 @@ export interface Tool extends ToolMeta {
   Component: LazyExoticComponent<ComponentType>
 }
 
-// Each tool folder registers itself with a meta.ts, a seo.ts and a Tool.tsx.
+// Each tool folder, tools/<section>/<slug>/, registers itself with a meta.ts,
+// a seo.ts and a Tool.tsx.
 // Only the meta is eager: it is all the rail, the palette and the directory
 // need. The search copy is read when a tool's own page opens.
-const metas = import.meta.glob<ToolMeta>('./*/meta.ts', { eager: true, import: 'meta' })
-const loaders = import.meta.glob<{ default: ComponentType }>('./*/Tool.tsx')
-const seoLoaders = import.meta.glob<ToolSeo>('./*/seo.ts', { import: 'seo' })
+const metas = import.meta.glob<ToolMeta>('./*/*/meta.ts', { eager: true, import: 'meta' })
+const loaders = import.meta.glob<{ default: ComponentType }>('./*/*/Tool.tsx')
+const seoLoaders = import.meta.glob<ToolSeo>('./*/*/seo.ts', { import: 'seo' })
 
 /** By letters, then by number: as plain text PDF-100 would land before PDF-64. */
 export function byCode(a: Pick<ToolMeta, 'code'>, b: Pick<ToolMeta, 'code'>): number {
@@ -30,7 +31,8 @@ export function findTool(slug: string | undefined): Tool | undefined {
 
 /** The tool's search-result copy, fetched on demand. */
 export async function loadSeo(slug: string): Promise<ToolSeo | undefined> {
-  const load = seoLoaders[`./${slug}/seo.ts`]
+  const section = findTool(slug)?.category
+  const load = seoLoaders[`./${section}/${slug}/seo.ts`]
   return load ? load() : undefined
 }
 

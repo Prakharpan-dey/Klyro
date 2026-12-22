@@ -31,8 +31,7 @@ const literal = (src, key) =>
   unescape(src.match(new RegExp(`\\b${key}:\\s*\\n?\\s*'((?:[^'\\\\]|\\\\.)*)'`))?.[1])
 
 /** Reads the string literals out of a tool's meta.ts and seo.ts without importing TypeScript. */
-function readMeta(slug) {
-  const dir = join(web, 'src/tools', slug)
+function readMeta(dir, slug) {
   const meta = readFileSync(join(dir, 'meta.ts'), 'utf8')
   let seo = ''
   try {
@@ -65,9 +64,16 @@ function readSections() {
   return out
 }
 
-const tools = readdirSync(join(web, 'src/tools'), { withFileTypes: true })
-  .filter((e) => e.isDirectory())
-  .map((e) => readMeta(e.name))
+const foldersIn = (dir) =>
+  readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => ({ name: e.name, path: join(dir, e.name) }))
+
+// tools/<section>/<slug>/; _shared holds parts several tools of a section use
+const tools = foldersIn(join(web, 'src/tools'))
+  .flatMap((section) => foldersIn(section.path))
+  .filter((tool) => !tool.name.startsWith('_'))
+  .map((tool) => readMeta(tool.path, tool.name))
   .sort((a, b) => a.slug.localeCompare(b.slug))
 
 const escape = (s) =>

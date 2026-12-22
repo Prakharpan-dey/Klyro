@@ -17,8 +17,8 @@ import {
   type WaveformImage,
   type WaveStyle,
 } from '@/ops/audio/waveform'
-import { AudioPreview } from '../audio-trim/AudioPreview'
-import { useDecodedAudio } from '../audio-trim/useDecodedAudio'
+import { AudioPreview } from '../_shared/AudioPreview'
+import { useDecodedAudio } from '../_shared/useDecodedAudio'
 import { meta } from './meta'
 
 const clampSize = (value: string, fallback: number) => {

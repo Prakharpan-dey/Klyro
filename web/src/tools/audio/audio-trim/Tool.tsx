@@ -9,11 +9,11 @@ import { useFileJob } from '@/lib/useFileJob'
 import { trimAudio } from '@/ops/audio/ops'
 import { parseTime } from '@/ops/audio/time'
 import { durationOf, formatStamp } from '@/ops/audio/types'
-import { AudioPreview } from './AudioPreview'
+import { AudioPreview } from '../_shared/AudioPreview'
 import { meta } from './meta'
-import { OutputFields } from './OutputFields'
-import { useOutputChoice } from './useOutputChoice'
-import { useDecodedAudio } from './useDecodedAudio'
+import { OutputFields } from '../_shared/OutputFields'
+import { useOutputChoice } from '../_shared/useOutputChoice'
+import { useDecodedAudio } from '../_shared/useDecodedAudio'
 
 /** A time box that takes "1:05.3" or "65.3" and only commits what it can read. */
 function TimeInput({
