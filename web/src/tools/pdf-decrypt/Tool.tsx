@@ -4,6 +4,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/components/tool/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { useFileJob } from '@/lib/useFileJob'
+import { keepGood } from '@/ops/batch'
 import { decryptPdf } from '@/ops/pdf/qpdf'
 import { meta } from './meta'
 
@@ -14,13 +15,13 @@ export default function DecryptTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
+      const settled = []
       for (const [i, file] of files.list.entries()) {
         progress(i, files.list.length, file.name)
-        out.push(await decryptPdf(file, password))
+        settled.push(...(await Promise.allSettled([decryptPdf(file, password)])))
       }
       progress(files.list.length, files.list.length, 'Done')
-      return out
+      return keepGood(files.list, settled)
     })
 
   return (

@@ -6,7 +6,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { useFileJob } from '@/lib/useFileJob'
-import { encryptPdf } from '@/ops/pdf/qpdf'
+import { keepGood } from '@/ops/batch'
+import { encryptPdf, passwordProblem } from '@/ops/pdf/qpdf'
 import { meta } from './meta'
 
 export default function EncryptTool() {
@@ -19,24 +20,24 @@ export default function EncryptTool() {
   const [allowModifying, setAllowModifying] = useState(false)
 
   const mismatch = Boolean(confirm) && password !== confirm
-  const ready = password.length >= 4 && password === confirm
+  const problem = passwordProblem(password)
+  const ready = password.length >= 4 && !problem && password === confirm
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
+      const settled = []
       for (const [i, file] of files.list.entries()) {
         progress(i, files.list.length, file.name)
-        out.push(
-          await encryptPdf(file, {
-            userPassword: password,
-            allowPrinting,
-            allowCopying,
-            allowModifying,
-          }),
-        )
+        const task = encryptPdf(file, {
+          userPassword: password,
+          allowPrinting,
+          allowCopying,
+          allowModifying,
+        })
+        settled.push(...(await Promise.allSettled([task])))
       }
       progress(files.list.length, files.list.length, 'Done')
-      return out
+      return keepGood(files.list, settled)
     })
 
   return (
@@ -58,8 +59,14 @@ export default function EncryptTool() {
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={Boolean(problem)}
               className="h-10 text-sm"
             />
+            {problem && (
+              <p role="alert" className="font-sans text-[12px] text-destructive">
+                {problem}.
+              </p>
+            )}
           </Field>
 
           <Field label="Repeat password" htmlFor="enc-pw2">

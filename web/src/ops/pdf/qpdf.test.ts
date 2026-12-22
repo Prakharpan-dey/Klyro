@@ -36,6 +36,25 @@ describe('encryptPdf', () => {
     await expect(PDFDocument.load(bytes)).rejects.toThrow()
   }, 30_000)
 
+  it.each(['-dash', '@home', '--', 'é ✓', 'x'.repeat(127)])(
+    'locks with %s, and the same password opens it',
+    async (userPassword) => {
+      const open = { allowPrinting: true, allowCopying: true, allowModifying: true }
+      const locked = await encryptPdf(await makePdf(1), { userPassword, ...open })
+      const back = await decryptPdf(locked.file, userPassword)
+      expect((await PDFDocument.load(await back.file.arrayBuffer())).getPageCount()).toBe(1)
+    },
+  )
+
+  it('refuses a password too long to work, rather than locking the owner out', async () => {
+    const open = { allowPrinting: true, allowCopying: true, allowModifying: true }
+    for (const userPassword of ['x'.repeat(128), 'é'.repeat(64)]) {
+      await expect(encryptPdf(await makePdf(1), { userPassword, ...open })).rejects.toThrow(
+        'too long',
+      )
+    }
+  })
+
   it('refuses an empty password', async () => {
     await expect(
       encryptPdf(await makePdf(1), {
@@ -71,6 +90,21 @@ describe('decryptPdf', () => {
     })
     await expect(decryptPdf(locked.file, 'nope')).rejects.toBeInstanceOf(QpdfError)
   }, 30_000)
+})
+
+describe('a file that cannot be used', () => {
+  const open = { allowPrinting: true, allowCopying: true, allowModifying: true }
+
+  it('says whether it is locked, damaged, or the password is wrong', async () => {
+    const locked = (await encryptPdf(await makePdf(1), { userPassword: 'right', ...open })).file
+    await expect(encryptPdf(locked, { userPassword: 'x', ...open })).rejects.toThrow(
+      'is password protected',
+    )
+    await expect(decryptPdf(locked, 'nope')).rejects.toThrow(/^Wrong password$/)
+    const junk = new File(['this is not a pdf'], 'junk.pdf')
+    await expect(encryptPdf(junk, { userPassword: 'x', ...open })).rejects.toThrow('damaged')
+    await expect(decryptPdf(junk, 'x')).rejects.toThrow('damaged')
+  })
 })
 
 describe('repairPdf', () => {
