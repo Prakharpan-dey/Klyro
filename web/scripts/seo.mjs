@@ -211,7 +211,7 @@ for (const tool of tools) {
       title: tool.seoTitle ?? `${tool.title} — Klyro`,
       description: tool.description ?? `${tool.summary} Runs entirely in your browser.`,
       path,
-      heading: tool.seoTitle?.split(' — ')[0] ?? tool.title,
+      heading: tool.seoTitle?.replace(/\s*\|\s*Klyro$/, '').split(' — ')[0] ?? tool.title,
       body: tool.about ?? tool.summary,
       jsonLd: {
         '@context': 'https://schema.org',
