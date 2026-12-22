@@ -152,3 +152,17 @@ export const categoryLabel = Object.fromEntries(SECTION_INFO.map((s) => [s.id, s
 export const toolGroups: { section: Section; group: ToolGroup; tools: Tool[] }[] = sections.flatMap(
   (section) => section.groups.map((g) => ({ section, ...g })),
 )
+
+/**
+ * The same headings for one flat grid, where sections are not named. There,
+ * two sections' "From Video" groups would read as a repeat, so groups sharing a
+ * "From ..." heading become one, placed where the last of them was. The section
+ * is the tools' own, so "more" leads to where they live.
+ */
+export const homeGroups: typeof toolGroups = toolGroups.flatMap((entry, i) => {
+  if (!entry.group.startsWith('From ')) return [entry]
+  const same = toolGroups.filter((g) => g.group === entry.group)
+  if (toolGroups.findLastIndex((g) => g.group === entry.group) !== i) return []
+  const merged = [...new Set(same.flatMap((g) => g.tools))]
+  return [{ ...entry, section: findSection(merged[0].category) ?? entry.section, tools: merged }]
+})

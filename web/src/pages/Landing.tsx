@@ -8,7 +8,7 @@ import { useTelemetry } from '@/features/telemetry/useTelemetry'
 import { useWorkspace } from '@/features/workspace/useWorkspace'
 import { SUPPORT_URL } from '@/lib/links'
 import { cn } from '@/lib/utils'
-import { toolGroups, tools } from '@/tools/registry'
+import { homeGroups, tools } from '@/tools/registry'
 
 /** A hairline with a label sitting in it, the same rule the panels use. */
 function SectionRule({ children }: { children: string }) {
@@ -207,7 +207,7 @@ export function Landing() {
         <section>
           <SectionRule>Everything in the box</SectionRule>
           <div className="mt-5 grid gap-px bg-line-soft sm:grid-cols-2 lg:grid-cols-4">
-            {toolGroups.map(({ section, group, tools: list }) => (
+            {homeGroups.map(({ section, group, tools: list }) => (
               <div key={`${section.id}/${group}`} className="bg-panel p-5">
                 <div className="flex items-baseline justify-between gap-2">
                   <h3 className="label text-[10px] text-foreground">{group}</h3>

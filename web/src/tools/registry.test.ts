@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { categoryLabel, SECTION_INFO, sections, tools, toolGroups } from './registry'
+import { categoryLabel, homeGroups, SECTION_INFO, sections, tools, toolGroups } from './registry'
 
 /**
  * The index is built from a fixed list of sections. A tool whose section is
@@ -13,6 +13,13 @@ describe('tool registry', () => {
     const shown = new Set(toolGroups.flatMap((section) => section.tools.map((t) => t.slug)))
     const missing = tools.filter((tool) => !shown.has(tool.slug)).map((tool) => tool.slug)
     expect(missing).toEqual([])
+  })
+
+  it('shows each heading once on the home page, with nothing lost', () => {
+    const borrowed = homeGroups.map((g) => g.group).filter((name) => name.startsWith('From '))
+    expect(new Set(borrowed).size).toBe(borrowed.length)
+    expect(new Set(homeGroups.flatMap((g) => g.tools))).toEqual(new Set(tools))
+    for (const g of homeGroups) expect(new Set(g.tools).size).toBe(g.tools.length)
   })
 
   it('files every tool under its own section', () => {
