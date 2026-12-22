@@ -7,13 +7,16 @@ import type { useDataInput } from '@/hooks/useDataInput'
 export function DataPreview({
   input,
   problem,
+  help,
   busy = false,
   empty,
   notes = [],
   children,
 }: {
-  input: ReturnType<typeof useDataInput>
+  input: Pick<ReturnType<typeof useDataInput>, 'sources'>
   problem?: string
+  /** more about the problem, shown under it */
+  help?: ReactNode
   /** a newer preview is on its way */
   busy?: boolean
   /** shown before there is anything to preview */
@@ -36,9 +39,12 @@ export function DataPreview({
       }
     >
       {problem ? (
-        <p role="alert" className="mt-3.5 font-sans text-[12.5px] text-destructive">
-          {problem}
-        </p>
+        <>
+          <p role="alert" className="mt-3.5 font-sans text-[12.5px] text-destructive">
+            {problem}
+          </p>
+          {help}
+        </>
       ) : children && sources.length ? (
         <div className={cn(busy && 'opacity-60')} aria-busy={busy}>
           {children}

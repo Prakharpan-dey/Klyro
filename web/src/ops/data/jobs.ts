@@ -8,8 +8,11 @@ import { openWorkbook, sheetToRows } from './convert/sheetTable'
 import { tableToSql, type SqlOptions } from './convert/sql'
 import { tableToSheet } from './convert/tableSheet'
 import { jsonToTypes, type TypeOptions } from './convert/typescript'
+import { CHANGE_NAMES, changeRows, compareJson, type JsonCompareOptions } from './json/compare'
 import { parseJsonOrLines } from './json/lines'
-import { printJson } from './json/print'
+import type { Json, JsonText } from './json/parse'
+import { printJson, type JsonStyle } from './json/print'
+import { branches, kindOfJson, pathOf, searchJson, sizeOf, valueAt } from './json/tree'
 import { readText } from './source'
 import { changeTable, type Change } from './table/change'
 import { compareTables, guessKey, type CompareOptions } from './table/compare'
@@ -123,6 +126,48 @@ async function openSplit({
   const { table, style, notes } = await openTable(input)
   const named = nameColumns(table, hasHeader)
   return { named, style, parts: splitTable(named, options), notes: [...notes, ...named.notes] }
+}
+
+/** Says where keys are repeated, since most programs drop all but the last. */
+function repeatNote(repeats: JsonText['repeats']): string | undefined {
+  if (!repeats.length) return undefined
+  const [{ key, line, column }] = repeats
+  const more = repeats.length - 1
+  return `The key "${key}" is repeated in one object (line ${line}, column ${column})${more ? `, and so ${more === 1 ? 'is 1 more' : `are ${more.toLocaleString('en')} more`}` : ''}. Most programs read only the last.`
+}
+
+/**
+ * The value a tree is being shown of. Its worker stays for as long as the file
+ * is open, and reading a large file again for every branch would be slow.
+ */
+let open: { id: string; value: Json } | undefined
+
+async function openTree({ id, file }: TreeInput): Promise<Json> {
+  if (open?.id !== id) {
+    const { text } = await readText(file)
+    open = { id, value: parseJsonOrLines(text).value }
+  }
+  return open.value
+}
+
+export interface TreeInput {
+  /** the same for every question about the same file */
+  id: string
+  file: File
+}
+
+async function openJsonPair(files: File[], options: JsonCompareOptions) {
+  if (files.length !== 2) throw new Error('Comparing needs exactly two files')
+  const values = []
+  for (const file of files) {
+    const { text } = await readText(file)
+    try {
+      values.push(parseJsonOrLines(text).value)
+    } catch (err) {
+      throw new Error(`${file.name}: ${err instanceof Error ? err.message : err}`)
+    }
+  }
+  return compareJson(values[0], values[1], options)
 }
 
 interface CompareInput {
@@ -445,6 +490,91 @@ export const jobs = {
     return [output(input.file, file, size(rows.length, columns), [...notes, formulas(rows, style)])]
   },
 
+  async formatJson({ file, style }: { file: File; style: JsonStyle }) {
+    const { text, guessed } = await readText(file)
+    const { value, repeats, lines } = parseJsonOrLines(text)
+    const notes = [guessed ? GUESSED : undefined, repeatNote(repeats)]
+    let made: string
+    let ending = 'json'
+    if (lines && !style.indent) {
+      // one value per line is as small as this kind of file gets
+      ending = 'jsonl'
+      made = (value as Json[]).map((each) => `${printJson(each, style)}\n`).join('')
+    } else {
+      if (lines) notes.push('The file holds one value per line; laid out, they become one list.')
+      made = `${printJson(value, style)}\n`
+    }
+    const out = new File(
+      [made],
+      `${baseName(file.name)}-${style.indent ? 'tidy' : 'min'}.${ending}`,
+      {
+        type: ending === 'json' ? 'application/json' : 'application/x-ndjson',
+      },
+    )
+    return [output(file, out, count(made.split('\n').length - 1, 'line'), notes)]
+  },
+
+  /** Reads the file, and says how much its outermost value holds. */
+  async treeRoot(input: TreeInput) {
+    const root = await openTree(input)
+    const kind = kindOfJson(root)
+    return { size: sizeOf(root), holds: kind === 'object' || kind === 'list' }
+  },
+
+  /** What is inside a value, `count` at a time. */
+  async treeBranches({
+    at,
+    from,
+    count: most,
+    ...input
+  }: TreeInput & { at: number[]; from: number; count: number }) {
+    return branches(await openTree(input), at, from, most)
+  },
+
+  async treeSearch({ text, ...input }: TreeInput & { text: string }) {
+    return searchJson(await openTree(input), text, 100)
+  },
+
+  /** One value in full, for looking at and copying. */
+  async treeValue({ at, ...input }: TreeInput & { at: number[] }) {
+    const root = await openTree(input)
+    const text = printJson(valueAt(root, at), { indent: 2 })
+    return {
+      path: pathOf(root, at),
+      text: text.slice(0, PREVIEW_CHARS),
+      partial: text.length > PREVIEW_CHARS,
+    }
+  },
+
+  async treeSave({ at, ...input }: TreeInput & { at: number[] }) {
+    const root = await openTree(input)
+    const text = `${printJson(valueAt(root, at), { indent: 2 })}\n`
+    const label = (
+      pathOf(root, at)
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter(Boolean)
+        .join('-') || 'all'
+    ).slice(0, 60)
+    const out = new File([text], `${baseName(input.file.name)}-${label}.json`, {
+      type: 'application/json',
+    })
+    return [output(input.file, out, count(text.split('\n').length - 1, 'line'), [])]
+  },
+
+  async compareJson({ files, options }: { files: File[]; options: JsonCompareOptions }) {
+    const changes = await openJsonPair(files, options)
+    const rows = [CHANGE_NAMES, ...changeRows(changes)]
+    const file = csvFile(rows, 'json-differences', { delimiter: ',' })
+    return [output(files[1], file, count(changes.length, 'difference'), [])]
+  },
+
+  async compareJsonPreview({ files, options }: { files: File[]; options: JsonCompareOptions }) {
+    const changes = await openJsonPair(files, options)
+    const counts = { added: 0, removed: 0, changed: 0 }
+    for (const { kind } of changes) counts[kind]++
+    return { counts, total: changes.length, rows: changeRows(changes.slice(0, PREVIEW_ROWS * 2)) }
+  },
+
   async yamlJson({ file, to, indent }: { file: File; to: 'json' | 'yaml'; indent: number }) {
     // the library is only needed here, so no other tool loads it
     const { jsonToYaml, yamlToJson } = await import('./convert/yaml')
@@ -496,7 +626,7 @@ export const jobs = {
 } satisfies Record<string, (input: never) => Promise<unknown>>
 
 /** The jobs whose result is text worth looking at before saving it. */
-export type TextJob = 'yamlJson' | 'tableToSql' | 'jsonToTypes'
+export type TextJob = 'formatJson' | 'yamlJson' | 'tableToSql' | 'jsonToTypes'
 
 export interface TextStart {
   text: string
