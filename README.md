@@ -68,7 +68,7 @@ That is the whole app; there is no backend to run.
 Useful commands:
 
 ```bash
-npm test               # 1011 tests
+npm test               # 1013 tests
 npm run lint           # oxlint
 npm run typecheck      # tsc -b
 npm run build
@@ -105,6 +105,7 @@ web/                     the app; everything that touches a file lives here
 infra/budget.yaml        an optional AWS spending alarm
 customHttp.yml           the production CSP and security headers
 amplify.yml              monorepo build spec
+amplify-rules.json       the Amplify rewrites, kept here as a copy of the console's
 ```
 
 The split that matters: **`ops/` never imports React, and components never contain file logic.** That is what makes the operations testable in Node and the privacy claim readable — all file handling is in one directory.
@@ -166,7 +167,13 @@ There is no backend. The host serves files and the headers in `customHttp.yml`; 
 
 The frontend is a static site: any host will serve it, but it **must** send the headers in `customHttp.yml`, because the CSP is load-bearing rather than decorative.
 
-On AWS Amplify, connect the repository as a monorepo app with app root `web` and add the SPA rewrite to `/index.html`.
+On AWS Amplify, connect the repository as a monorepo app with app root `web`. Then paste `amplify-rules.json` into **Hosting → Rewrites and redirects**; Amplify does not read that file by itself, so a change to it has to be pasted again.
+
+The last rule answers any file type it does not list with the home page. A type the build ships but the rule leaves out breaks silently: the request succeeds, and the tool gets HTML instead of its engine. After changing the rules, redeploy to clear the old answers from the CDN and check that the engines arrive:
+
+```bash
+curl -sI https://your-site/ocr/lang/eng.traineddata.gz    # application/gzip, not text/html
+```
 
 Optionally, a spending alarm for the AWS account, deployed as its own stack:
 
@@ -181,7 +188,7 @@ Running costs are bandwidth and nothing else, because nothing is processed serve
 ## Testing
 
 ```bash
-cd web && npm test        # 1011 tests
+cd web && npm test        # 1013 tests
 ```
 
 Tests run in Node, so anything needing a canvas, a worker or WebCodecs is verified by hand in the browser instead. Two of the unit tests exist to catch failures that would otherwise be silent: that every tool reaches the index, and that the third-party engines still export what the code calls.
