@@ -8,7 +8,9 @@ import type { TransformParams, TransformResult } from './pipeline'
  */
 
 const transform = vi.fn<(file: Blob, params: TransformParams) => Promise<TransformResult>>()
-vi.mock('./pool', () => ({ runTransform: (file: Blob, params: TransformParams) => transform(file, params) }))
+vi.mock('./pool', () => ({
+  runTransform: (file: Blob, params: TransformParams) => transform(file, params),
+}))
 
 const { compressImages } = await import('./compress')
 
@@ -23,7 +25,9 @@ function result(bytes: number, extra: Partial<TransformResult> = {}): TransformR
 }
 
 function photo(bytes: number, type = 'image/jpeg') {
-  return new File([new Uint8Array(bytes)], 'photo.jpg', { type })
+  const data = new Uint8Array(bytes)
+  data.set([0xff, 0xd8, 0xff]) // a JPEG's first bytes, so it reads as one
+  return new File([data], 'photo.jpg', { type })
 }
 
 beforeEach(() => transform.mockReset())
@@ -98,6 +102,16 @@ describe('when there is nothing to do', () => {
     expect(out.file).toBe(source)
     expect(out.note).toBe('already under 60 KB')
     expect(out.warning).toBeUndefined()
+  })
+
+  it('does not wave a damaged file through as already small enough', async () => {
+    // only the bytes say whether a file is a picture: this one goes to the
+    // decoder (which is what rejects it in the browser) instead of being kept
+    transform.mockResolvedValue(result(2))
+    const fake = new File(['nope'], 'not-an-image.jpg', { type: 'image/jpeg' })
+    const [out] = await compressImages([fake], { format: 'image/jpeg', quality: 0.8, targetKB: 60 })
+    expect(transform).toHaveBeenCalled()
+    expect(out.note).not.toBe('already under 60 KB')
   })
 
   it('still works when the format is being changed', async () => {

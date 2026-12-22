@@ -1,7 +1,9 @@
 import { formatBytes } from '@/lib/format'
 import { renameWithExt, type ImageFormat } from '@/lib/imageMath'
 import type { OutputFile, Progress } from '../types'
+import { sniffImageType } from './base64'
 import { runTransform } from './pool'
+import { keepGood } from '../batch'
 
 export interface CompressParams {
   format: ImageFormat
@@ -25,13 +27,21 @@ export async function compressImages(
   let done = 0
   onProgress?.(0, files.length, 'Compressing')
 
-  return Promise.all(
+  const settled = await Promise.allSettled(
     files.map(async (file) => {
       const maxBytes = params.targetKB ? Math.floor(params.targetKB * 1024) : undefined
 
       // nothing to do: it already meets the target and re-encoding could only
       // cost quality for no gain
-      if (maxBytes && file.size <= maxBytes && file.type === params.format) {
+      if (
+        maxBytes &&
+        file.size <= maxBytes &&
+        file.type === params.format &&
+        // a name and a label are not a picture: a damaged file must not be
+        // waved through as "already small enough"
+        sniffImageType(new Uint8Array(await file.slice(0, 64).arrayBuffer()))?.mime ===
+          params.format
+      ) {
         onProgress?.(++done, files.length, file.name)
         return {
           file,
@@ -92,4 +102,5 @@ export async function compressImages(
       return out
     }),
   )
+  return keepGood(files, settled)
 }
