@@ -1,4 +1,7 @@
+import type { ReactNode } from 'react'
+import { CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react'
 import { plural } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 const MAX_ROWS = 50
 const MAX_COLUMNS = 40
@@ -13,15 +16,28 @@ export function TablePreview({
   rows,
   total,
   label,
+  limit = MAX_ROWS,
+  wrap = false,
+  sort,
+  onSort,
+  caption,
 }: {
   names: string[]
   rows: string[][]
   /** rows in the whole file; left out while only its start has been read */
   total?: number
   label: string
+  limit?: number
+  /** show long cells in full, over several lines */
+  wrap?: boolean
+  sort?: { column: string; descending: boolean }
+  /** makes the names buttons */
+  onSort?: (column: string) => void
+  /** in place of the count underneath */
+  caption?: ReactNode
 }) {
   const columns = names.slice(0, MAX_COLUMNS)
-  const shown = rows.slice(0, MAX_ROWS)
+  const shown = rows.slice(0, limit)
   const more = total === undefined || total > shown.length
 
   return (
@@ -40,9 +56,32 @@ export function TablePreview({
                 <th
                   key={i}
                   scope="col"
+                  aria-sort={
+                    sort?.column === name
+                      ? sort.descending
+                        ? 'descending'
+                        : 'ascending'
+                      : undefined
+                  }
                   className="max-w-72 truncate border-b border-line px-2.5 py-2 font-medium"
                 >
-                  {clip(name)}
+                  {onSort ? (
+                    <button
+                      type="button"
+                      onClick={() => onSort(name)}
+                      className="inline-flex max-w-full items-center gap-1 outline-none hover:text-primary focus-visible:text-primary focus-visible:underline"
+                    >
+                      <span className="truncate">{clip(name)}</span>
+                      {sort?.column === name &&
+                        (sort.descending ? (
+                          <CaretDownIcon aria-hidden />
+                        ) : (
+                          <CaretUpIcon aria-hidden />
+                        ))}
+                    </button>
+                  ) : (
+                    clip(name)
+                  )}
                 </th>
               ))}
             </tr>
@@ -51,8 +90,16 @@ export function TablePreview({
             {shown.map((row, r) => (
               <tr key={r} className="border-b border-line-soft last:border-0">
                 {columns.map((_, i) => (
-                  <td key={i} className="max-w-72 truncate px-2.5 py-1.5 whitespace-pre">
-                    {clip(row[i] ?? '')}
+                  <td
+                    key={i}
+                    className={cn(
+                      'px-2.5 py-1.5',
+                      wrap
+                        ? 'max-w-md min-w-24 align-top break-words whitespace-pre-wrap'
+                        : 'max-w-72 truncate whitespace-pre',
+                    )}
+                  >
+                    {wrap ? row[i] : clip(row[i] ?? '')}
                   </td>
                 ))}
               </tr>
@@ -60,13 +107,15 @@ export function TablePreview({
           </tbody>
         </table>
       </div>
-      <p className="mt-2 readout text-[10px] text-faint normal-case">
-        {more
-          ? `First ${shown.length}${total ? ` of ${total.toLocaleString('en')}` : ''} rows shown`
-          : plural(shown.length, 'row')}
-        {names.length > columns.length && ` · first ${columns.length} of ${names.length} columns`}
-        {more && ' · saving covers the whole file'}
-      </p>
+      {caption ?? (
+        <p className="mt-2 readout text-[10px] text-faint normal-case">
+          {more
+            ? `First ${shown.length}${total ? ` of ${total.toLocaleString('en')}` : ''} rows shown`
+            : plural(shown.length, 'row')}
+          {names.length > columns.length && ` · first ${columns.length} of ${names.length} columns`}
+          {more && ' · saving covers the whole file'}
+        </p>
+      )}
     </div>
   )
 }

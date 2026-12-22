@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { runData } from './run'
 import { readHead } from './source'
+import type { Change } from './table/change'
 
 // there are no workers in Node, so these take the same path a browser without them would
 
@@ -121,5 +122,46 @@ describe('converting between tables', () => {
     })
     expect(out.file.name).toBe('x-converted.tsv')
     expect(await out.file.text()).toBe(' a \tx;y\n\n\t1,5\n')
+  })
+})
+
+describe('changeTable job', () => {
+  const change = {
+    kind: 'dedupe',
+    options: { columns: [], keep: 'first', loose: false, show: 'unique' },
+  } satisfies Change
+  const save = async (text: string, hasHeader = true) => {
+    const file = new File([text], 'x.csv')
+    const [out] = await runData('changeTable', { file, hasHeader, change })
+    return { name: out.file.name, bytes: new Uint8Array(await out.file.arrayBuffer()) }
+  }
+
+  it('writes the file back the way it was written', async () => {
+    const text = '\uFEFFa;b\n007;"x;y"\n'
+    const { name, bytes } = await save(`${text}007;"x;y"\n`)
+    expect(name).toBe('x-unique.csv')
+    expect(bytes).toEqual(new TextEncoder().encode(text))
+  })
+
+  it('adds no names to a file that has none', async () => {
+    const { bytes } = await save('1,2\r\n1,2\r\n', false)
+    expect(new TextDecoder().decode(bytes)).toBe('1,2\r\n')
+  })
+
+  it('names a file of repeats for what it holds', async () => {
+    const repeats: Change = { kind: 'dedupe', options: { ...change.options, show: 'repeats' } }
+    const file = new File(['a\n1\n1\n2\n'], 'x.csv')
+    const [out] = await runData('changeTable', { file, hasHeader: true, change: repeats })
+    expect([out.file.name, await out.file.text()]).toEqual(['x-repeats.csv', 'a\n1\n1\n'])
+  })
+
+  it('previews any stretch of the rows', async () => {
+    const file = new File([`n\n${Array.from({ length: 300 }, (_, i) => i).join('\n')}`], 'x.csv')
+    const input = { file, hasHeader: true, change, from: 200, count: 100 }
+    const made = await runData('changePreview', input)
+    expect(made).toMatchObject({ columns: ['n'], before: 300, total: 300 })
+    expect(made.rows.map(([n]) => n)).toEqual(
+      Array.from({ length: 100 }, (_, i) => String(i + 200)),
+    )
   })
 })

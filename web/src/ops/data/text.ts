@@ -12,6 +12,8 @@ export interface DecodedText {
   /** without any byte-order mark */
   text: string
   encoding: Encoding
+  /** the file starts with a byte-order mark */
+  marked: boolean
   /** nothing in the file names its encoding, and it is not UTF-8 */
   guessed: boolean
 }
@@ -30,13 +32,14 @@ export function decodeText(bytes: Uint8Array, cut = false): DecodedText {
     return {
       text: new TextDecoder(encoding).decode(bytes, { stream: cut }),
       encoding,
+      marked: true,
       guessed: false,
     }
   try {
     const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes, { stream: cut })
-    return { text, encoding: 'utf-8', guessed: false }
+    return { text, encoding: 'utf-8', marked: false, guessed: false }
   } catch {
     const text = new TextDecoder('windows-1252').decode(bytes)
-    return { text, encoding: 'windows-1252', guessed: true }
+    return { text, encoding: 'windows-1252', marked: false, guessed: true }
   }
 }

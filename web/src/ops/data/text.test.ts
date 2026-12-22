@@ -13,9 +13,12 @@ describe('decodeText', () => {
 
   it('reads UTF-8 with and without a mark', () => {
     const bytes = new TextEncoder().encode(text)
-    const plain = { text, encoding: 'utf-8', guessed: false }
+    const plain = { text, encoding: 'utf-8', marked: false, guessed: false }
     expect(decodeText(bytes)).toEqual(plain)
-    expect(decodeText(new Uint8Array([0xef, 0xbb, 0xbf, ...bytes]))).toEqual(plain)
+    expect(decodeText(new Uint8Array([0xef, 0xbb, 0xbf, ...bytes]))).toEqual({
+      ...plain,
+      marked: true,
+    })
   })
 
   it('reads UTF-16 in either byte order when it is marked', () => {
@@ -26,7 +29,11 @@ describe('decodeText', () => {
   it('falls back to Windows-1252 and says it was a guess', () => {
     // "José" as an old Windows program saves it
     const bytes = new Uint8Array([0x4a, 0x6f, 0x73, 0xe9])
-    expect(decodeText(bytes)).toEqual({ text: 'José', encoding: 'windows-1252', guessed: true })
+    expect(decodeText(bytes)).toMatchObject({
+      text: 'José',
+      encoding: 'windows-1252',
+      guessed: true,
+    })
   })
 
   it('does not mistake a character cut in half for another encoding', () => {

@@ -11,7 +11,7 @@ export interface NamedTable {
 const isBlank = (row: string[]) => row.length === 1 && row[0] === ''
 
 /** Names for `width` columns: the given ones where they are usable. */
-function columnNames(given: string[], width: number): string[] {
+export function uniqueNames(given: string[], width: number): string[] {
   const taken = new Set(given)
   const used = new Set<string>()
   return Array.from({ length: width }, (_, i) => {
@@ -40,7 +40,7 @@ export function nameColumns({ rows, problems }: TableText, hasHeader: boolean): 
   const blank = rows.length - body.length
   const given = hasHeader ? (body.shift() ?? []) : []
   const width = body.reduce((most, row) => Math.max(most, row.length), given.length)
-  const names = columnNames(given, width)
+  const names = uniqueNames(given, width)
 
   if (hasHeader) {
     const changed = names.filter((name, i) => name !== given[i])

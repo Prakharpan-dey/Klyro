@@ -10,6 +10,7 @@ import { jsonToTypes, type TypeOptions } from './convert/typescript'
 import { parseJsonOrLines } from './json/lines'
 import { printJson } from './json/print'
 import { readText } from './source'
+import { changeTable, type Change } from './table/change'
 import { nameColumns } from './table/header'
 import { readTable, type Delimiter } from './table/read'
 import { formulaNote, writeTable, type TableStyle } from './table/write'
@@ -25,9 +26,20 @@ export interface TableInput {
   delimiter?: Delimiter
 }
 
+export interface ChangeInput extends TableInput {
+  hasHeader: boolean
+  change: Change
+}
+
 /** Rows handed back for a preview; the page shows no more than this. */
 const PREVIEW_ROWS = 50
 const PREVIEW_CHARS = 20_000
+
+/** What the saved file's name ends in. */
+function suffix(change: Change): string {
+  if (change.kind === 'dedupe') return change.options.show
+  return { view: 'rows', clean: 'clean', columns: 'columns' }[change.kind]
+}
 
 const GUESSED =
   'The file does not say how its text is stored; it was read as Windows-1252, so check accents.'
@@ -37,10 +49,16 @@ const size = (rows: number, columns: number) =>
   `${count(rows, 'row')} · ${count(columns, 'column')}`
 
 async function openTable({ file, delimiter }: TableInput) {
-  const { text, guessed } = await readText(file)
+  const { text, marked, guessed } = await readText(file)
   const table = readTable(text, delimiter)
   if (!table.rows.length) throw new Error('There is nothing in this file')
-  return { table, notes: guessed ? [GUESSED] : [] }
+  // how it was written, for tools that hand the same kind of file back
+  const style: TableStyle = {
+    delimiter: table.delimiter,
+    lineEnding: text.includes('\r\n') ? '\r\n' : '\n',
+    mark: marked,
+  }
+  return { table, style, notes: guessed ? [GUESSED] : [] }
 }
 
 /** A CSV or JSON file, whichever it is, as a table with named columns. */
@@ -51,6 +69,19 @@ async function openAny({ file, delimiter }: TableInput, hasHeader: boolean) {
   const { table, notes } = await openTable({ file, delimiter })
   const named = nameColumns(table, hasHeader)
   return { ...named, notes: [...notes, ...named.notes] }
+}
+
+async function makeChange({ hasHeader, change, ...input }: ChangeInput) {
+  const { table, style, notes } = await openTable(input)
+  const named = nameColumns(table, hasHeader)
+  const made = changeTable(named, change)
+  return {
+    made,
+    from: named.names,
+    before: named.rows.length,
+    style,
+    notes: [...notes, ...made.notes],
+  }
 }
 
 async function openJson(file: File, lists: ListStyle) {
@@ -173,6 +204,36 @@ export const jobs = {
       total: sheet.rows.length,
       rows: sheetToRows({ ...sheet, rows: sheet.rows.slice(0, PREVIEW_ROWS + 1) }),
     }))
+  },
+
+  /** Any of the changes in table/change.ts, saved the way the file was written. */
+  async changeTable(input: ChangeInput) {
+    const { made, style, notes } = await makeChange(input)
+    const rows = input.hasHeader ? [made.names, ...made.rows] : made.rows
+    const file = csvFile(rows, `${baseName(input.file.name)}-${suffix(input.change)}`, style)
+    return [output(input.file, file, made.summary, notes)]
+  },
+
+  /** Rows `from` onwards of what changeTable would save. */
+  async changePreview({
+    from = 0,
+    count: most = PREVIEW_ROWS,
+    ...input
+  }: ChangeInput & {
+    from?: number
+    count?: number
+  }) {
+    const { made, from: columns, before, notes } = await makeChange(input)
+    return {
+      /** the columns the file has, before the change */
+      columns,
+      before,
+      names: made.names,
+      rows: made.rows.slice(from, from + most),
+      total: made.rows.length,
+      summary: made.summary,
+      notes,
+    }
   },
 
   async changeDelimiter({ style, ...input }: TableInput & { style: TableStyle }) {
