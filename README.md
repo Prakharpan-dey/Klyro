@@ -1,6 +1,6 @@
 # Klyro
 
-**A privacy-first file toolkit that runs in your browser.** 123 tools for PDFs, images, video, audio and everyday files, all of them running inside the browser tab. No upload endpoint, no server, no account, no tracking.
+**A privacy-first file toolkit that runs in your browser.** 139 tools for PDFs, images, video, audio and everyday files, all of them running inside the browser tab. No upload endpoint, no server, no account, no tracking.
 
 [![CI](https://github.com/Prakharpan-dey/Klyro/actions/workflows/ci.yml/badge.svg)](https://github.com/Prakharpan-dey/Klyro/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
@@ -26,14 +26,14 @@ None of that work needs a server. Browsers can already do all of it. Klyro does 
 | **Video** (12) | Compress to a target size with a live estimate, trim with a scrubbing preview, crop to a box or an aspect ratio, speed up or slow down, play backwards, rotate, resize, convert between MP4 and WebM, mute or extract the audio, save the sound as MP3, save frames as images, turn a clip into a GIF |
 | **Audio** (11) | Convert between MP3, WAV, M4A and OGG, trim on a waveform, join with an optional crossfade, split by length or at timestamps, change volume or normalise, fade in and out, change speed, reverse, strip silences, draw the waveform as PNG or SVG, and record from the microphone |
 | **Files** (6) | Make and open zip archives, checksums (MD5, SHA-1/256/384/512, CRC32) with a paste-to-compare, encrypt and decrypt any file with a password (AES-256-GCM), split a large file into parts and join them back |
-| **PDF · Pages** (15) | Merge, split, organize by thumbnail, rotate, delete, extract, reverse, insert blanks, alternate and mix, crop, fix page size, N-up, booklet, divide, overlay |
-| **PDF · Stamps** (7) | Edit PDF (add text, pictures, shapes and whiteout), highlight and note, page numbers, watermark, header and footer, Bates numbering, and a signature you draw, type or photograph, then drag onto the page |
-| **PDF · Optimise** (6) | Compress to a KB target, rasterize, colour filters, remove blank pages, repair, linearize for fast web view |
-| **PDF · Convert** (21) | Word, Excel, CSV, ODT, ODS, EPUB, HTML, RTF, text, images and a ZIP of images to PDF; PDF to Word, Excel, PowerPoint, images and text; images to PowerPoint; extract the images inside a PDF; chunked markdown for an LLM; camera scan; OCR a scan into a searchable PDF |
-| **PDF · Inspect** (8) | Compare two PDFs by text and by pixel, view and edit metadata, remove annotations, flatten, fill forms, read aloud, in-page viewer |
-| **PDF · Secure** (6) | Redact, privacy check that removes what it finds and then proves it, AES-256 encrypt, decrypt a file you have the password for, sign with a certificate, check an existing signature |
+| **PDF · Pages** (21) | Merge, split, organize by thumbnail, rotate, delete, extract, reverse, insert blanks, alternate and mix, crop, fix page size, N-up, booklet, divide, overlay, split odd and even pages, duplicate pages, add margins, split by bookmarks, split by size, join into one long page |
+| **PDF · Stamps** (9) | Edit PDF (add text, pictures, shapes and whiteout), highlight and note, page numbers, watermark, header and footer, Bates numbering, and a signature you draw, type or photograph, then drag onto the page, a colour or picture background, and a logo |
+| **PDF · Optimise** (7) | Compress to a KB target, rasterize, colour filters, remove blank pages, repair, linearize for fast web view, straighten tilted scans |
+| **PDF · Convert** (22) | Markdown, Word, Excel, CSV, ODT, ODS, EPUB, HTML, RTF, text, images and a ZIP of images to PDF; PDF to Word, Excel, PowerPoint, images and text; images to PowerPoint; extract the images inside a PDF; chunked markdown for an LLM; camera scan; OCR a scan into a searchable PDF |
+| **PDF · Inspect** (13) | Compare two PDFs by text and by pixel, view and edit metadata, remove annotations, flatten, fill forms, read aloud, in-page viewer, edit bookmarks, save, add and remove attachments, list and remove links, export form answers, see the fonts, images and space inside a file |
+| **PDF · Secure** (7) | Redact, privacy check that removes what it finds and then proves it, AES-256 encrypt, decrypt a file you have the password for, sign with a certificate, check an existing signature, see and change permissions |
 
-Every tool is one click away in the left rail, where each section folds away and a filter narrows all 123 down to a handful as you type, or `Ctrl`/`⌘ K` for the command palette. The *All tools* page lists them by section, and each section has a page of its own (`/tools/section/audio`); drop files on it first and it shows only the tools that can take them, with the files already loaded.
+Every tool is one click away in the left rail, where each section folds away and a filter narrows all 139 down to a handful as you type, or `Ctrl`/`⌘ K` for the command palette. The *All tools* page lists them by section, and each section has a page of its own (`/tools/section/audio`); drop files on it first and it shows only the tools that can take them, with the files already loaded.
 
 Two behaviours worth knowing because most tools get them wrong:
 
@@ -68,7 +68,7 @@ That is the whole app; there is no backend to run.
 Useful commands:
 
 ```bash
-npm test               # 694 tests
+npm test               # 993 tests
 npm run lint           # oxlint
 npm run typecheck      # tsc -b
 npm run build
@@ -109,7 +109,7 @@ import { PDF_ACCEPT, type ToolMeta } from '../types'
 
 export const meta: ToolMeta = {
   slug: 'pdf-example',
-  code: 'PDF-64',            // unique; a test fails if it is not
+  code: 'PDF-80',            // unique; a test fails if it is not
   title: 'Example',
   summary: 'One sentence, shown in the rail and the palette.',
   category: 'pdf',           // the section: pdf, image, video, audio, files, …
@@ -165,7 +165,7 @@ Running costs are bandwidth and nothing else, because nothing is processed serve
 ## Testing
 
 ```bash
-cd web && npm test        # 694 tests
+cd web && npm test        # 993 tests
 ```
 
 Tests run in Node, so anything needing a canvas, a worker or WebCodecs is verified by hand in the browser instead. Two of the unit tests exist to catch failures that would otherwise be silent: that every tool reaches the index, and that the third-party engines still export what the code calls.
@@ -182,6 +182,7 @@ The standard of evidence this project tries to hold itself to — worth matching
 
 Collected while building; useful before touching the same areas.
 
+- **Taking a page out of a PDF does not take it out.** Copying a page copies everything it points at, so one link from a contents page carried the "deleted" page along, unseen. `pagePicker` answers for every page left behind before it copies, and the tests search the output for that page's words and form answers.
 - **Deleting a key from a PDF does not delete anything.** pdf-lib writes out every object it was ever told about, so an "erased" attachment stays in the file. qpdf — already in the bundle — rebuilds from what is reachable, which drops the rest.
 - **Text in a PDF is usually not the text you typed.** Document information is stored as UTF-16BE hex with a byte-order mark, so a plain search for an author's name finds nothing whether or not the name is there.
 - **A fixed step is the wrong way to hit a size target.** Shrinking by 15% ten times left a PNG both smaller on screen *and* larger on disk. File size follows pixel count, so scaling by the square root of the overshoot lands on target in two passes.
@@ -211,7 +212,6 @@ Reasonable places to start contributing:
 - Presets for common exam and government form requirements, each linked to its official source
 - Offline support with a service worker
 - Merging video clips, audio-only compression, a pitch-keeping time stretch
-- Edit bookmarks, deskew crooked scans, split a PDF by size or by bookmark
 - More OCR languages (the build script stages them; adding one is a few lines)
 
 ## Contributing
