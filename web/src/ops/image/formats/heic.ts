@@ -28,6 +28,39 @@ export function isHeic(blob: Blob & { name?: string }): boolean {
   return HEIC_TYPE.test(blob.type) || HEIC_NAME.test(blob.name ?? '')
 }
 
+/** The parts of a HEIC file that matter here; anything else ends the walk. */
+const KNOWN_BOXES = new Set(['ftyp', 'meta', 'mdat', 'moov', 'free', 'skip', 'uuid'])
+
+/**
+ * Whether the file ends before it says it should, as an unfinished download
+ * does. The decoder does not mind: it fills what is missing with a flat colour
+ * and reports success, so this is the only way to tell.
+ *
+ * A HEIC file is a row of boxes, each starting with its own length. Phones are
+ * known to add bytes of their own after the last one, so a box with a name
+ * that is not known is where the photo ends, not a sign of damage.
+ */
+export async function isCutShort(file: Blob): Promise<boolean> {
+  let at = 0
+  while (at + 8 <= file.size) {
+    const header = new DataView(await file.slice(at, at + 16).arrayBuffer())
+    const name = String.fromCharCode(...[4, 5, 6, 7].map((i) => header.getUint8(i)))
+    if (!KNOWN_BOXES.has(name)) return false
+
+    let length = header.getUint32(0)
+    // 0 means "up to the end of the file", which says nothing about its length
+    if (length === 0) return false
+    // 1 means the real length did not fit and follows as a 64-bit number
+    if (length === 1) {
+      if (header.byteLength < 16) return true
+      length = Number(header.getBigUint64(8))
+    }
+    if (length < 8) return false
+    at += length
+  }
+  return at > file.size
+}
+
 interface HeifImage {
   get_width(): number
   get_height(): number

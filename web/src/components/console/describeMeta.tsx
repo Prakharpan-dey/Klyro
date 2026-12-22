@@ -10,6 +10,7 @@ export function describeMeta(meta: FileMeta | undefined, size: number): ReactNod
   if (meta.width && meta.height) parts.push(`${meta.width}×${meta.height}`)
   parts.push(formatBytes(size))
   if (meta.encrypted) parts.push(<span className="text-egress">Password protected</span>)
+  if (meta.cutShort) parts.push(<span className="text-egress">Incomplete</span>)
   if (meta.hasExif) parts.push(<span className="text-egress">EXIF present</span>)
   return parts.map((p, i) => (
     <span key={i}>

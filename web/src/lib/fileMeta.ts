@@ -1,3 +1,5 @@
+import { isCutShort, isHeic } from '@/ops/image/formats/heic'
+
 export type FileKind = 'image' | 'pdf' | 'video' | 'other'
 
 export interface FileMeta {
@@ -8,6 +10,8 @@ export interface FileMeta {
   height?: number
   pages?: number
   hasExif?: boolean
+  /** the file ends early, so part of the picture is missing */
+  cutShort?: boolean
   encrypted?: boolean
   durationSec?: number
   hasAudio?: boolean
@@ -104,6 +108,7 @@ export async function readMeta(file: File): Promise<FileMeta> {
       // not decodable in this browser (e.g. HEIC); keep what we have
     }
     meta.hasExif = await hasExifBlock(file).catch(() => false)
+    if (isHeic(file)) meta.cutShort = await isCutShort(file).catch(() => false)
   } else if (meta.kind === 'video') {
     try {
       // dynamic, so the video engine stays out of the bundle until it is needed

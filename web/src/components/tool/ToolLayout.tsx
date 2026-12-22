@@ -10,6 +10,7 @@ import { formatBytes, formatDuration } from '@/lib/format'
 import type { useFileJob } from '@/hooks/useFileJob'
 import { useToolSeo } from '@/hooks/useToolSeo'
 import type { ToolMeta } from '@/tools/types'
+import { CutShortNotice } from './CutShortNotice'
 import { ResultList } from './ResultList'
 import { SortableFileList } from './SortableFileList'
 import type { useToolFiles } from '@/hooks/useToolFiles'
@@ -164,6 +165,7 @@ export function ToolLayout({
               damaged or not a PDF at all
             </p>
           )}
+          <CutShortNotice files={files.files} />
           {files.rejected > 0 && (
             <p className="mt-2 readout text-[10px] text-egress">
               {files.rejected} file{files.rejected === 1 ? '' : 's'} skipped · wrong type for this

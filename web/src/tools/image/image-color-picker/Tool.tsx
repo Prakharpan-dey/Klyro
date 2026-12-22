@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils'
 import { colorNotations, inkFor, type Rgb } from '@/ops/image/formats/colorFormats'
 import { decodeImage, type Decoded } from '@/ops/image/engine/raster'
 import { CopyButton } from '@/components/tool/CopyButton'
+import { CutShortNotice } from '@/components/tool/CutShortNotice'
 import { meta } from './meta'
 
 /** Larger pictures are read from a copy this size: a 4032 px phone photo still comes in whole. */
@@ -240,6 +241,7 @@ export default function ColorPickerTool() {
             <p className="mt-2 readout text-[10px] text-egress">That file is not a picture</p>
           )}
 
+          <CutShortNotice files={files.files} />
           {error && <p className="mt-3 font-sans text-sm text-destructive">{error}</p>}
           {reading && <p className="mt-3 readout text-[11px] text-faint">Reading the picture…</p>}
 
