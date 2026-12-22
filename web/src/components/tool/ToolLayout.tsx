@@ -36,6 +36,8 @@ interface ToolLayoutProps {
   cancellable?: boolean
   /** override when a workbench contributes more than one lettered panel */
   outputLabel?: string
+  /** name for SAVE ALL's zip; defaults to klyro-<slug>.zip */
+  zipName?: string
 }
 
 export function ToolLayout({
@@ -54,6 +56,7 @@ export function ToolLayout({
   compareSizes = true,
   cancellable = false,
   outputLabel,
+  zipName,
 }: ToolLayoutProps) {
   const running = job.status === 'running'
   const about = useToolSeo(meta.slug)?.about
@@ -251,7 +254,7 @@ export function ToolLayout({
         {job.status === 'done' && (
           <ResultList
             results={job.results}
-            zipName={`klyro-${meta.slug}.zip`}
+            zipName={zipName ?? `klyro-${meta.slug}.zip`}
             compareSizes={compareSizes}
           />
         )}
