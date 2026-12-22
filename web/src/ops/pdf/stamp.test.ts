@@ -4,6 +4,7 @@ import {
   anchorPosition,
   assertLatin,
   fillTemplate,
+  keepShape,
   mmToPt,
   placeImage,
   stampText,
@@ -140,6 +141,19 @@ describe('stampText', () => {
         suffix: '-x',
       }),
     ).rejects.toThrow(/Latin/)
+  })
+})
+
+describe('keepShape', () => {
+  it.each([0, 90])('fits a picture inside its box, centred, on a page turned %i°', async (turn) => {
+    const target = await page(400, 600)
+    target.setRotation(degrees(turn))
+    const box = { x: 0.1, y: 0.2, w: 0.5, h: 0.5 }
+    const out = keepShape(target, box, 3)
+    const { width, height } = placeImage(target, out)
+    expect(width / height).toBeCloseTo(3)
+    expect(out.w).toBeCloseTo(0.5)
+    expect(out.y + out.h / 2).toBeCloseTo(box.y + box.h / 2)
   })
 })
 

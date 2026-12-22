@@ -2,6 +2,7 @@ import type { PDFDocument } from 'pdf-lib'
 import { formatPageList } from '@/lib/pageRange'
 import type { OutputFile } from '../types'
 import { baseName, loadPdf, pdfLib, savePdf } from './load'
+import { pagePicker } from './pagePicker'
 
 export interface PageEdit {
   /** 0-based index in the source document */
@@ -10,20 +11,17 @@ export interface PageEdit {
   rotate: number
 }
 
-async function copyInto(src: PDFDocument, edits: PageEdit[]): Promise<PDFDocument> {
-  const { PDFDocument, degrees } = await pdfLib()
-  const out = await PDFDocument.create()
-  const copied = await out.copyPages(
-    src,
-    edits.map((e) => e.index),
-  )
-  copied.forEach((page, i) => {
+/** The given pages as a document of their own; nothing of the others comes along. */
+async function takePages(
+  pick: (indices: number[]) => Promise<PDFDocument>,
+  edits: PageEdit[],
+): Promise<PDFDocument> {
+  const { degrees } = await pdfLib()
+  const out = await pick(edits.map((e) => e.index))
+  out.getPages().forEach((page, i) => {
     const extra = edits[i].rotate
-    if (extra) {
-      const current = page.getRotation().angle
-      page.setRotation(degrees((((current + extra) % 360) + 360) % 360))
-    }
-    out.addPage(page)
+    if (!extra) return
+    page.setRotation(degrees((((page.getRotation().angle + extra) % 360) + 360) % 360))
   })
   return out
 }
@@ -36,7 +34,8 @@ export async function rebuildPdf(
 ): Promise<OutputFile> {
   if (!edits.length) throw new Error('No pages left to save')
   const src = await loadPdf(file)
-  const out = await copyInto(src, edits)
+  const { pick } = await pagePicker(src)
+  const out = await takePages(pick, edits)
   return {
     file: await savePdf(out, `${baseName(file.name)}${suffix}.pdf`),
     sourceName: file.name,
@@ -49,10 +48,11 @@ export async function rebuildPdf(
 export async function extractGroups(file: File, groups: number[][]): Promise<OutputFile[]> {
   const src = await loadPdf(file)
   const base = baseName(file.name)
+  const { pick } = await pagePicker(src)
   const results: OutputFile[] = []
   for (const group of groups) {
-    const out = await copyInto(
-      src,
+    const out = await takePages(
+      pick,
       group.map((index) => ({ index, rotate: 0 })),
     )
     const label = formatPageList([...group].sort((a, b) => a - b)).replace(/, /g, '_')

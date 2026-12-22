@@ -3,38 +3,39 @@ import { Field } from '@/components/console/Field'
 import { BoxCanvas } from '@/components/console/BoxCanvas'
 import { Segmented } from '@/components/console/Segmented'
 import { ToolLayout } from '@/components/tool/ToolLayout'
+import { useStaleReset } from '@/components/tool/useStaleReset'
 import { useToolFiles } from '@/components/tool/useToolFiles'
 import { Input } from '@/components/ui/input'
+import { plural } from '@/lib/format'
 import { useFileJob } from '@/lib/useFileJob'
-import { loadPdf } from '@/ops/pdf/load'
-import { fractionToBox, redactPdf, type FractionBox } from '@/ops/pdf/redact'
+import { redactPdf, type FractionBox } from '@/ops/pdf/redact'
 import { meta } from './meta'
+
+const BLANK = { page: 0, boxes: [] as FractionBox[] }
 
 export default function RedactTool() {
   const files = useToolFiles(meta.accept, meta.multiple)
   const job = useFileJob()
-  const [boxes, setBoxes] = useState<FractionBox[]>([])
+  const [drawn, setDrawn] = useState<{ file?: File; page: number; boxes: FractionBox[] }>(BLANK)
   const [terms, setTerms] = useState('')
-  const [page, setPage] = useState(0)
   const [dpi, setDpi] = useState(150)
-  const [previewFailed, setPreviewFailed] = useState(false)
+  const [unseen, setUnseen] = useState<File>()
 
   const file = files.list[0]
+  // boxes belong to the file they were drawn on; on another they would cover
+  // the wrong things
+  const { page, boxes } = drawn.file === file ? drawn : BLANK
+  const draw = (change: Partial<typeof drawn>) => setDrawn({ file, page, boxes, ...change })
+  const previewFailed = Boolean(file) && unseen === file
   const termList = terms
     .split(',')
     .map((t) => t.trim())
     .filter(Boolean)
+  useStaleReset(job, [boxes, terms, dpi])
   const ready = Boolean(file) && (boxes.length > 0 || termList.length > 0)
 
   const run = () =>
-    job.run(async (progress) => {
-      // the preview works in fractions of a page; the op works in points, and
-      // the page sizes it needs are only known once the document is open
-      const doc = await loadPdf(file)
-      const drawn = boxes.map((box) => fractionToBox(box, doc.getPage(box.page).getSize()))
-
-      return [await redactPdf(file, { boxes: drawn, terms: termList, dpi }, progress)]
-    })
+    job.run(async (progress) => [await redactPdf(file, { boxes, terms: termList, dpi }, progress)])
 
   return (
     <ToolLayout
@@ -50,19 +51,23 @@ export default function RedactTool() {
       workbench={
         file && !previewFailed ? (
           <BoxCanvas
+            key={files.files[0].id}
             file={file}
             page={page}
-            onPageChange={setPage}
+            onPageChange={(next) => draw({ page: next })}
             boxes={boxes}
-            onBoxesChange={setBoxes}
-            onUnavailable={() => setPreviewFailed(true)}
+            onBoxesChange={(next) => draw({ boxes: next })}
+            onUnavailable={() => setUnseen(file)}
           />
         ) : undefined
       }
       outputLabel={file && !previewFailed ? 'D · Output' : undefined}
       settings={
         <>
-          <Field label="Find and cover" aside={termList.length ? `${termList.length} terms` : ''}>
+          <Field
+            label="Find and cover"
+            aside={termList.length ? plural(termList.length, 'term') : ''}
+          >
             <Input
               value={terms}
               onChange={(e) => setTerms(e.target.value)}
@@ -87,7 +92,8 @@ export default function RedactTool() {
           <p className="font-sans text-[12px] leading-relaxed text-faint">
             Only the pages you touch are rebuilt. Everywhere else keeps its selectable text and its
             original size. Search matches are case-insensitive, and separating terms with commas
-            covers each of them.
+            covers each of them. Words inside a picture or scan cannot be searched, so draw over
+            those.
           </p>
 
           {previewFailed && (

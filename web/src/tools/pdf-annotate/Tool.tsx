@@ -21,19 +21,25 @@ const FILLS: Record<HighlightColour, string> = {
   blue: 'bg-[#80ccff]/55',
 }
 
+const BLANK = { page: 0, boxes: [] as FractionBox[] }
+
 export default function AnnotateTool() {
   const files = useToolFiles(meta.accept, meta.multiple)
   const job = useFileJob()
-  const [highlights, setHighlights] = useState<FractionBox[]>([])
+  const [drawn, setDrawn] = useState<{ file?: File; page: number; boxes: FractionBox[] }>(BLANK)
   const [colour, setColour] = useState<HighlightColour>('yellow')
   const [note, setNote] = useState('')
   const [noteAnchor, setNoteAnchor] = useState<Anchor>('top-right')
   const [noteSize, setNoteSize] = useState(10)
-  const [page, setPage] = useState(0)
   const [notePages, setNotePages] = useState('1')
-  const [previewFailed, setPreviewFailed] = useState(false)
+  const [unseen, setUnseen] = useState<File>()
 
   const file = files.list[0]
+  // highlights belong to the file they were drawn on
+  const { page, boxes: highlights } = drawn.file === file ? drawn : BLANK
+  const draw = (change: Partial<typeof drawn>) =>
+    setDrawn({ file, page, boxes: highlights, ...change })
+  const previewFailed = Boolean(file) && unseen === file
   const pageCount = files.files[0]?.meta?.pages ?? 1
   const parsed = parsePageList(notePages, pageCount)
   const ready = Boolean(file) && (highlights.length > 0 || note.trim().length > 0)
@@ -67,15 +73,16 @@ export default function AnnotateTool() {
       workbench={
         file && !previewFailed ? (
           <BoxCanvas
+            key={files.files[0].id}
             file={file}
             page={page}
-            onPageChange={setPage}
+            onPageChange={(next) => draw({ page: next })}
             boxes={highlights}
-            onBoxesChange={setHighlights}
+            onBoxesChange={(next) => draw({ boxes: next })}
             fill={FILLS[colour]}
             label="C · Highlights"
             hint="Drag across a line to highlight it"
-            onUnavailable={() => setPreviewFailed(true)}
+            onUnavailable={() => setUnseen(file)}
           />
         ) : undefined
       }

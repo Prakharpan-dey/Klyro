@@ -1,6 +1,7 @@
 import type { OutputFile, Progress } from '../types'
 import { baseName, loadPdf, pdfLib, savePdf } from './load'
-import { fractionToBox, type FractionBox } from './redact'
+import { pageFrame, type PageFrame } from './margins'
+import type { FractionBox } from './redact'
 import { anchorPosition, embedFont, mmToPt, stripNonLatin, type Anchor } from './stamp'
 
 /**
@@ -37,6 +38,30 @@ export interface AnnotateParams {
   noteSize: number
 }
 
+/**
+ * Turns a box drawn on screen into one in the page's own coordinates.
+ *
+ * The preview shows the page turned and cropped, and measures from the top
+ * left. A PDF measures from the bottom left of the page as it was before either.
+ */
+export function fractionToBox(
+  { x, y, w, h }: Omit<FractionBox, 'page'>,
+  frame: Pick<PageFrame, 'x' | 'y' | 'width' | 'height' | 'turns'>,
+) {
+  const [left, bottom, wide, high] = [
+    [x, 1 - y - h, w, h],
+    [y, x, h, w],
+    [1 - x - w, y, w, h],
+    [1 - y - h, 1 - x - w, h, w],
+  ][frame.turns]
+  return {
+    x: frame.x + left * frame.width,
+    y: frame.y + bottom * frame.height,
+    width: wide * frame.width,
+    height: high * frame.height,
+  }
+}
+
 export class NothingToMarkError extends Error {
   constructor() {
     super('Nothing to add. Drag across the page to highlight, or write a note.')
@@ -53,7 +78,8 @@ export async function annotatePdf(
 
   onProgress?.(0, 1, 'Opening the document')
   const doc = await loadPdf(file)
-  const { BlendMode, rgb } = await pdfLib()
+  const lib = await pdfLib()
+  const { BlendMode, degrees, rgb } = lib
   const [r, g, b] = COLOURS[params.colour]
   const font = await embedFont(doc, 'helvetica', false)
 
@@ -64,7 +90,7 @@ export async function annotatePdf(
     const page = pages[highlight.page]
     if (!page) continue
 
-    const box = fractionToBox(highlight, page.getSize())
+    const box = fractionToBox(highlight, pageFrame(lib, page.node))
     page.drawRectangle({
       x: box.x,
       y: box.y,
@@ -85,27 +111,36 @@ export async function annotatePdf(
       const page = pages[index]
       if (!page) continue
 
-      const { x, y } = anchorPosition(
-        page,
-        width + padding * 2,
-        params.noteSize + padding * 2,
-        params.noteAnchor,
-        mmToPt(12),
-      )
+      // placed on the page as it is seen, then turned with it to stay upright
+      const frame = pageFrame(lib, page.node)
+      const sideways = frame.turns % 2 === 1
+      const view = {
+        width: sideways ? frame.height : frame.width,
+        height: sideways ? frame.width : frame.height,
+      }
+      const box = { width: width + padding * 2, height: params.noteSize + padding * 2 }
+      const corner = anchorPosition(view, box.width, box.height, params.noteAnchor, mmToPt(12))
+      const at = (x: number, y: number) =>
+        [
+          { x: frame.x + x, y: frame.y + y },
+          { x: frame.x + frame.width - y, y: frame.y + x },
+          { x: frame.x + frame.width - x, y: frame.y + frame.height - y },
+          { x: frame.x + y, y: frame.y + frame.height - x },
+        ][frame.turns]
+      const rotate = degrees(frame.turns * 90)
 
       page.drawRectangle({
-        x,
-        y,
-        width: width + padding * 2,
-        height: params.noteSize + padding * 2,
+        ...at(corner.x, corner.y),
+        ...box,
+        rotate,
         color: rgb(r, g, b),
         borderColor: rgb(0.2, 0.2, 0.2),
         borderWidth: 0.5,
       })
       page.drawText(note, {
-        x: x + padding,
-        y: y + padding,
+        ...at(corner.x + padding, corner.y + padding),
         size: params.noteSize,
+        rotate,
         font,
         color: rgb(0.1, 0.1, 0.1),
       })

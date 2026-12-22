@@ -3,6 +3,7 @@ import { Field } from '@/components/console/Field'
 import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/components/tool/useToolFiles'
 import { Input } from '@/components/ui/input'
+import { plural } from '@/lib/format'
 import { formatPageList, parsePageList } from '@/lib/pageRange'
 import { useFileJob } from '@/lib/useFileJob'
 import { deletePages } from '@/ops/pdf/pages'
@@ -43,10 +44,10 @@ export default function DeletePagesTool() {
       compareSizes={false}
       runLabel="DELETE PAGES"
       onRun={run}
-      canRun={Boolean(parsed) && !parsed?.error}
+      canRun={Boolean(parsed) && !parsed?.error && keeping !== 0}
       footnote={
         parsed && !parsed.error && keeping !== undefined
-          ? `Removing ${formatPageList(parsed.pages) || 'nothing'} · ${keeping} pages left`
+          ? `Removing ${formatPageList(parsed.pages) || 'nothing'} · ${plural(keeping, 'page')} left`
           : undefined
       }
       settings={
@@ -59,8 +60,10 @@ export default function DeletePagesTool() {
             aria-invalid={Boolean(parsed?.error)}
             className="h-10 text-sm"
           />
-          {parsed?.error ? (
-            <p className="readout text-[10px] text-destructive">{parsed.error}</p>
+          {parsed?.error || keeping === 0 ? (
+            <p className="readout text-[10px] text-destructive">
+              {parsed?.error ?? 'That removes every page. Leave at least one'}
+            </p>
           ) : (
             <p className="font-sans text-[12px] leading-relaxed text-faint">
               Page numbers are 1-based. Your original file is never changed.
