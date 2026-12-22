@@ -6,7 +6,7 @@ export const meta: ToolMeta = {
   title: 'Resize',
   summary: 'px, percent or cm at a chosen DPI.',
   category: 'image',
-  group: 'Image',
+  group: 'Edit',
   accept: IMAGE_ACCEPT,
   multiple: true,
 }

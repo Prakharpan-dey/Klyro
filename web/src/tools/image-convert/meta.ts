@@ -6,7 +6,7 @@ export const meta: ToolMeta = {
   title: 'Convert',
   summary: 'Switch between JPG, PNG, WebP and AVIF.',
   category: 'image',
-  group: 'Image',
+  group: 'Optimise',
   accept: IMAGE_ACCEPT,
   multiple: true,
 }

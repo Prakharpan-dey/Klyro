@@ -6,7 +6,7 @@ export const meta: ToolMeta = {
   title: 'HEIC → JPG',
   summary: 'Open iPhone photos anywhere.',
   category: 'image',
-  group: 'Image',
+  group: 'Optimise',
   accept: ['image/heic', 'image/heif'],
   multiple: true,
 }

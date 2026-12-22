@@ -6,7 +6,7 @@ export const meta: ToolMeta = {
   title: 'Rotate & Flip',
   summary: 'Turn sideways photos the right way up.',
   category: 'image',
-  group: 'Image',
+  group: 'Edit',
   accept: IMAGE_ACCEPT,
   multiple: true,
 }

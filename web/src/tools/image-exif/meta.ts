@@ -6,7 +6,7 @@ export const meta: ToolMeta = {
   title: 'Photo Privacy',
   summary: 'See what a photo knows about you, and remove it.',
   category: 'image',
-  group: 'Image',
+  group: 'Optimise',
   accept: IMAGE_ACCEPT,
   multiple: true,
 }

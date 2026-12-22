@@ -6,7 +6,7 @@ export const meta: ToolMeta = {
   title: 'SVG → PNG',
   summary: 'Turn SVG icons and logos into sharp PNG, JPG or WebP at any size.',
   category: 'image',
-  group: 'Image',
+  group: 'Optimise',
   accept: SVG_ACCEPT,
   multiple: true,
 }

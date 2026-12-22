@@ -6,7 +6,7 @@ export const meta: ToolMeta = {
   title: 'Compress',
   summary: 'Quality slider or an exact KB target.',
   category: 'image',
-  group: 'Image',
+  group: 'Optimise',
   accept: IMAGE_ACCEPT,
   multiple: true,
 }

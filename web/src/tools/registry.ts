@@ -53,7 +53,8 @@ export const SECTION_INFO: SectionInfo[] = [
     id: 'image',
     label: 'Image',
     term: 'Image tools',
-    blurb: 'Resize, compress, convert and clean up photos.',
+    blurb: 'Edit, adjust, combine, convert and compress photos.',
+    groupOrder: ['Optimise', 'Edit', 'Adjust', 'Combine', 'Animate', 'Make'],
   },
   {
     id: 'video',
@@ -125,8 +126,11 @@ function inSection(tool: Tool, id: ToolCategory): boolean {
 /** Sections that have at least one tool, each with its groups filled in. */
 export const sections: Section[] = SECTION_INFO.map((info) => {
   const members = tools.filter((t) => inSection(t, info.id))
-  // a tool listed here from another section sits under that section's name
-  const groupOf = (t: Tool) => (t.category === info.id ? t.group : info.label)
+  // a tool listed here from another section sits under "From <its section>"
+  const groupOf = (t: Tool) =>
+    t.category === info.id
+      ? t.group
+      : `From ${SECTION_INFO.find((s) => s.id === t.category)?.label ?? t.category}`
   const names = [...(info.groupOrder ?? [])]
   for (const t of members) if (!names.includes(groupOf(t))) names.push(groupOf(t))
   const groups = names

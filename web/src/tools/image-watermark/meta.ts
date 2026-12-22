@@ -6,7 +6,7 @@ export const meta: ToolMeta = {
   title: 'Watermark',
   summary: 'Stamp text across photos before sharing.',
   category: 'image',
-  group: 'Image',
+  group: 'Edit',
   accept: IMAGE_ACCEPT,
   multiple: true,
 }

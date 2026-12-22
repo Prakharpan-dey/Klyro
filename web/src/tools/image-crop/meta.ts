@@ -6,7 +6,7 @@ export const meta: ToolMeta = {
   title: 'Crop',
   summary: 'Trim a photo to the part that matters.',
   category: 'image',
-  group: 'Image',
+  group: 'Edit',
   accept: IMAGE_ACCEPT,
   multiple: true,
 }
