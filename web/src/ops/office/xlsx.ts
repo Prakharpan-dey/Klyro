@@ -1,3 +1,4 @@
+import { dateShape, formatExcelDate, type DateShape } from './excelDate'
 import {
   elements,
   escapeXml,
@@ -44,7 +45,32 @@ export function columnName(index: number): string {
   return name
 }
 
-function cellText(inner: string, type: string | undefined, shared: string[]): CellValue {
+interface Formats {
+  /** what each cell style says about dates, by the style's number */
+  shapes: (DateShape | undefined)[]
+  from1904: boolean
+}
+
+function readFormats(styles: string, workbook: string): Formats {
+  const codes = new Map(
+    elements(styles, 'numFmt').map((f) => [Number(f.attrs.numFmtId), f.attrs.formatCode ?? '']),
+  )
+  // cellStyleXfs lists named styles in the same way; cells point into cellXfs
+  const cells = elements(styles, 'cellXfs')[0]?.inner ?? ''
+  const shapes = elements(cells, 'xf').map((xf) => {
+    const id = Number(xf.attrs.numFmtId ?? 0)
+    return dateShape(id, codes.get(id))
+  })
+  const setting = elements(workbook, 'workbookPr')[0]?.attrs.date1904
+  return { shapes, from1904: setting === '1' || setting === 'true' }
+}
+
+function cellText(
+  inner: string,
+  { t: type, s: style }: Record<string, string>,
+  shared: string[],
+  formats: Formats,
+): CellValue {
   if (type === 'inlineStr') return textRuns(inner)
   const raw = elements(inner, 'v')[0]
   if (!raw) return type === 'str' ? textRuns(inner) : null
@@ -53,10 +79,12 @@ function cellText(inner: string, type: string | undefined, shared: string[]): Ce
   if (type === 'str' || type === 'e') return value
   if (type === 'b') return value === '1' ? 'TRUE' : 'FALSE'
   const number = Number(value)
-  return Number.isFinite(number) && value.trim() !== '' ? number : value
+  if (!Number.isFinite(number) || value.trim() === '') return value
+  const shape = formats.shapes[Number(style ?? 0)]
+  return (shape && formatExcelDate(number, shape, formats.from1904)) ?? number
 }
 
-function sheetRows(xml: string, shared: string[]): CellValue[][] {
+function sheetRows(xml: string, shared: string[], formats: Formats): CellValue[][] {
   const rows: CellValue[][] = []
 
   for (const row of elements(xml, 'row')) {
@@ -65,7 +93,7 @@ function sheetRows(xml: string, shared: string[]): CellValue[][] {
     for (const cell of elements(row.inner, 'c')) {
       const at = cell.attrs.r ? columnIndex(cell.attrs.r) : next
       while (cells.length < at) cells.push(null)
-      cells[at] = cellText(cell.inner, cell.attrs.t, shared)
+      cells[at] = cellText(cell.inner, cell.attrs, shared, formats)
       next = at + 1
     }
     const at = row.attrs.r ? Number(row.attrs.r) - 1 : rows.length
@@ -93,13 +121,18 @@ export async function readWorkbook(file: File): Promise<Sheet[]> {
     textRuns(si.inner),
   )
 
+  const formats = readFormats(parts.get('xl/styles.xml') ?? '', workbook)
+
   const sheets: Sheet[] = []
   elements(workbook, 'sheet').forEach((sheet, index) => {
     const id = sheet.attrs['r:id'] ?? sheet.attrs.id ?? ''
     const path = rels.get(id) ?? `xl/worksheets/sheet${index + 1}.xml`
     const xml = parts.get(path.replace(/^xl\/\.\.\//, ''))
     if (!xml) return
-    sheets.push({ name: sheet.attrs.name || `Sheet ${index + 1}`, rows: sheetRows(xml, shared) })
+    sheets.push({
+      name: sheet.attrs.name || `Sheet ${index + 1}`,
+      rows: sheetRows(xml, shared, formats),
+    })
   })
 
   if (!sheets.length) throw new Error('This workbook has no readable sheets')
