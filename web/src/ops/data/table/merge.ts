@@ -1,4 +1,5 @@
 import type { NamedTable } from './header'
+import { keyOf } from './key'
 import { columnAt } from './view'
 
 export type MergeOptions =
@@ -96,12 +97,15 @@ function join(
   const { keep, loose } = options
   const l = columnAt(left.names, options.left)
   const r = columnAt(right.names, options.right)
-  const keyOf = (cell = '') => (loose ? cell.trim().toLowerCase() : cell)
+  // an empty cell is a missing key, not one that matches every other gap
+  const matchOn = (cell = '') => {
+    const plain = loose ? cell.trim().toLowerCase() : cell
+    return plain && keyOf(plain)
+  }
 
   const found = new Map<string, number[]>()
   right.rows.forEach((row, i) => {
-    const key = keyOf(row[r])
-    // an empty cell is a missing key, not one that matches every other gap
+    const key = matchOn(row[r])
     if (!key) return
     const same = found.get(key)
     if (same) same.push(i)
@@ -122,7 +126,7 @@ function join(
   let matched = 0
   let several = 0
   for (const row of left.rows) {
-    const same = found.get(keyOf(row[l]))
+    const same = found.get(matchOn(row[l]))
     if (same) {
       matched++
       if (same.length > 1) several++

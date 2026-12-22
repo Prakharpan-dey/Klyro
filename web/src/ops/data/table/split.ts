@@ -1,4 +1,5 @@
 import type { NamedTable } from './header'
+import { cellOf, keyOf } from './key'
 import { columnAt } from './view'
 
 export type SplitOptions =
@@ -43,13 +44,13 @@ export function splitTable({ names, rows }: NamedTable, options: SplitOptions): 
     const at = columnAt(names, options.column)
     const groups = new Map<string, string[][]>()
     for (const row of rows) {
-      const value = row[at] ?? ''
+      const value = keyOf(row[at] ?? '')
       const group = groups.get(value)
       if (group) group.push(row)
       else groups.set(value, [row])
     }
     check(groups.size)
-    return [...groups].map(([value, own]) => ({ label: fileLabel(value), rows: own }))
+    return [...groups].map(([value, own]) => ({ label: fileLabel(cellOf(value)), rows: own }))
   }
 
   const { kind, count } = options

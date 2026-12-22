@@ -1,6 +1,7 @@
 import { baseName } from '../names'
 import { writeWorkbook } from '../office/xlsx'
 import type { OutputFile } from '../types'
+import { chartData, describeColumns, type ChartOptions } from './chart/data'
 import { csvToJson, type CsvToJsonOptions } from './convert/csvJson'
 import { jsonToTable, type ListStyle } from './convert/jsonTable'
 import { openWorkbook, sheetToRows } from './convert/sheetTable'
@@ -11,8 +12,10 @@ import { parseJsonOrLines } from './json/lines'
 import { printJson } from './json/print'
 import { readText } from './source'
 import { changeTable, type Change } from './table/change'
+import { compareTables, guessKey, type CompareOptions } from './table/compare'
 import { nameColumns } from './table/header'
 import { mergeTables, type MergeOptions } from './table/merge'
+import { PROFILE_NAMES, profileRows, profileTable } from './table/profile'
 import { readTable, type Delimiter } from './table/read'
 import { splitTable, type SplitOptions } from './table/split'
 import { validateTable } from './table/validate'
@@ -120,6 +123,35 @@ async function openSplit({
   const { table, style, notes } = await openTable(input)
   const named = nameColumns(table, hasHeader)
   return { named, style, parts: splitTable(named, options), notes: [...notes, ...named.notes] }
+}
+
+interface CompareInput {
+  files: File[]
+  delimiter?: Delimiter
+  /** keys left out are guessed */
+  options: Omit<CompareOptions, 'keys'> & { keys?: string[] }
+}
+
+async function openCompare({ files, delimiter, options }: CompareInput) {
+  if (files.length !== 2) throw new Error('Comparing needs exactly two files')
+  const opened = []
+  for (const file of files) {
+    const { table, style, notes } = await openTable({ file, delimiter }).catch((err: unknown) => {
+      throw new Error(`${file.name}: ${err instanceof Error ? err.message : err}`)
+    })
+    const named = nameColumns(table, true)
+    const all = [...notes, ...named.notes].map((note) => `${file.name}: ${note}`)
+    opened.push({ named, style, notes: all })
+  }
+  const [before, after] = opened
+  const keys = options.keys ?? guessKey(before.named, after.named)
+  const made = compareTables(before.named, after.named, { ...options, keys })
+  return {
+    made,
+    keys,
+    style: before.style,
+    notes: [...made.notes, ...before.notes, ...after.notes],
+  }
 }
 
 async function openJson(file: File, lists: ListStyle) {
@@ -344,6 +376,61 @@ export const jobs = {
     const { table, decoded } = await openTable(input)
     const { facts, findings } = validateTable(decoded, table, hasHeader)
     return { facts, total: findings.length, findings: findings.slice(0, PREVIEW_ROWS * 4) }
+  },
+
+  /** One row about every column. */
+  async analyseTable({ hasHeader, ...input }: TableInput & { hasHeader: boolean }) {
+    const { table, notes } = await openTable(input)
+    const named = nameColumns(table, hasHeader)
+    const rows = [PROFILE_NAMES, ...profileRows(profileTable(named))]
+    const file = csvFile(rows, `${baseName(input.file.name)}-analysis`, { delimiter: ',' })
+    const note = size(named.rows.length, named.names.length)
+    return [output(input.file, file, note, [...notes, ...named.notes])]
+  },
+
+  async analysePreview({ hasHeader, ...input }: TableInput & { hasHeader: boolean }) {
+    const { table, notes } = await openTable(input)
+    const named = nameColumns(table, hasHeader)
+    const profiles = profileTable(named)
+    return { total: named.rows.length, profiles, notes: [...notes, ...named.notes] }
+  },
+
+  async chartData({
+    hasHeader,
+    options,
+    ...input
+  }: TableInput & { hasHeader: boolean; options: ChartOptions }) {
+    const { table, notes } = await openTable(input)
+    const named = nameColumns(table, hasHeader)
+    const columns = describeColumns(named)
+    // the columns are worth having even when these options draw nothing
+    try {
+      const data = chartData(named, columns, options)
+      return { columns, data: { ...data, notes: [...data.notes, ...notes, ...named.notes] } }
+    } catch (err) {
+      return { columns, problem: err instanceof Error ? err.message : String(err) }
+    }
+  },
+
+  /** What changed from the first file to the second, as a table. */
+  async compareTables(input: CompareInput) {
+    const { made, style, notes } = await openCompare(input)
+    const file = csvFile([made.names, ...made.rows], 'comparison', style)
+    const note = `${count(made.added, 'row')} added · ${made.removed.toLocaleString('en')} removed · ${made.changed.toLocaleString('en')} changed`
+    return [output(input.files[1], file, note, notes)]
+  },
+
+  async comparePreview(input: CompareInput) {
+    const { made, keys, notes } = await openCompare(input)
+    const { names, rows, added, removed, changed, same } = made
+    return {
+      names,
+      rows: rows.slice(0, PREVIEW_ROWS * 2),
+      total: rows.length,
+      counts: { added, removed, changed, same },
+      keys,
+      notes,
+    }
   },
 
   async changeDelimiter({ style, ...input }: TableInput & { style: TableStyle }) {

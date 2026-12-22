@@ -1,4 +1,5 @@
 import type { NamedTable } from './header'
+import { keyOf } from './key'
 import { columnAt } from './view'
 
 export interface DedupeOptions {
@@ -16,14 +17,13 @@ export function dedupeTable(
   { columns, keep, loose, show }: DedupeOptions,
 ): NamedTable & { repeated: number } {
   const at = columns.length ? columns.map((name) => columnAt(names, name)) : names.map((_, i) => i)
-  // no cell can hold a zero character, so it cannot blur two cells into one
   const keys = rows.map((row) =>
-    at
-      .map((i) => {
+    keyOf(
+      ...at.map((i) => {
         const cell = row[i] ?? ''
         return loose ? cell.trim().replace(/\s+/g, ' ').toLowerCase() : cell
-      })
-      .join('\0'),
+      }),
+    ),
   )
 
   const chosen = new Map<string, number>()
