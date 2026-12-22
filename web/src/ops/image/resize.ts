@@ -1,6 +1,7 @@
 import { renameWithExt, type ImageFormat, type ResizeSpec } from '@/lib/imageMath'
 import type { OutputFile, Progress } from '../types'
 import { runTransform } from './pool'
+import { keepGood } from '../batch'
 
 export interface ResizeParams {
   resize: ResizeSpec
@@ -16,7 +17,7 @@ export async function resizeImages(
   let done = 0
   onProgress?.(0, files.length, 'Resizing')
 
-  return Promise.all(
+  const settled = await Promise.allSettled(
     files.map(async (file) => {
       const r = await runTransform(file, {
         format: params.format,
@@ -36,4 +37,5 @@ export async function resizeImages(
       }
     }),
   )
+  return keepGood(files, settled)
 }

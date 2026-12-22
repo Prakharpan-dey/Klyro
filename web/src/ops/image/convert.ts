@@ -1,6 +1,7 @@
 import { renameWithExt, type ImageFormat } from '@/lib/imageMath'
 import type { OutputFile, Progress } from '../types'
 import { runTransform } from './pool'
+import { keepGood } from '../batch'
 
 export interface ConvertParams {
   format: ImageFormat
@@ -15,7 +16,7 @@ export async function convertImages(
   let done = 0
   onProgress?.(0, files.length, 'Converting')
 
-  return Promise.all(
+  const settled = await Promise.allSettled(
     files.map(async (file) => {
       const r = await runTransform(file, { format: params.format, quality: params.quality })
       onProgress?.(++done, files.length, file.name)
@@ -28,4 +29,5 @@ export async function convertImages(
       }
     }),
   )
+  return keepGood(files, settled)
 }

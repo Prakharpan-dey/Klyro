@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest'
+import { keepGood, uniqueNames } from './batch'
+import type { OutputFile } from './types'
+
+const out = (name: string, warning?: string): OutputFile => ({
+  file: new File(['x'], name, { type: 'image/png' }),
+  sourceName: name,
+  sourceSize: 1,
+  warning,
+})
+
+const files = ['a.jpg', 'bad.jpg', 'c.png'].map((n) => new File(['x'], n))
+
+describe('keepGood', () => {
+  it('keeps the good results and names the bad file', () => {
+    const r = keepGood(files, [
+      { status: 'fulfilled', value: out('a.jpg') },
+      { status: 'rejected', reason: new Error('could not be decoded') },
+      { status: 'fulfilled', value: out('c.png', 'Bigger than before.') },
+    ])
+    expect(r.map((o) => o.file.name)).toEqual(['a.jpg', 'c.png'])
+    expect(r[0].warning).toBe('Skipped one file. bad.jpg: could not be decoded')
+    expect(r[1].warning).toBe('Bigger than before.')
+  })
+
+  it('throws with the file name when nothing worked', () => {
+    expect(() =>
+      keepGood(files.slice(1, 2), [{ status: 'rejected', reason: new Error('nope') }]),
+    ).toThrow('bad.jpg: nope')
+  })
+
+  it('passes a clean batch through untouched', () => {
+    const value = out('a.jpg')
+    expect(keepGood(files.slice(0, 1), [{ status: 'fulfilled', value }])[0]).toBe(value)
+  })
+})
+
+describe('uniqueNames', () => {
+  it('numbers repeated names, case-insensitively', () => {
+    const r = uniqueNames([out('pic.webp'), out('PIC.webp'), out('pic.webp'), out('other')])
+    expect(r.map((o) => o.file.name)).toEqual(['pic.webp', 'PIC (2).webp', 'pic (3).webp', 'other'])
+  })
+})

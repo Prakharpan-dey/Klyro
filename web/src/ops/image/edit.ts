@@ -2,6 +2,7 @@ import { renameWithExt } from '@/lib/imageMath'
 import type { OutputFile, Progress } from '../types'
 import type { CropBox, Flip, QuarterTurn, Watermark } from './geometry'
 import { runTransform } from './pool'
+import { keepGood } from '../batch'
 
 /**
  * Crop, turn and watermark, one file at a time through the worker pool.
@@ -27,7 +28,7 @@ async function edit(
   }
 }
 
-async function eachFile(
+export async function eachFile(
   files: File[],
   label: string,
   run: (file: File) => Promise<OutputFile>,
@@ -35,13 +36,14 @@ async function eachFile(
 ): Promise<OutputFile[]> {
   let done = 0
   onProgress?.(0, files.length, label)
-  return Promise.all(
+  const settled = await Promise.allSettled(
     files.map(async (file) => {
       const out = await run(file)
       onProgress?.(++done, files.length, file.name)
       return out
     }),
   )
+  return keepGood(files, settled)
 }
 
 /** One crop box, as fractions, applied to every file. */
