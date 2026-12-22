@@ -12,7 +12,10 @@ import { printJson } from './json/print'
 import { readText } from './source'
 import { changeTable, type Change } from './table/change'
 import { nameColumns } from './table/header'
+import { mergeTables, type MergeOptions } from './table/merge'
 import { readTable, type Delimiter } from './table/read'
+import { splitTable, type SplitOptions } from './table/split'
+import { validateTable } from './table/validate'
 import { formulaNote, writeTable, type TableStyle } from './table/write'
 
 /**
@@ -49,7 +52,8 @@ const size = (rows: number, columns: number) =>
   `${count(rows, 'row')} · ${count(columns, 'column')}`
 
 async function openTable({ file, delimiter }: TableInput) {
-  const { text, marked, guessed } = await readText(file)
+  const decoded = await readText(file)
+  const { text, marked, guessed } = decoded
   const table = readTable(text, delimiter)
   if (!table.rows.length) throw new Error('There is nothing in this file')
   // how it was written, for tools that hand the same kind of file back
@@ -58,7 +62,7 @@ async function openTable({ file, delimiter }: TableInput) {
     lineEnding: text.includes('\r\n') ? '\r\n' : '\n',
     mark: marked,
   }
-  return { table, style, notes: guessed ? [GUESSED] : [] }
+  return { table, style, decoded, notes: guessed ? [GUESSED] : [] }
 }
 
 /** A CSV or JSON file, whichever it is, as a table with named columns. */
@@ -82,6 +86,40 @@ async function makeChange({ hasHeader, change, ...input }: ChangeInput) {
     style,
     notes: [...notes, ...made.notes],
   }
+}
+
+interface MergeInput {
+  files: File[]
+  delimiter?: Delimiter
+  hasHeader: boolean
+  options: MergeOptions
+}
+
+async function openMerge({ files, delimiter, hasHeader, options }: MergeInput) {
+  const sources = []
+  const notes: string[] = []
+  let style: TableStyle | undefined
+  for (const file of files) {
+    const opened = await openTable({ file, delimiter }).catch((err: unknown) => {
+      throw new Error(`${file.name}: ${err instanceof Error ? err.message : err}`)
+    })
+    style ??= opened.style
+    const table = nameColumns(opened.table, hasHeader)
+    sources.push({ file: file.name, table })
+    for (const note of [...opened.notes, ...table.notes]) notes.push(`${file.name}: ${note}`)
+  }
+  const made = mergeTables(sources, options)
+  return { sources, made, style: style!, notes: [...made.notes, ...notes] }
+}
+
+async function openSplit({
+  hasHeader,
+  options,
+  ...input
+}: TableInput & { hasHeader: boolean; options: SplitOptions }) {
+  const { table, style, notes } = await openTable(input)
+  const named = nameColumns(table, hasHeader)
+  return { named, style, parts: splitTable(named, options), notes: [...notes, ...named.notes] }
 }
 
 async function openJson(file: File, lists: ListStyle) {
@@ -234,6 +272,78 @@ export const jobs = {
       summary: made.summary,
       notes,
     }
+  },
+
+  /** All the files in one, written the way the first of them is. */
+  async mergeTables(input: MergeInput) {
+    const { made, style, notes } = await openMerge(input)
+    // joined on a column, or stacked by place, the names are still wanted
+    const rows = input.hasHeader ? [made.names, ...made.rows] : made.rows
+    const file = csvFile(rows, 'merged', style)
+    const note = size(made.rows.length, made.names.length)
+    const sourceSize = input.files.reduce((sum, each) => sum + each.size, 0)
+    return [{ ...output(input.files[0], file, note, notes), sourceSize }]
+  },
+
+  async mergePreview(input: MergeInput) {
+    const { sources, made, notes } = await openMerge(input)
+    return {
+      columns: sources.map(({ table }) => table.names),
+      names: made.names,
+      rows: made.rows.slice(0, PREVIEW_ROWS),
+      total: made.rows.length,
+      notes,
+    }
+  },
+
+  /** The names of the columns in each file, to choose a join from. */
+  async mergeColumns({ files, delimiter, hasHeader }: Omit<MergeInput, 'options'>) {
+    const all = []
+    for (const file of files) {
+      const { table } = await openTable({ file, delimiter })
+      all.push(nameColumns(table, hasHeader).names)
+    }
+    return all
+  },
+
+  async splitTable(input: Parameters<typeof openSplit>[0]) {
+    const { named, style, parts, notes } = await openSplit(input)
+    const base = baseName(input.file.name)
+    return parts.map(({ label, rows }, i) => {
+      const all = input.hasHeader ? [named.names, ...rows] : rows
+      return output(
+        input.file,
+        csvFile(all, `${base}-${label}`, style),
+        count(rows.length, 'row'),
+        i ? [] : notes,
+      )
+    })
+  },
+
+  async splitPreview(input: Parameters<typeof openSplit>[0]) {
+    const { named, parts, notes } = await openSplit(input)
+    return {
+      columns: named.names,
+      total: named.rows.length,
+      parts: parts.map(({ label, rows }) => ({ label, rows: rows.length })),
+      notes,
+    }
+  },
+
+  /** The report as a CSV of its own. */
+  async validateTable({ hasHeader, ...input }: TableInput & { hasHeader: boolean }) {
+    const { table, decoded } = await openTable(input)
+    const { findings } = validateTable(decoded, table, hasHeader)
+    const rows = [['line', 'problem'], ...findings.map((f) => [String(f.line), f.problem])]
+    const file = csvFile(rows, `${baseName(input.file.name)}-report`, { delimiter: ',' })
+    const note = findings.length ? count(findings.length, 'problem') : 'No problems found'
+    return [output(input.file, file, note, [])]
+  },
+
+  async validatePreview({ hasHeader, ...input }: TableInput & { hasHeader: boolean }) {
+    const { table, decoded } = await openTable(input)
+    const { facts, findings } = validateTable(decoded, table, hasHeader)
+    return { facts, total: findings.length, findings: findings.slice(0, PREVIEW_ROWS * 4) }
   },
 
   async changeDelimiter({ style, ...input }: TableInput & { style: TableStyle }) {

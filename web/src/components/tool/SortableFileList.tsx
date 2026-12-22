@@ -65,7 +65,7 @@ function SortableRow({
         file={item.file}
         detail={describeMeta(item.meta, item.file.size)}
         onRemove={onRemove && !disabled ? () => onRemove(item.id) : undefined}
-        className={cn('flex-1', isDragging && 'border-primary')}
+        className={cn('min-w-0 flex-1', isDragging && 'border-primary')}
       />
     </div>
   )

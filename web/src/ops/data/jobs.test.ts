@@ -165,3 +165,43 @@ describe('changeTable job', () => {
     )
   })
 })
+
+describe('files in and out', () => {
+  const csv = (text: string, name: string) => new File([text], name)
+
+  it('merges into one file written like the first', async () => {
+    const files = [csv('a;b\n1;2\n', 'x.csv'), csv('b,a\r\n4,3\r\n', 'y.csv')]
+    const options = { kind: 'stack', by: 'names', addSource: false } as const
+    const [out] = await runData('mergeTables', { files, hasHeader: true, options })
+    expect([out.file.name, await out.file.text()]).toEqual(['merged.csv', 'a;b\n1;2\n3;4\n'])
+  })
+
+  it('names the file that cannot be read', async () => {
+    const files = [csv('a\n1\n', 'x.csv'), csv('', 'y.csv')]
+    const options = { kind: 'stack', by: 'names', addSource: false } as const
+    await expect(runData('mergeTables', { files, hasHeader: true, options })).rejects.toThrow(
+      'y.csv: ',
+    )
+  })
+
+  it('puts the names at the top of every part', async () => {
+    const file = csv('a\n1\n2\n3\n', 'x.csv')
+    const options = { kind: 'rows', count: 2 } as const
+    const out = await runData('splitTable', { file, hasHeader: true, options })
+    expect(await Promise.all(out.map(async (o) => [o.file.name, await o.file.text()]))).toEqual([
+      ['x-1.csv', 'a\n1\n2\n'],
+      ['x-2.csv', 'a\n3\n'],
+    ])
+  })
+
+  it('writes a report', async () => {
+    const [out] = await runData('validateTable', {
+      file: csv('a,b\n1\n', 'x.csv'),
+      hasHeader: true,
+    })
+    expect(out).toMatchObject({ note: '1 problem' })
+    expect(await out.file.text()).toBe(
+      'line,problem\r\n2,"1 cell here, where the names have 2"\r\n',
+    )
+  })
+})
