@@ -52,6 +52,7 @@ const EXTENSIONS: Record<string, RegExp> = {
   'image/bmp': /\.bmp$/i,
   'image/avif': /\.avif$/i,
   'image/gif': /\.gif$/i,
+  'image/x-icon': /\.ico$/i,
   'video/mp4': /\.mp4$/i,
   'video/webm': /\.webm$/i,
   'video/quicktime': /\.mov$/i,
