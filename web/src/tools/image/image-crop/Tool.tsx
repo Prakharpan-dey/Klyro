@@ -8,8 +8,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { useFileJob } from '@/hooks/useFileJob'
-import { cropImages } from '@/ops/image/edit'
-import { aspectCrop, clampCrop, type Aspect, type CropBox } from '@/ops/image/geometry'
+import { cropImages } from '@/ops/image/edit/edit'
+import { aspectCrop, clampCrop, type Aspect, type CropBox } from '@/ops/image/engine/geometry'
 import { meta } from './meta'
 
 const RATIO: Record<Exclude<Aspect, 'free'>, number> = {

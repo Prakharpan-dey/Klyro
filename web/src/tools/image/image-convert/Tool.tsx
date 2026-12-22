@@ -7,7 +7,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { Slider } from '@/components/ui/slider'
 import type { ImageFormat } from '@/lib/imageMath'
 import { useFileJob } from '@/hooks/useFileJob'
-import { convertImages } from '@/ops/image/convert'
+import { convertImages } from '@/ops/image/edit/convert'
 import { meta } from './meta'
 
 const candidates: ImageFormat[] = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']

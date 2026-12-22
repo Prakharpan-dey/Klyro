@@ -1,4 +1,4 @@
-import { toDecodable } from '@/ops/image/heic'
+import { toDecodable } from '@/ops/image/formats/heic'
 import {
   FAVICON_PNGS,
   ICO_SIZES,
@@ -7,9 +7,9 @@ import {
   writeIco,
   type ManifestInput,
   type SquareMode,
-} from '@/ops/image/ico'
-import { createCanvas, toBlob, type AnyCanvas, type Context } from '@/ops/image/pipeline'
-import { svgSize } from '@/ops/image/svg'
+} from '@/ops/image/formats/ico'
+import { createCanvas, toBlob, type AnyCanvas, type Context } from '@/ops/image/engine/pipeline'
+import { svgSize } from '@/ops/image/formats/svg'
 
 /**
  * Drawing the favicon set. Browser only: SVG goes through an <img>, since

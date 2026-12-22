@@ -1,6 +1,6 @@
 import { baseName } from '@/ops/names'
-import { gifFrames } from '@/ops/image/gifDecode'
-import { encodeImage } from '@/ops/image/raster'
+import { gifFrames } from '@/ops/image/formats/gifDecode'
+import { encodeImage } from '@/ops/image/engine/raster'
 import type { OutputFile, Progress } from '@/ops/types'
 
 /** Which frames "every Nth" keeps, counted from the first, 0-based. */

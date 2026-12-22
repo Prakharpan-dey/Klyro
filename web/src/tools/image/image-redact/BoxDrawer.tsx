@@ -1,7 +1,7 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { XIcon } from '@phosphor-icons/react'
-import { boxFromPoints } from '@/ops/image/adjustOps'
-import type { Rect } from '@/ops/image/pixels'
+import { boxFromPoints } from '@/ops/image/engine/adjustOps'
+import type { Rect } from '@/ops/image/engine/pixels'
 
 /**
  * Laid over the preview: drag anywhere to add a box, the cross on a box

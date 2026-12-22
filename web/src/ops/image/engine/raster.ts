@@ -1,5 +1,5 @@
 import type { ImageFormat } from '@/lib/imageMath'
-import { toDecodable } from './heic'
+import { toDecodable } from '../formats/heic'
 import { createCanvas, pickFormat, toBlob, type AnyCanvas, type Context } from './pipeline'
 import type { Raster } from './pixels'
 import { applySteps, type Step } from './steps'

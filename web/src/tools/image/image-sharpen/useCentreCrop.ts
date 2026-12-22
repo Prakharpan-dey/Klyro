@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { centreRect } from '@/ops/image/adjustOps'
-import { cropRaster, type Raster } from '@/ops/image/pixels'
-import { decodeImage, encodeImage } from '@/ops/image/raster'
-import { applySteps, type Step } from '@/ops/image/steps'
+import { centreRect } from '@/ops/image/engine/adjustOps'
+import { cropRaster, type Raster } from '@/ops/image/engine/pixels'
+import { decodeImage, encodeImage } from '@/ops/image/engine/raster'
+import { applySteps, type Step } from '@/ops/image/engine/steps'
 
 /** Side of the 1:1 view, in the picture's own pixels. */
 export const CROP_SIDE = 320

@@ -1,6 +1,6 @@
 import { renameWithExt, type ImageFormat, type Size } from '@/lib/imageMath'
-import { eachFile } from '../batch'
-import type { OutputFile, Progress } from '../types'
+import { eachFile } from '@/ops/batch'
+import type { OutputFile, Progress } from '@/ops/types'
 
 /**
  * SVG to a picture of it.

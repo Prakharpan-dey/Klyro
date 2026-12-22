@@ -11,8 +11,8 @@ import {
   fractionToPx,
   pixelateSteps,
   sliderToFraction,
-} from '@/ops/image/adjustOps'
-import { editRaster } from '@/ops/image/rasterEdit'
+} from '@/ops/image/engine/adjustOps'
+import { editRaster } from '@/ops/image/engine/rasterEdit'
 import { ComparePreview } from '@/components/tool/ComparePreview'
 import { meta } from './meta'
 

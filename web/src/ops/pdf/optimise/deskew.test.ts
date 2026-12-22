@@ -1,7 +1,7 @@
 import { degrees, PDFDocument, PDFName, StandardFonts } from 'pdf-lib'
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { describe, expect, it } from 'vitest'
-import { createRaster, rotateArbitrary } from '@/ops/image/pixels'
+import { createRaster, rotateArbitrary } from '@/ops/image/engine/pixels'
 import { pageView } from '../stamps/background'
 import { detectSkew, needsTurn, replaceWithPicture, straightenPdf, toGrey } from './deskew'
 

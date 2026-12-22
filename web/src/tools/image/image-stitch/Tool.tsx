@@ -16,7 +16,7 @@ import {
   stitchImages,
   type Align,
   type StitchLayout,
-} from '@/ops/image/combine'
+} from '@/ops/image/edit/combine'
 import { meta } from './meta'
 import { isThumbnail, useThumbnails, type Thumbnail } from '@/hooks/useThumbnails'
 

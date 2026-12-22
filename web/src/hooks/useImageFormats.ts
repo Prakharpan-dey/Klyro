@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ImageFormat } from '@/lib/imageMath'
-import { encodableFormats } from '@/ops/image/support'
+import { encodableFormats } from '@/ops/image/formats/support'
 
 /**
  * Offers only the formats this browser can really write. AVIF is the one that

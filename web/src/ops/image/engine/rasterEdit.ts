@@ -1,6 +1,6 @@
 import { renameWithExt } from '@/lib/imageMath'
-import type { OutputFile, Progress } from '../types'
-import { eachFile } from './edit'
+import type { OutputFile, Progress } from '@/ops/types'
+import { eachFile } from '../edit/edit'
 import { runRaster } from './pool'
 import type { RasterJob } from './raster'
 

@@ -6,10 +6,15 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/hooks/useFileJob'
-import { formatPalette, formatShare, inkFor, type PaletteFormat } from '@/ops/image/colorFormats'
-import { createCanvas, toBlob, type Context } from '@/ops/image/pipeline'
-import { medianCut, type Swatch } from '@/ops/image/pixels'
-import { decodeImage, type Decoded } from '@/ops/image/raster'
+import {
+  formatPalette,
+  formatShare,
+  inkFor,
+  type PaletteFormat,
+} from '@/ops/image/formats/colorFormats'
+import { createCanvas, toBlob, type Context } from '@/ops/image/engine/pipeline'
+import { medianCut, type Swatch } from '@/ops/image/engine/pixels'
+import { decodeImage, type Decoded } from '@/ops/image/engine/raster'
 import { copyText } from '@/lib/copyText'
 import { CopyButton } from '@/components/tool/CopyButton'
 import { meta } from './meta'

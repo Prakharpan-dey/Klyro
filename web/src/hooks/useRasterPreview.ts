@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { Raster } from '@/ops/image/pixels'
-import { decodeImage, encodeImage, type Decoded } from '@/ops/image/raster'
-import { applySteps, type Step } from '@/ops/image/steps'
+import type { Raster } from '@/ops/image/engine/pixels'
+import { decodeImage, encodeImage, type Decoded } from '@/ops/image/engine/raster'
+import { applySteps, type Step } from '@/ops/image/engine/steps'
 
 /** Previews are worked on a copy no bigger than this on its longer side. */
 export const PREVIEW_SIDE = 800

@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import type { ImageFormat } from '@/lib/imageMath'
 import { useFileJob } from '@/hooks/useFileJob'
-import { rasterizeSvgs, type SvgOutputSize } from '@/ops/image/svg'
+import { rasterizeSvgs, type SvgOutputSize } from '@/ops/image/formats/svg'
 import { meta } from './meta'
 
 const MAX_WIDTH = 16_384

@@ -1,5 +1,5 @@
-import { transformImage, type TransformParams } from '@/ops/image/pipeline'
-import { runRasterJob, type RasterJob } from '@/ops/image/raster'
+import { transformImage, type TransformParams } from '@/ops/image/engine/pipeline'
+import { runRasterJob, type RasterJob } from '@/ops/image/engine/raster'
 
 export type ImageJobRequest =
   | { id: number; kind: 'transform'; file: Blob; params: TransformParams }

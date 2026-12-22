@@ -1,4 +1,4 @@
-import type { Raster } from './pixels'
+import type { Raster } from '../engine/pixels'
 
 /**
  * A small GIF reader, written for this site rather than pulled in.

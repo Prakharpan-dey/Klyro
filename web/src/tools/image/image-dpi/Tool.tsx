@@ -5,7 +5,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { useFileJob } from '@/hooks/useFileJob'
-import { describeDpi, MAX_DPI, readFileDpi, setFilesDpi } from '@/ops/image/dpi'
+import { describeDpi, MAX_DPI, readFileDpi, setFilesDpi } from '@/ops/image/formats/dpi'
 import { meta } from './meta'
 
 const PRESETS = ['72', '96', '150', '300', '600'] as const

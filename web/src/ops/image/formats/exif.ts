@@ -1,5 +1,5 @@
 import { renameWithExt } from '@/lib/imageMath'
-import type { OutputFile, Progress } from '../types'
+import type { OutputFile, Progress } from '@/ops/types'
 
 /**
  * What a photo says about you, and how to make it stop.
@@ -440,7 +440,7 @@ export async function stripMetadata(files: File[], onProgress?: Progress): Promi
     }
 
     // an unfamiliar container: the canvas keeps the pixels and drops the rest
-    const { runTransform } = await import('./pool')
+    const { runTransform } = await import('../engine/pool')
     const result = await runTransform(file, { format: 'keep', quality: 0.95 })
     out.push({
       file: new File([result.blob], renameWithExt(file.name, result.blob.type, '-clean'), {

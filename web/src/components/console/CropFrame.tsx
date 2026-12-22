@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { Panel } from '@/components/console/Panel'
-import { clampCrop, type CropBox } from '@/ops/image/geometry'
-import { toDecodable } from '@/ops/image/heic'
+import { clampCrop, type CropBox } from '@/ops/image/engine/geometry'
+import { toDecodable } from '@/ops/image/formats/heic'
 
 /**
  * The crop rectangle, drawn over the first picture.

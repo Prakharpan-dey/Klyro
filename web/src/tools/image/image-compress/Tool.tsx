@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/hooks/useFileJob'
 import type { ImageFormat } from '@/lib/imageMath'
-import { compressImages } from '@/ops/image/compress'
+import { compressImages } from '@/ops/image/edit/compress'
 import { meta } from './meta'
 
 type Mode = 'quality' | 'target'

@@ -1,7 +1,7 @@
 import { renameWithExt, type ImageFormat } from '@/lib/imageMath'
-import type { OutputFile, Progress } from '../types'
-import { runTransform } from './pool'
-import { keepGood } from '../batch'
+import type { OutputFile, Progress } from '@/ops/types'
+import { runTransform } from '../engine/pool'
+import { keepGood } from '@/ops/batch'
 
 export interface ConvertParams {
   format: ImageFormat

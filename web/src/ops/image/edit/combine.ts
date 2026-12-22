@@ -1,8 +1,8 @@
 import { extensionFor, type ImageFormat } from '@/lib/imageMath'
-import { baseName } from '../names'
-import type { OutputFile, Progress } from '../types'
-import { toDecodable } from './heic'
-import { createCanvas, pickFormat, toBlob, type Context } from './pipeline'
+import { baseName } from '@/ops/names'
+import type { OutputFile, Progress } from '@/ops/types'
+import { toDecodable } from '../formats/heic'
+import { createCanvas, pickFormat, toBlob, type Context } from '../engine/pipeline'
 
 /**
  * Putting several pictures into one, and one picture into several.

@@ -19,10 +19,10 @@ import {
   repeatFor,
   storableDelay,
   type Size,
-} from '@/ops/image/gifMake'
-import { createCanvas, type Context } from '@/ops/image/pipeline'
-import type { Raster } from '@/ops/image/pixels'
-import { decodeImage, rasterToCanvas } from '@/ops/image/raster'
+} from '@/ops/image/formats/gifMake'
+import { createCanvas, type Context } from '@/ops/image/engine/pipeline'
+import type { Raster } from '@/ops/image/engine/pixels'
+import { decodeImage, rasterToCanvas } from '@/ops/image/engine/raster'
 import { isThumbnail, useThumbnails, type Thumbnail } from '@/hooks/useThumbnails'
 import { meta } from './meta'
 

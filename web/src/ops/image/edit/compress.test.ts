@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { TransformParams, TransformResult } from './pipeline'
+import type { TransformParams, TransformResult } from '../engine/pipeline'
 
 /**
  * The encoder needs a canvas, so it is stood in for here. What is being tested
@@ -8,7 +8,7 @@ import type { TransformParams, TransformResult } from './pipeline'
  */
 
 const transform = vi.fn<(file: Blob, params: TransformParams) => Promise<TransformResult>>()
-vi.mock('./pool', () => ({
+vi.mock('../engine/pool', () => ({
   runTransform: (file: Blob, params: TransformParams) => transform(file, params),
 }))
 

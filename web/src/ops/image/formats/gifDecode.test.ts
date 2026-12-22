@@ -9,7 +9,7 @@ import {
   lzwDecode,
   readGifInfo,
 } from './gifDecode'
-import type { Raster } from './pixels'
+import type { Raster } from '../engine/pixels'
 
 const RED = [255, 0, 0]
 const GREEN = [0, 255, 0]

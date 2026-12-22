@@ -11,7 +11,7 @@ import { Switch } from '@/components/ui/switch'
 import type { ImageFormat, ResizeSpec } from '@/lib/imageMath'
 import { cmToPx } from '@/lib/imageMath'
 import { useFileJob } from '@/hooks/useFileJob'
-import { resizeImages } from '@/ops/image/resize'
+import { resizeImages } from '@/ops/image/edit/resize'
 import { meta } from './meta'
 
 type Unit = 'px' | 'percent' | 'cm'

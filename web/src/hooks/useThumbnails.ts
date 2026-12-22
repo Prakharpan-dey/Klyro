@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { decodeImage, encodeImage } from '@/ops/image/raster'
+import { decodeImage, encodeImage } from '@/ops/image/engine/raster'
 
 export interface Thumbnail {
   /** a small PNG of the picture, upright, ready for an <img> (HEIC included) */

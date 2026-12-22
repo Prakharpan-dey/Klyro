@@ -15,7 +15,9 @@
 
 export class HeicError extends Error {
   constructor() {
-    super('This HEIC photo could not be read. It may be damaged, or a format variant the decoder does not support.')
+    super(
+      'This HEIC photo could not be read. It may be damaged, or a format variant the decoder does not support.',
+    )
   }
 }
 

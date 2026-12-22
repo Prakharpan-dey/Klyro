@@ -16,7 +16,7 @@ import {
   type QuarterTurn,
   type Watermark,
 } from './geometry'
-import { toDecodable } from './heic'
+import { toDecodable } from '../formats/heic'
 
 /** Below this the picture is no longer worth the bytes it saves. */
 const MIN_SIDE = 48

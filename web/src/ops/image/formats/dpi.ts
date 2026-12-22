@@ -1,6 +1,6 @@
 import { crc32 } from '@/ops/files/crc32'
-import type { OutputFile, Progress } from '../types'
-import { keepGood } from '../batch'
+import type { OutputFile, Progress } from '@/ops/types'
+import { keepGood } from '@/ops/batch'
 
 /**
  * The print resolution written inside a JPEG or PNG, changed without touching

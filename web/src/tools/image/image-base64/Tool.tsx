@@ -16,7 +16,7 @@ import {
   encodeType,
   type DecodedImage,
   type EncodeFormat,
-} from '@/ops/image/base64'
+} from '@/ops/image/formats/base64'
 import { CopyButton } from '@/components/tool/CopyButton'
 import { meta } from './meta'
 

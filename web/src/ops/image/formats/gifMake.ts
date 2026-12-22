@@ -1,4 +1,4 @@
-import type { Raster } from './pixels'
+import type { Raster } from '../engine/pixels'
 
 /**
  * The arithmetic behind GIF Maker, kept apart from the canvas so it can be

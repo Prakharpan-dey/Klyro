@@ -10,8 +10,8 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { Button } from '@/components/ui/button'
 import { useFileJob } from '@/hooks/useFileJob'
-import { rotateImages } from '@/ops/image/edit'
-import type { Flip, QuarterTurn } from '@/ops/image/geometry'
+import { rotateImages } from '@/ops/image/edit/edit'
+import type { Flip, QuarterTurn } from '@/ops/image/engine/geometry'
 import { meta } from './meta'
 
 const turn = (from: QuarterTurn, by: 90 | -90) => ((((from + by) % 360) + 360) % 360) as QuarterTurn

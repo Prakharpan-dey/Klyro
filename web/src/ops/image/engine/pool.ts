@@ -42,7 +42,7 @@ function emit() {
 function ensureSlots() {
   if (slots.length || !canUseWorkers) return
   slots = Array.from({ length: poolSize }, () => {
-    const worker = new Worker(new URL('../../workers/image.worker.ts', import.meta.url), {
+    const worker = new Worker(new URL('../../../workers/image.worker.ts', import.meta.url), {
       type: 'module',
     })
     const slot: Slot = { worker, busy: 0 }

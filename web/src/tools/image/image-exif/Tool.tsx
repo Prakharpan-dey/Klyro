@@ -6,7 +6,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { formatBytes } from '@/lib/format'
 import { useFileJob } from '@/hooks/useFileJob'
 import { cn } from '@/lib/utils'
-import { readExif, stripMetadata, type ExifReport } from '@/ops/image/exif'
+import { readExif, stripMetadata, type ExifReport } from '@/ops/image/formats/exif'
 import { meta } from './meta'
 
 export default function PhotoPrivacyTool() {

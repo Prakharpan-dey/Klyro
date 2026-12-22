@@ -1,9 +1,9 @@
 import { formatBytes } from '@/lib/format'
 import { renameWithExt, type ImageFormat } from '@/lib/imageMath'
-import type { OutputFile, Progress } from '../types'
-import { sniffImageType } from './base64'
-import { runTransform } from './pool'
-import { keepGood } from '../batch'
+import type { OutputFile, Progress } from '@/ops/types'
+import { sniffImageType } from '../formats/base64'
+import { runTransform } from '../engine/pool'
+import { keepGood } from '@/ops/batch'
 
 export interface CompressParams {
   format: ImageFormat

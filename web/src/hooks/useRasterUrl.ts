@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import type { Raster } from '@/ops/image/pixels'
-import { encodeImage } from '@/ops/image/raster'
+import type { Raster } from '@/ops/image/engine/pixels'
+import { encodeImage } from '@/ops/image/engine/raster'
 
 /** A raster as an object URL, freed when the raster changes or the view goes. */
 export function useRasterUrl(raster: Raster | null | undefined): string | null {

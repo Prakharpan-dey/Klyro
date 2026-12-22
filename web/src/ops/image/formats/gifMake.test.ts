@@ -10,7 +10,7 @@ import {
   repeatFor,
   storableDelay,
 } from './gifMake'
-import { createRaster, type Rgba } from './pixels'
+import { createRaster, type Rgba } from '../engine/pixels'
 
 describe('gif maker arithmetic', () => {
   it('rounds delays to hundredths and keeps them playable', () => {

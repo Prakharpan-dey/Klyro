@@ -9,7 +9,7 @@ import { VideoWorkbench } from '@/components/tool/VideoWorkbench'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useFileJob } from '@/hooks/useFileJob'
-import { clampCrop } from '@/ops/image/geometry'
+import { clampCrop } from '@/ops/image/engine/geometry'
 import {
   CROP_RATIOS,
   cropPixels,

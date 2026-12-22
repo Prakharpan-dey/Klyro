@@ -1,6 +1,6 @@
 import type { OutputFile, Progress } from '@/ops/types'
-import { jpegOrientation } from '@/ops/image/exif'
-import { runTransform } from '@/ops/image/pool'
+import { jpegOrientation } from '@/ops/image/formats/exif'
+import { runTransform } from '@/ops/image/engine/pool'
 import { pdfLib, savePdf } from '../core/load'
 
 export type PageSize = 'a4' | 'letter' | 'fit'

@@ -1,5 +1,5 @@
 import type { OutputFile, Progress } from '../types'
-import { runTransform } from '../image/pool'
+import { runTransform } from '../image/engine/pool'
 import { baseName } from '../names'
 import { closePdf, openPdf, renderPage } from '../pdf/core/pdfjs'
 import { extractPageText } from '../pdf/core/text'

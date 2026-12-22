@@ -12,8 +12,8 @@ import {
   NEUTRAL,
   type AdjustKey,
   type AdjustValues,
-} from '@/ops/image/adjustOps'
-import { editRaster } from '@/ops/image/rasterEdit'
+} from '@/ops/image/engine/adjustOps'
+import { editRaster } from '@/ops/image/engine/rasterEdit'
 import { meta } from './meta'
 import { ComparePreview } from '@/components/tool/ComparePreview'
 

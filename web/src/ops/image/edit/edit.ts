@@ -1,8 +1,8 @@
 import { renameWithExt } from '@/lib/imageMath'
-import type { OutputFile, Progress } from '../types'
-import type { CropBox, Flip, QuarterTurn, Watermark } from './geometry'
-import { runTransform } from './pool'
-import { keepGood } from '../batch'
+import type { OutputFile, Progress } from '@/ops/types'
+import type { CropBox, Flip, QuarterTurn, Watermark } from '../engine/geometry'
+import { runTransform } from '../engine/pool'
+import { keepGood } from '@/ops/batch'
 
 /**
  * Crop, turn and watermark, one file at a time through the worker pool.
