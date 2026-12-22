@@ -31,6 +31,12 @@ describe('command palette ranking', () => {
     expect(best('gif').slice(0, 2).sort()).toEqual(['gif-frames', 'gif-maker'])
     expect(best('compress pdf')[0]).toBe('pdf-compress')
     expect(best('merge')[0]).toBe('pdf-merge')
+    expect(best('bookmarks')[0]).toBe('pdf-bookmarks')
+    expect(best('markdown')[0]).toBe('markdown-to-pdf')
+    expect(best('deskew')[0]).toBe('pdf-deskew')
+    expect(best('odd even')[0]).toBe('pdf-odd-even')
+    expect(best('permissions')[0]).toBe('pdf-permissions')
+    expect(best('attachments')[0]).toBe('pdf-attachments')
   })
 
   it('a section name brings that section forward', () => {

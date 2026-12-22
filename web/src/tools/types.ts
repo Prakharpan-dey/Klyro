@@ -94,6 +94,7 @@ export const ODS_ACCEPT = ['application/vnd.oasis.opendocument.spreadsheet']
 export const EPUB_ACCEPT = ['application/epub+zip']
 export const ZIP_ACCEPT = ['application/zip', 'application/x-zip-compressed']
 export const HTML_ACCEPT = ['text/html', 'application/xhtml+xml']
+export const MARKDOWN_ACCEPT = ['text/markdown', 'text/plain']
 export const RTF_ACCEPT = ['application/rtf', 'text/rtf']
 // kept apart from IMAGE_ACCEPT: the image workers cannot decode SVG
 export const SVG_ACCEPT = ['image/svg+xml']

@@ -41,6 +41,8 @@ const EXTENSIONS: Record<string, RegExp> = {
   'application/rtf': /\.rtf$/i,
   'text/html': /\.x?html?$/i,
   'text/csv': /\.csv$/i,
+  // no system agrees on a type for these
+  'text/markdown': /\.(md|markdown|mdown|mkd)$/i,
   'image/heic': /\.heic$/i,
   'image/heif': /\.heif$/i,
   'image/svg+xml': /\.svg$/i,
