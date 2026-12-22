@@ -3,6 +3,7 @@ import { useLayoutParams } from '@/components/tool/useLayoutParams'
 import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/components/tool/useToolFiles'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { htmlToPdf } from '@/ops/office/htmlToPdf'
 import { meta } from './meta'
 
@@ -13,9 +14,7 @@ export default function HtmlToPdfTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const file of files.list) out.push(await htmlToPdf(file, layout.params, progress))
-      return out
+      return eachFile(files.list, (file) => htmlToPdf(file, layout.params, progress))
     })
 
   return (
@@ -32,7 +31,8 @@ export default function HtmlToPdfTool() {
         <>
           <LayoutFields layout={layout} />
           <p className="font-sans text-[12px] leading-relaxed text-faint">
-            The markup is read rather than rendered, so the page keeps its words and loses its styling. Nothing in the file is given the chance to load an image or a script.
+            The markup is read rather than rendered, so the page keeps its words and loses its
+            styling. Nothing in the file is given the chance to load an image or a script.
           </p>
         </>
       }

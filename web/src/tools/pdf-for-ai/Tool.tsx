@@ -4,6 +4,7 @@ import { Segmented } from '@/components/console/Segmented'
 import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/components/tool/useToolFiles'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { pdfForAi } from '@/ops/pdf/text'
 import { meta } from './meta'
 
@@ -20,11 +21,9 @@ export default function PdfForAiTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const file of files.list) {
-        out.push(...(await pdfForAi(file, { chunkChars: Number(chunkChars) }, progress)))
-      }
-      return out
+      return eachFile(files.list, (file) =>
+        pdfForAi(file, { chunkChars: Number(chunkChars) }, progress),
+      )
     })
 
   return (

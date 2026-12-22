@@ -5,6 +5,7 @@ import { useToolFiles } from '@/components/tool/useToolFiles'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { pdfToDocx } from '@/ops/office/docx'
 import { meta } from './meta'
 
@@ -17,11 +18,9 @@ export default function PdfToDocxTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const file of files.list) {
-        out.push(await pdfToDocx(file, { pageBreaks, pageHeadings, mergeWrapped }, progress))
-      }
-      return out
+      return eachFile(files.list, (file) =>
+        pdfToDocx(file, { pageBreaks, pageHeadings, mergeWrapped }, progress),
+      )
     })
 
   const toggles = [

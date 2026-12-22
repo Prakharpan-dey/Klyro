@@ -6,6 +6,7 @@ import { useToolFiles } from '@/components/tool/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { parsePageList, parsePageRanges } from '@/lib/pageRange'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { splitPdf } from '@/ops/pdf/split'
 import { meta } from './meta'
 
@@ -27,15 +28,14 @@ export default function ExtractPagesTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const [i, file] of files.list.entries()) {
+      const out = await eachFile(files.list, async (file, i) => {
         progress(i, files.list.length, file.name)
         const params =
           mode === 'one'
             ? ({ mode: 'extract', pages } as const)
             : ({ mode: 'ranges', ranges: pages } as const)
-        out.push(...(await splitPdf(file, params)))
-      }
+        return splitPdf(file, params)
+      })
       progress(files.list.length, files.list.length, 'Done')
       return out
     })

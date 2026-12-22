@@ -3,6 +3,7 @@ import { useLayoutParams } from '@/components/tool/useLayoutParams'
 import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/components/tool/useToolFiles'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { rtfToPdf } from '@/ops/office/rtf'
 import { meta } from './meta'
 
@@ -13,9 +14,7 @@ export default function RtfToPdfTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const file of files.list) out.push(await rtfToPdf(file, layout.params, progress))
-      return out
+      return eachFile(files.list, (file) => rtfToPdf(file, layout.params, progress))
     })
 
   return (
@@ -32,7 +31,8 @@ export default function RtfToPdfTool() {
         <>
           <LayoutFields layout={layout} />
           <p className="font-sans text-[12px] leading-relaxed text-faint">
-            Bold, italic and page breaks carry across. Tables, images and embedded objects are not reproduced.
+            Bold, italic and page breaks carry across. Tables, images and embedded objects are not
+            reproduced.
           </p>
         </>
       }

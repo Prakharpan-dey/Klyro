@@ -5,6 +5,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/components/tool/useToolFiles'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { resizePages, type Orientation } from '@/ops/pdf/geometry'
 import { meta } from './meta'
 
@@ -17,11 +18,10 @@ export default function FixSizeTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const [i, file] of files.list.entries()) {
+      const out = await eachFile(files.list, async (file, i) => {
         progress(i, files.list.length, file.name)
-        out.push(await resizePages(file, { size, orientation, marginMm }))
-      }
+        return resizePages(file, { size, orientation, marginMm })
+      })
       progress(files.list.length, files.list.length, 'Done')
       return out
     })

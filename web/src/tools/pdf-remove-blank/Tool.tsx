@@ -9,6 +9,7 @@ import { useFileJob } from '@/lib/useFileJob'
 import { findBlankPages, removeBlankPages } from '@/ops/pdf/raster'
 import { formatPageList } from '@/lib/pageRange'
 import { cn } from '@/lib/utils'
+import { eachFile } from '@/ops/batch'
 import { meta } from './meta'
 
 export default function RemoveBlankTool() {
@@ -35,11 +36,7 @@ export default function RemoveBlankTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const f of files.list) {
-        out.push(await removeBlankPages(f, threshold, progress))
-      }
-      return out
+      return eachFile(files.list, (f) => removeBlankPages(f, threshold, progress))
     })
 
   const workbench = coverage.length ? (

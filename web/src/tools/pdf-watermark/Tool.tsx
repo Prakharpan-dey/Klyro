@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { stampText } from '@/ops/pdf/stamp'
 import { meta } from './meta'
 
@@ -29,25 +30,22 @@ export default function WatermarkTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const [i, file] of files.list.entries()) {
+      const out = await eachFile(files.list, async (file, i) => {
         progress(i, files.list.length, file.name)
-        out.push(
-          await stampText(file, {
-            textFor: () => text.trim(),
-            anchor: 'center',
-            family: 'helvetica',
-            bold: true,
-            size: tile ? Math.max(12, Math.round(size / 3)) : size,
-            marginMm: 0,
-            opacity: opacity / 100,
-            rotate: angle,
-            color: colour === 'red' ? RED : colour === 'blue' ? BLUE : GREY,
-            tile,
-            suffix: '-watermarked',
-          }),
-        )
-      }
+        return stampText(file, {
+          textFor: () => text.trim(),
+          anchor: 'center',
+          family: 'helvetica',
+          bold: true,
+          size: tile ? Math.max(12, Math.round(size / 3)) : size,
+          marginMm: 0,
+          opacity: opacity / 100,
+          rotate: angle,
+          color: colour === 'red' ? RED : colour === 'blue' ? BLUE : GREY,
+          tile,
+          suffix: '-watermarked',
+        })
+      })
       progress(files.list.length, files.list.length, 'Done')
       return out
     })

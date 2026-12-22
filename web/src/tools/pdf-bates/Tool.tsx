@@ -6,6 +6,7 @@ import { useToolFiles } from '@/components/tool/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { stampText, type Anchor } from '@/ops/pdf/stamp'
 import { meta } from './meta'
 
@@ -25,10 +26,9 @@ export default function BatesTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
       // the counter runs across every file, which is the point of Bates numbering
       let counter = startAt
-      for (const [i, file] of files.list.entries()) {
+      const out = await eachFile(files.list, async (file, i) => {
         progress(i, files.list.length, file.name)
         const first = counter
         const result = await stampText(file, {
@@ -39,9 +39,10 @@ export default function BatesTool() {
           marginMm: 10,
           suffix: '-bates',
         })
+        // a file that could not be read uses up no numbers
         counter = first + (files.files[i].meta?.pages ?? 1)
-        out.push(result)
-      }
+        return result
+      })
       progress(files.list.length, files.list.length, 'Done')
       return out
     })

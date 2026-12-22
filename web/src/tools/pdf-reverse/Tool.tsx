@@ -2,6 +2,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/components/tool/useToolFiles'
 import { Field } from '@/components/console/Field'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { reversePdf } from '@/ops/pdf/arrange'
 import { meta } from './meta'
 
@@ -11,11 +12,10 @@ export default function ReverseTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const [i, file] of files.list.entries()) {
+      const out = await eachFile(files.list, async (file, i) => {
         progress(i, files.list.length, file.name)
-        out.push(await reversePdf(file))
-      }
+        return reversePdf(file)
+      })
       progress(files.list.length, files.list.length, 'Done')
       return out
     })

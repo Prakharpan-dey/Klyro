@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { rasterizePdf } from '@/ops/pdf/raster'
 import { meta } from './meta'
 
@@ -26,17 +27,9 @@ export default function RasterizeTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const file of files.list) {
-        out.push(
-          await rasterizePdf(
-            file,
-            { dpi: Number(dpi), quality: quality / 100, lossless },
-            progress,
-          ),
-        )
-      }
-      return out
+      return eachFile(files.list, (file) =>
+        rasterizePdf(file, { dpi: Number(dpi), quality: quality / 100, lossless }, progress),
+      )
     })
 
   return (

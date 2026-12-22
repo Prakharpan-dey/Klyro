@@ -6,6 +6,7 @@ import { useToolFiles } from '@/components/tool/useToolFiles'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { pdfToXlsx, type ColumnFit } from '@/ops/office/pdfToXlsx'
 import { meta } from './meta'
 
@@ -18,11 +19,9 @@ export default function PdfToExcelTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const file of files.list) {
-        out.push(await pdfToXlsx(file, { fit, sheetPerPage, parseNumbers }, progress))
-      }
-      return out
+      return eachFile(files.list, (file) =>
+        pdfToXlsx(file, { fit, sheetPerPage, parseNumbers }, progress),
+      )
     })
 
   return (

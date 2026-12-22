@@ -1,5 +1,4 @@
 import type { PDFDict, PDFObject, PDFPageLeaf, PDFRawStream, PDFRef } from 'pdf-lib'
-import { keepGood } from '../batch'
 import type { OutputFile } from '../types'
 import { baseName, savePdf } from './load'
 import {
@@ -28,26 +27,6 @@ import {
 } from './pagePicker'
 import { mmToPt } from './stamp'
 import { readAnnotations } from './walk'
-
-/** keepGood for tools that write several files from each one they are given. */
-export function keepGoodLists(
-  files: File[],
-  settled: PromiseSettledResult<OutputFile[]>[],
-): OutputFile[] {
-  const owners: File[] = []
-  const flat: PromiseSettledResult<OutputFile>[] = []
-  settled.forEach((result, i) => {
-    const each =
-      result.status === 'rejected'
-        ? [result]
-        : result.value.map((value) => ({ status: 'fulfilled' as const, value }))
-    for (const one of each) {
-      owners.push(files[i])
-      flat.push(one)
-    }
-  })
-  return keepGood(owners, flat)
-}
 
 /* ---------- odd and even ---------- */
 

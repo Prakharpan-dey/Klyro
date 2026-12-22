@@ -28,6 +28,16 @@ export function keepGood<T extends OutputFile>(
   })
 
   if (!good.length) {
+    // the same reason for every file is about the settings, not the files
+    const reasons = new Set(
+      results.map((r) =>
+        r.status === 'rejected' && r.reason instanceof Error ? r.reason.message : r,
+      ),
+    )
+    const [only] = reasons
+    if (failed.length > 1 && reasons.size === 1 && typeof only === 'string') {
+      throw new Error(`None of the files worked. ${only}`)
+    }
     throw new Error(
       failed.length === 1 ? failed[0] : `None of the files worked. ${failed.join(' · ')}`,
     )
@@ -39,6 +49,48 @@ export function keepGood<T extends OutputFile>(
     out[0] = { ...out[0], warning: out[0].warning ? `${out[0].warning} ${note}` : note }
   }
   return out
+}
+
+/** keepGood for tools that write several files from each one they are given. */
+export function keepGoodLists(
+  files: File[],
+  settled: PromiseSettledResult<OutputFile[]>[],
+): OutputFile[] {
+  const owners: File[] = []
+  const flat: PromiseSettledResult<OutputFile>[] = []
+  settled.forEach((result, i) => {
+    const each =
+      result.status === 'rejected'
+        ? [result]
+        : result.value.map((value) => ({ status: 'fulfilled' as const, value }))
+    for (const one of each) {
+      owners.push(files[i])
+      flat.push(one)
+    }
+  })
+  return keepGood(owners, flat)
+}
+
+/**
+ * Runs a task on one file after another, so only one is in memory at a time.
+ * A file that fails is skipped and named; stopping the run still stops it all.
+ */
+export async function eachFile(
+  files: File[],
+  task: (file: File, index: number) => Promise<OutputFile | OutputFile[]>,
+  signal?: AbortSignal,
+): Promise<OutputFile[]> {
+  const settled: PromiseSettledResult<OutputFile[]>[] = []
+  for (const [i, file] of files.entries()) {
+    try {
+      const made = await task(file, i)
+      settled.push({ status: 'fulfilled', value: Array.isArray(made) ? made : [made] })
+    } catch (reason) {
+      if (signal?.aborted) throw reason
+      settled.push({ status: 'rejected', reason })
+    }
+  }
+  return keepGoodLists(files, settled)
 }
 
 /** "pic.webp", "pic.webp" → "pic.webp", "pic (2).webp". */

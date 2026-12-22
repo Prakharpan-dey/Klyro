@@ -6,7 +6,8 @@ import { useStaleReset } from '@/components/tool/useStaleReset'
 import { useToolFiles } from '@/components/tool/useToolFiles'
 import { plural } from '@/lib/format'
 import { useFileJob } from '@/lib/useFileJob'
-import { keepGoodLists, splitOddEven, type OddEven } from '@/ops/pdf/pageExtras'
+import { keepGoodLists } from '@/ops/batch'
+import { splitOddEven, type OddEven } from '@/ops/pdf/pageExtras'
 import { meta } from './meta'
 
 export default function OddEvenTool() {

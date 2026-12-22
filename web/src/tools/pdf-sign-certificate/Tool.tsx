@@ -5,6 +5,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/components/tool/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { commonName, readCertificate, signPdf } from '@/ops/pdf/sign'
 import { meta } from './meta'
 
@@ -65,20 +66,17 @@ export default function SignCertificateTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const [i, file] of files.list.entries()) {
+      const out = await eachFile(files.list, async (file, i) => {
         progress(i, files.list.length, file.name)
-        out.push(
-          await signPdf(file, {
-            certificate: certificate as File,
-            password,
-            name,
-            reason,
-            location,
-            contactInfo,
-          }),
-        )
-      }
+        return signPdf(file, {
+          certificate: certificate as File,
+          password,
+          name,
+          reason,
+          location,
+          contactInfo,
+        })
+      })
       progress(files.list.length, files.list.length, 'Done')
       return out
     })

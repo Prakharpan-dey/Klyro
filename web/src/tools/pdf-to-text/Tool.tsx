@@ -6,6 +6,7 @@ import { useToolFiles } from '@/components/tool/useToolFiles'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { pdfToText, type TextExportParams } from '@/ops/pdf/text'
 import { meta } from './meta'
 
@@ -17,11 +18,7 @@ export default function PdfToTextTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const file of files.list) {
-        out.push(...(await pdfToText(file, { shape, pageMarkers }, progress)))
-      }
-      return out
+      return eachFile(files.list, (file) => pdfToText(file, { shape, pageMarkers }, progress))
     })
 
   return (

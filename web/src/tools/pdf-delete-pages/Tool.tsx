@@ -6,6 +6,8 @@ import { Input } from '@/components/ui/input'
 import { plural } from '@/lib/format'
 import { formatPageList, parsePageList } from '@/lib/pageRange'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
+import { loadPdf } from '@/ops/pdf/load'
 import { deletePages } from '@/ops/pdf/pages'
 import { meta } from './meta'
 
@@ -23,15 +25,14 @@ export default function DeletePagesTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const [i, file] of files.list.entries()) {
+      const out = await eachFile(files.list, async (file, i) => {
         progress(i, files.list.length, file.name)
-        const count = files.files[i].meta?.pages ?? 1
+        const count = files.files[i].meta?.pages ?? (await loadPdf(file)).getPageCount()
         const list = parsePageList(pages, count)
         if (list.error) throw new Error(`${file.name}: ${list.error}`)
         if (list.pages.length >= count) throw new Error(`${file.name}: that removes every page`)
-        out.push(await deletePages(file, list.pages))
-      }
+        return deletePages(file, list.pages)
+      })
       progress(files.list.length, files.list.length, 'Done')
       return out
     })

@@ -1,3 +1,4 @@
+import { eachFile } from '../batch'
 import { baseName } from '../pdf/load'
 import type { OutputFile, Progress } from '../types'
 import { decodeAudio } from './decode'
@@ -125,15 +126,18 @@ async function each(
   signal: AbortSignal | undefined,
   edit: (pcm: Pcm, file: File) => { pcm: Pcm; note?: string; warning?: string },
 ): Promise<OutputFile[]> {
-  const results: OutputFile[] = []
-  for (const [index, file] of files.entries()) {
-    const step = { index, total: files.length, progress, signal }
-    const pcm = await read(file, step)
-    const done = edit(pcm, file)
-    aborted(signal)
-    const name = suffix ? `${baseName(file.name)}-${suffix}` : baseName(file.name)
-    results.push(await write(done.pcm, file, name, choice, step, done))
-  }
+  const results = await eachFile(
+    files,
+    async (file, index) => {
+      const step = { index, total: files.length, progress, signal }
+      const pcm = await read(file, step)
+      const done = edit(pcm, file)
+      aborted(signal)
+      const name = suffix ? `${baseName(file.name)}-${suffix}` : baseName(file.name)
+      return write(done.pcm, file, name, choice, step, done)
+    },
+    signal,
+  )
   progress?.(files.length, files.length, 'Done')
   return results
 }

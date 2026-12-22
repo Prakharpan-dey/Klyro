@@ -1,4 +1,5 @@
 import type { PDFDocument } from 'pdf-lib'
+import { eachFile } from '../batch'
 import type { OutputFile, Progress } from '../types'
 import { embeddableBytes } from './fromImages'
 import { baseName, loadPdf, pdfLib, savePdf } from './load'
@@ -257,17 +258,14 @@ export async function runOcr(
   const engine = await startEngine(params, (label) => onProgress?.(0, files.length, label))
 
   try {
-    const out: OutputFile[] = []
-    for (const [i, file] of files.entries()) {
+    const out = await eachFile(files, async (file, i) => {
       const report = (page: number, pages: number) =>
         onProgress?.(i, files.length, `${file.name} · page ${page + 1} of ${pages}`)
 
-      out.push(
-        file.type === 'application/pdf'
-          ? await ocrPdf(file, engine, params, report)
-          : await ocrImage(file, engine, params),
-      )
-    }
+      return file.type === 'application/pdf'
+        ? ocrPdf(file, engine, params, report)
+        : ocrImage(file, engine, params)
+    })
     onProgress?.(files.length, files.length, 'Done')
     return out
   } finally {

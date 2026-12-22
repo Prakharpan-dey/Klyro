@@ -4,6 +4,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/components/tool/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { decryptFile, isKlyroFile, NotKlyroFileError } from '@/ops/files/crypt'
 import { meta } from './meta'
 
@@ -30,15 +31,18 @@ export default function FileDecryptTool() {
 
   const run = () =>
     job.run(async (progress, signal) => {
-      const out = []
       const n = files.list.length
-      for (const [i, file] of files.list.entries()) {
-        const opened = await decryptFile(file, file.name, password, {
-          signal,
-          onProgress: (f, label) => progress(n === 1 ? f : i + f, n, `${file.name} · ${label}`),
-        })
-        out.push({ file: opened, sourceName: file.name, sourceSize: file.size })
-      }
+      const out = await eachFile(
+        files.list,
+        async (file, i) => {
+          const opened = await decryptFile(file, file.name, password, {
+            signal,
+            onProgress: (f, label) => progress(n === 1 ? f : i + f, n, `${file.name} · ${label}`),
+          })
+          return { file: opened, sourceName: file.name, sourceSize: file.size }
+        },
+        signal,
+      )
       progress(n, n, 'Done')
       return out
     })

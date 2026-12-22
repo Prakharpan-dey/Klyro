@@ -3,6 +3,7 @@ import { useLayoutParams } from '@/components/tool/useLayoutParams'
 import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/components/tool/useToolFiles'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { odtToPdf } from '@/ops/office/odfToPdf'
 import { meta } from './meta'
 
@@ -13,9 +14,7 @@ export default function OdtToPdfTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const file of files.list) out.push(await odtToPdf(file, layout.params, progress))
-      return out
+      return eachFile(files.list, (file) => odtToPdf(file, layout.params, progress))
     })
 
   return (

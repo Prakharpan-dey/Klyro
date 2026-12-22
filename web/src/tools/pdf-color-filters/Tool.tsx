@@ -4,6 +4,7 @@ import { Segmented } from '@/components/console/Segmented'
 import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/components/tool/useToolFiles'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { rasterizePdf, type ColourFilter } from '@/ops/pdf/raster'
 import { meta } from './meta'
 
@@ -21,11 +22,9 @@ export default function ColourFiltersTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const file of files.list) {
-        out.push(await rasterizePdf(file, { dpi: Number(dpi), quality: 0.85, filter }, progress))
-      }
-      return out
+      return eachFile(files.list, (file) =>
+        rasterizePdf(file, { dpi: Number(dpi), quality: 0.85, filter }, progress),
+      )
     })
 
   return (

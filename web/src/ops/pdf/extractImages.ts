@@ -1,4 +1,5 @@
 import type { PDFDict, PDFDocument, PDFRef } from 'pdf-lib'
+import { eachFile } from '../batch'
 import type { OutputFile, Progress } from '../types'
 import { baseName, loadPdf, pdfLib } from './load'
 import { closePdf, openPdf, renderPage } from './pdfjs'
@@ -192,9 +193,8 @@ export async function extractImages(
   params: ExtractImagesParams,
   onProgress?: Progress,
 ): Promise<OutputFile[]> {
-  const out: OutputFile[] = []
-
-  for (const file of files) {
+  const all = await eachFile(files, async (file) => {
+    const out: OutputFile[] = []
     onProgress?.(0, 1, `Looking through ${file.name}`)
     const doc = await loadPdf(file)
     const { images, skipped } = await surveyImages(doc, params.minSide)
@@ -262,8 +262,9 @@ export async function extractImages(
       const last = out[out.length - 1]
       last.note = [last.note, `${skipped} small skipped`].filter(Boolean).join(' · ')
     }
-  }
+    return out
+  })
 
   onProgress?.(1, 1, 'Done')
-  return out
+  return all
 }

@@ -4,6 +4,7 @@ import { Panel, ReadoutRow } from '@/components/console/Panel'
 import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/components/tool/useToolFiles'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { inspectPdf, metadataToText, type PdfReport } from '@/ops/pdf/metadata'
 import { meta } from './meta'
 
@@ -20,21 +21,20 @@ export default function MetadataTool() {
   const run = () =>
     job.run(async (progress) => {
       const collected: Row[] = []
-      const out = []
-      for (const [i, file] of files.list.entries()) {
+      const out = await eachFile(files.list, async (file, i) => {
         progress(i, files.list.length, file.name)
         const report = await inspectPdf(file)
         collected.push({ name: file.name, report })
         const text = metadataToText(report, file.name)
-        out.push({
+        return {
           file: new File([text], `${file.name.replace(/\.pdf$/i, '')}-metadata.txt`, {
             type: 'text/plain',
           }),
           sourceName: file.name,
           sourceSize: file.size,
           note: `${report.pages} pp`,
-        })
-      }
+        }
+      })
       setRows(collected)
       progress(files.list.length, files.list.length, 'Done')
       return out

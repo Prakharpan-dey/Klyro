@@ -6,6 +6,7 @@ import { useToolFiles } from '@/components/tool/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { fillTemplate, stampText, type Anchor, type FontFamily } from '@/ops/pdf/stamp'
 import type { OutputFile } from '@/ops/types'
 import { meta } from './meta'
@@ -26,8 +27,7 @@ export default function HeaderFooterTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out: OutputFile[] = []
-      for (const [i, file] of files.list.entries()) {
+      const out = await eachFile(files.list, async (file, i) => {
         progress(i, files.list.length, file.name)
         let current = file
         let result: OutputFile | undefined
@@ -49,8 +49,8 @@ export default function HeaderFooterTool() {
           current = result.file
         }
 
-        if (result) out.push({ ...result, sourceName: file.name, sourceSize: file.size })
-      }
+        return result ? { ...result, sourceName: file.name, sourceSize: file.size } : []
+      })
       progress(files.list.length, files.list.length, 'Done')
       return out
     })

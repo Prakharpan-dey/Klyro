@@ -7,6 +7,7 @@ import { useToolFiles } from '@/components/tool/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { fillTemplate, stampText, type Anchor, type FontFamily } from '@/ops/pdf/stamp'
 import { meta } from './meta'
 
@@ -32,24 +33,21 @@ export default function PageNumbersTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const [i, file] of files.list.entries()) {
+      const out = await eachFile(files.list, async (file, i) => {
         progress(i, files.list.length, file.name)
-        out.push(
-          await stampText(file, {
-            textFor: (index, count) =>
-              // the total is the last number printed, so it follows "start at" too
-              index < skip
-                ? ''
-                : fillTemplate(format, startAt + index - skip, startAt + count - skip - 1),
-            anchor,
-            family,
-            size,
-            marginMm: 12,
-            suffix: '-numbered',
-          }),
-        )
-      }
+        return stampText(file, {
+          textFor: (index, count) =>
+            // the total is the last number printed, so it follows "start at" too
+            index < skip
+              ? ''
+              : fillTemplate(format, startAt + index - skip, startAt + count - skip - 1),
+          anchor,
+          family,
+          size,
+          marginMm: 12,
+          suffix: '-numbered',
+        })
+      })
       progress(files.list.length, files.list.length, 'Done')
       return out
     })

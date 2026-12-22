@@ -1,13 +1,13 @@
 import { degrees, PDFDict, PDFDocument, PDFName, type PDFPage } from 'pdf-lib'
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { describe, expect, it } from 'vitest'
+import { keepGoodLists } from '../batch'
 import { alternateMix } from './arrange'
 import { MAX_SIDE, type Size } from './margins'
 import {
   duplicateOrder,
   duplicatePages,
   joinIntoOnePage,
-  keepGoodLists,
   planSinglePage,
   splitOddEven,
 } from './pageExtras'

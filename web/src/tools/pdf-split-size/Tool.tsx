@@ -6,7 +6,7 @@ import { useToolFiles } from '@/components/tool/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { formatBytes, plural } from '@/lib/format'
 import { useFileJob } from '@/lib/useFileJob'
-import { keepGoodLists } from '@/ops/pdf/pageExtras'
+import { keepGoodLists } from '@/ops/batch'
 import { MB, splitBySize } from '@/ops/pdf/splitSize'
 import { meta } from './meta'
 

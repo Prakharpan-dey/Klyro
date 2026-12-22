@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { formatBytes } from '@/lib/format'
 import { useFileJob } from '@/lib/useFileJob'
 import { cn } from '@/lib/utils'
+import { eachFile } from '@/ops/batch'
 import { CRYPT_LIMIT, encryptFile, passwordStrength } from '@/ops/files/crypt'
 import { meta } from './meta'
 
@@ -24,15 +25,18 @@ export default function FileEncryptTool() {
 
   const run = () =>
     job.run(async (progress, signal) => {
-      const out = []
       const n = files.list.length
-      for (const [i, file] of files.list.entries()) {
-        const sealed = await encryptFile(file, file.name, password, {
-          signal,
-          onProgress: (f, label) => progress(n === 1 ? f : i + f, n, `${file.name} · ${label}`),
-        })
-        out.push({ file: sealed, sourceName: file.name, sourceSize: file.size })
-      }
+      const out = await eachFile(
+        files.list,
+        async (file, i) => {
+          const sealed = await encryptFile(file, file.name, password, {
+            signal,
+            onProgress: (f, label) => progress(n === 1 ? f : i + f, n, `${file.name} · ${label}`),
+          })
+          return { file: sealed, sourceName: file.name, sourceSize: file.size }
+        },
+        signal,
+      )
       progress(n, n, 'Done')
       return out
     })

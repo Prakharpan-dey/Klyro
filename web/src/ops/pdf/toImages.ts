@@ -1,4 +1,5 @@
 import { extensionFor } from '@/lib/imageMath'
+import { eachFile } from '../batch'
 import type { OutputFile, Progress } from '../types'
 import { baseName } from './load'
 import { closePdf, openPdf, renderPage } from './pdfjs'
@@ -20,20 +21,23 @@ export async function pdfToImages(
   params: PdfToImagesParams,
   onProgress?: Progress,
 ): Promise<OutputFile[]> {
-  const results: OutputFile[] = []
-  const docs = await Promise.all(files.map((f) => openPdf(f)))
-  const total = docs.reduce((n, d) => n + d.numPages, 0)
+  // opened up front so the progress can count pages across every file
+  const opened = await Promise.allSettled(files.map((f) => openPdf(f)))
+  const total = opened.reduce((n, d) => n + (d.status === 'fulfilled' ? d.value.numPages : 0), 0)
   let done = 0
 
-  for (const [fi, doc] of docs.entries()) {
-    const file = files[fi]
+  const results = await eachFile(files, async (file, fi) => {
+    const state = opened[fi]
+    if (state.status === 'rejected') throw state.reason
+    const doc = state.value
+    const pages: OutputFile[] = []
     const digits = String(doc.numPages).length
     for (let i = 0; i < doc.numPages; i++) {
       onProgress?.(done, total, `${file.name} · page ${i + 1}`)
       const canvas = await renderPage(doc, i, params.dpi / 72)
       const blob = await canvasToBlob(canvas, params.format, params.quality ?? 0.92)
       const name = `${baseName(file.name)}-${String(i + 1).padStart(digits, '0')}.${extensionFor(params.format)}`
-      results.push({
+      pages.push({
         file: new File([blob], name, { type: params.format }),
         sourceName: file.name,
         // share of the source, so totals stay meaningful
@@ -48,7 +52,8 @@ export async function pdfToImages(
       await new Promise((r) => setTimeout(r, 0))
     }
     await closePdf(doc)
-  }
+    return pages
+  })
 
   onProgress?.(total, total, 'Done')
   return results

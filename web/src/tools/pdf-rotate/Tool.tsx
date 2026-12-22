@@ -6,6 +6,8 @@ import { useToolFiles } from '@/components/tool/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { parsePageList } from '@/lib/pageRange'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
+import { loadPdf } from '@/ops/pdf/load'
 import { rotatePages } from '@/ops/pdf/pages'
 import { meta } from './meta'
 
@@ -27,17 +29,19 @@ export default function RotateTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const [i, file] of files.list.entries()) {
+      const out = await eachFile(files.list, async (file, i) => {
         progress(i, files.list.length, file.name)
         let target: number[] | 'all' = 'all'
         if (scope === 'pages') {
-          const parsed = parsePageList(pages, files.files[i].meta?.pages ?? 1)
+          const parsed = parsePageList(
+            pages,
+            files.files[i].meta?.pages ?? (await loadPdf(file)).getPageCount(),
+          )
           if (parsed.error) throw new Error(`${file.name}: ${parsed.error}`)
           target = parsed.pages
         }
-        out.push(await rotatePages(file, target, Number(degrees) as 90 | 180 | 270))
-      }
+        return rotatePages(file, target, Number(degrees) as 90 | 180 | 270)
+      })
       progress(files.list.length, files.list.length, 'Done')
       return out
     })

@@ -3,6 +3,7 @@ import { useSheetParams } from '@/components/tool/useSheetParams'
 import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/components/tool/useToolFiles'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { excelToPdf } from '@/ops/office/excelToPdf'
 import { meta } from './meta'
 
@@ -13,9 +14,7 @@ export default function ExcelToPdfTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const file of files.list) out.push(await excelToPdf(file, sheet.params, progress))
-      return out
+      return eachFile(files.list, (file) => excelToPdf(file, sheet.params, progress))
     })
 
   return (

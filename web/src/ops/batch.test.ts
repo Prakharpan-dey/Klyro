@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { keepGood, uniqueNames } from './batch'
+import { eachFile, keepGood, uniqueNames } from './batch'
 import type { OutputFile } from './types'
 
 const out = (name: string, warning?: string): OutputFile => ({
@@ -39,6 +39,46 @@ describe('keepGood', () => {
   it('passes a clean batch through untouched', () => {
     const value = out('a.jpg')
     expect(keepGood(files.slice(0, 1), [{ status: 'fulfilled', value }])[0]).toBe(value)
+  })
+})
+
+describe('eachFile', () => {
+  const task = (file: File) =>
+    file.name.startsWith('bad')
+      ? Promise.reject(new Error('damaged'))
+      : Promise.resolve(out(file.name))
+
+  it('carries on past a bad file and names it', async () => {
+    const r = await eachFile(files, task)
+    expect(r.map((o) => o.file.name)).toEqual(['a.jpg', 'c.png'])
+    expect(r[0].warning).toBe('Skipped one file. bad.jpg: damaged')
+  })
+
+  it('takes several files, or none, from one', async () => {
+    const r = await eachFile(files, async (f) => (f.name === 'a.jpg' ? [out('1'), out('2')] : []))
+    expect(r.map((o) => o.file.name)).toEqual(['1', '2'])
+  })
+
+  it('says a reason once when every file fails the same way', async () => {
+    await expect(
+      eachFile(files, () => Promise.reject(new Error('Wrong password'))),
+    ).rejects.toThrow(/^None of the files worked\. Wrong password$/)
+  })
+
+  it('stops at once when the run is stopped', async () => {
+    const stop = new AbortController()
+    const seen: string[] = []
+    const run = eachFile(
+      files,
+      async (f) => {
+        seen.push(f.name)
+        stop.abort()
+        throw new Error('Stopped')
+      },
+      stop.signal,
+    )
+    await expect(run).rejects.toThrow('Stopped')
+    expect(seen).toEqual(['a.jpg'])
   })
 })
 

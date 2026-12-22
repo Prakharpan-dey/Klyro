@@ -6,6 +6,7 @@ import { useToolFiles } from '@/components/tool/useToolFiles'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { useFileJob } from '@/lib/useFileJob'
+import { eachFile } from '@/ops/batch'
 import { pdfToPptx } from '@/ops/office/toPptx'
 import { meta } from './meta'
 
@@ -25,11 +26,9 @@ export default function PdfToPptxTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      const out = []
-      for (const file of files.list) {
-        out.push(await pdfToPptx(file, { ...QUALITY[quality], notes }, progress))
-      }
-      return out
+      return eachFile(files.list, (file) =>
+        pdfToPptx(file, { ...QUALITY[quality], notes }, progress),
+      )
     })
 
   return (

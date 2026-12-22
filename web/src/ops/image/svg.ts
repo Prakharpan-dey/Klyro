@@ -1,4 +1,5 @@
 import { renameWithExt, type ImageFormat, type Size } from '@/lib/imageMath'
+import { eachFile } from '../batch'
 import type { OutputFile, Progress } from '../types'
 
 /**
@@ -171,11 +172,10 @@ export async function rasterizeSvgs(
   params: SvgParams,
   onProgress?: Progress,
 ): Promise<OutputFile[]> {
-  const results: OutputFile[] = []
-  for (const [i, file] of files.entries()) {
+  const results = await eachFile(files, (file, i) => {
     onProgress?.(i, files.length, file.name)
-    results.push(await rasterizeSvg(file, params))
-  }
+    return rasterizeSvg(file, params)
+  })
   onProgress?.(files.length, files.length, 'Done')
   return results
 }
