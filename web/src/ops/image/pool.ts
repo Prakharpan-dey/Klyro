@@ -1,7 +1,8 @@
 import { transformImage, type TransformParams, type TransformResult } from './pipeline'
+import { runRasterJob, type RasterJob, type RasterResult } from './raster'
 
 interface Pending {
-  resolve: (r: TransformResult) => void
+  resolve: (r: unknown) => void
   reject: (e: Error) => void
 }
 
@@ -59,11 +60,11 @@ function ensureSlots() {
   })
 }
 
-export function runTransform(file: Blob, params: TransformParams): Promise<TransformResult> {
+function dispatch<T>(message: Record<string, unknown>, inline: () => Promise<T>): Promise<T> {
   if (!canUseWorkers) {
     inlineBusy++
     emit()
-    return transformImage(file, params).finally(() => {
+    return inline().finally(() => {
       inlineBusy--
       emit()
     })
@@ -74,10 +75,19 @@ export function runTransform(file: Blob, params: TransformParams): Promise<Trans
   const id = nextId++
   slot.busy++
   emit()
-  return new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject })
-    slot.worker.postMessage({ id, file, params })
+  return new Promise<T>((resolve, reject) => {
+    pending.set(id, { resolve: resolve as (r: unknown) => void, reject })
+    slot.worker.postMessage({ id, ...message })
   })
+}
+
+export function runTransform(file: Blob, params: TransformParams): Promise<TransformResult> {
+  return dispatch({ kind: 'transform', file, params }, () => transformImage(file, params))
+}
+
+/** Decode, run the steps and encode, in a worker when the browser allows it. */
+export function runRaster(file: Blob, job: RasterJob): Promise<RasterResult> {
+  return dispatch({ kind: 'raster', file, job }, () => runRasterJob(file, job))
 }
 
 export const poolStore = {

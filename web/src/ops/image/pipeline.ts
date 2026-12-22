@@ -50,9 +50,9 @@ export interface TransformResult {
   fits: boolean
 }
 
-type AnyCanvas = OffscreenCanvas | HTMLCanvasElement
+export type AnyCanvas = OffscreenCanvas | HTMLCanvasElement
 
-function createCanvas(width: number, height: number): AnyCanvas {
+export function createCanvas(width: number, height: number): AnyCanvas {
   if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(width, height)
   const c = document.createElement('canvas')
   c.width = width
@@ -60,7 +60,7 @@ function createCanvas(width: number, height: number): AnyCanvas {
   return c
 }
 
-async function toBlob(canvas: AnyCanvas, type: string, quality?: number): Promise<Blob> {
+export async function toBlob(canvas: AnyCanvas, type: string, quality?: number): Promise<Blob> {
   const blob = await ('convertToBlob' in canvas
     ? canvas.convertToBlob({ type, quality })
     : new Promise<Blob>((resolve, reject) =>
@@ -79,13 +79,13 @@ async function toBlob(canvas: AnyCanvas, type: string, quality?: number): Promis
   return blob
 }
 
-function pickFormat(requested: TransformParams['format'], sourceType: string): ImageFormat {
+export function pickFormat(requested: TransformParams['format'], sourceType: string): ImageFormat {
   if (requested !== 'keep') return requested
   if (sourceType === 'image/png' || sourceType === 'image/webp') return sourceType
   return 'image/jpeg'
 }
 
-type Context = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D
+export type Context = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D
 
 function drawWatermark(ctx: Context, width: number, height: number, mark: Watermark) {
   const text = mark.text.trim()
