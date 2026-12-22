@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { plural } from '@/lib/format'
 import type { OutputFile, Progress } from '@/ops/types'
 
 export type JobStatus = 'idle' | 'running' | 'done' | 'error' | 'cancelled'
@@ -38,8 +39,11 @@ export function useFileJob() {
         const elapsedMs = performance.now() - startedAt
         setState((s) => ({ ...s, status: 'done', results, elapsedMs, done: s.total }))
         const warned = results.filter((r) => r.warning).length
-        if (warned) toast.warning(`${results.length - warned} done, ${warned} need a look`)
-        else toast.success(`${results.length} file${results.length === 1 ? '' : 's'} ready`)
+        const ready = `${plural(results.length, 'file')} ready`
+        if (warned) {
+          const some = results.length > 1 ? `${warned} ` : ''
+          toast.warning(`${ready}, ${some}with a note to read`)
+        } else toast.success(ready)
       } catch (err) {
         // stopping on purpose is not a failure, so it is reported as neither
         if (controller.current?.signal.aborted) {

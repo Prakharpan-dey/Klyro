@@ -21,7 +21,9 @@ export function keepGood<T extends OutputFile>(
     if (r.status === 'fulfilled') good.push(r.value)
     else {
       const reason = r.reason instanceof Error ? r.reason.message : String(r.reason)
-      failed.push(`${files[i]?.name ?? `file ${i + 1}`}: ${reason}`)
+      const name = files[i]?.name ?? `file ${i + 1}`
+      // some reasons already begin with the file's name
+      failed.push(reason.startsWith(name) ? reason : `${name}: ${reason}`)
     }
   })
 

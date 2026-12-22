@@ -25,3 +25,8 @@ export function formatDuration(seconds: number): string {
   const h = Math.floor(total / 3600)
   return h ? `${h}:${pad2(m)}:${pad2(s)}` : `${m}:${pad2(s)}`
 }
+
+/** "1 page", "2 pages" */
+export function plural(count: number, word: string): string {
+  return `${count} ${word}${count === 1 ? '' : 's'}`
+}

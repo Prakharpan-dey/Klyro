@@ -29,6 +29,13 @@ describe('keepGood', () => {
     ).toThrow('bad.jpg: nope')
   })
 
+  it('does not name the file twice when the reason already does', () => {
+    const reason = new Error('bad.jpg is password protected')
+    expect(() => keepGood(files.slice(1, 2), [{ status: 'rejected', reason }])).toThrow(
+      /^bad\.jpg is password protected$/,
+    )
+  })
+
   it('passes a clean batch through untouched', () => {
     const value = out('a.jpg')
     expect(keepGood(files.slice(0, 1), [{ status: 'fulfilled', value }])[0]).toBe(value)

@@ -17,11 +17,17 @@ export async function openPdf(file: Blob): Promise<PDFDocumentProxy> {
   try {
     return await getDocument({ data }).promise
   } catch (err) {
-    // a locked file is handled by the callers that can ask for its password;
-    // the rest of pdf.js's messages ("Invalid PDF structure.") mean nothing to
-    // the person who dropped the file
-    if (err instanceof Error && err.name === 'PasswordException') throw err
+    // pdf.js's own messages ("No password given") mean nothing to the person who
+    // dropped the file
     const name = file instanceof File ? file.name : 'This file'
+    if (err instanceof Error && err.name === 'PasswordException') {
+      const locked = new Error(
+        `${name} is password protected. Save an unlocked copy with Decrypt first`,
+      )
+      // the name is how callers with an answer of their own tell it apart
+      locked.name = err.name
+      throw locked
+    }
     throw new Error(`${name} could not be read as a PDF. It may be damaged, or not a PDF at all.`)
   }
 }

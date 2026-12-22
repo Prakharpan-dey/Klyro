@@ -18,7 +18,9 @@ export async function loadPdf(file: Blob & { name?: string }): Promise<PDFDocume
   } catch (err) {
     const name = file.name ?? 'This file'
     if (err instanceof Error && /encrypt/i.test(err.message)) {
-      throw new PdfLoadError(`${name} is password protected`)
+      throw new PdfLoadError(
+        `${name} is password protected. Save an unlocked copy with Decrypt first`,
+      )
     }
     throw new PdfLoadError(`${name} could not be read as a PDF`)
   }
