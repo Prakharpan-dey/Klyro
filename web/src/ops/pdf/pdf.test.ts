@@ -1,5 +1,7 @@
-import { PDFDocument, degrees } from 'pdf-lib'
+import { PDFDocument, PDFPageLeaf, degrees } from 'pdf-lib'
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { describe, expect, it } from 'vitest'
+import { alternateMix, insertBlankPages } from './arrange'
 import { mergePdfs } from './merge'
 import { deletePages, rebuildPdf, rotatePages } from './pages'
 import { splitPdf } from './split'
@@ -28,6 +30,60 @@ describe('mergePdfs', () => {
   it('reports unreadable files by name', async () => {
     const bad = new File(['not a pdf'], 'broken.pdf', { type: 'application/pdf' })
     await expect(mergePdfs([bad])).rejects.toThrow(/broken\.pdf/)
+  })
+})
+
+describe('links between pages', () => {
+  it('still lead to the right page once documents are joined', async () => {
+    const linked = async () => {
+      const doc = await PDFDocument.create()
+      for (let i = 0; i < 3; i++) doc.addPage([200, 300 + i])
+      const [first, , third] = doc.getPages()
+      const rect = [0, 0, 9, 9]
+      first.node.addAnnot(
+        doc.context.register(
+          doc.context.obj({
+            Type: 'Annot',
+            Subtype: 'Link',
+            Rect: rect,
+            A: { S: 'GoTo', D: [third.ref, 'Fit'] },
+          }),
+        ),
+      )
+      return new File([(await doc.save()) as BlobPart], 'l.pdf', { type: 'application/pdf' })
+    }
+    const outputs = [
+      [await mergePdfs([await linked(), await linked()]), 6, [1, 2], [4, 5]],
+      [
+        await insertBlankPages(await linked(), {
+          positions: '1',
+          where: 'after',
+          count: 1,
+          size: 'match',
+        }),
+        4,
+        [1, 3],
+      ],
+      [
+        await alternateMix([await linked(), await linked()], { reverseSecond: true, step: 1 }),
+        6,
+        [1, 4],
+        [6, 1],
+      ],
+    ] as const
+    for (const [{ file }, count, ...links] of outputs) {
+      const doc = await PDFDocument.load(await file.arrayBuffer())
+      const stored = doc.context
+        .enumerateIndirectObjects()
+        .filter(([, o]) => o instanceof PDFPageLeaf)
+      expect(stored).toHaveLength(count)
+      const pdf = await getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise
+      for (const [from, to] of links) {
+        const [link] = await (await pdf.getPage(from)).getAnnotations()
+        expect(await pdf.getPageIndex(link.dest[0])).toBe(to)
+      }
+      await pdf.loadingTask.destroy()
+    }
   })
 })
 

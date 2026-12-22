@@ -1,4 +1,4 @@
-import { PDFDocument } from 'pdf-lib'
+import { degrees, PDFDocument } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
 import { alternateMix, insertBlankPages, reversePdf } from './arrange'
 
@@ -59,6 +59,22 @@ describe('insertBlankPages', () => {
     await expect(
       insertBlankPages(await base(), { positions: '9', where: 'after', count: 1, size: 'match' }),
     ).rejects.toThrow(/past the end/)
+  })
+})
+
+describe('a blank matching a page on its side', () => {
+  it('has the shape the reader sees', async () => {
+    const doc = await PDFDocument.create()
+    doc.addPage([595, 842]).setRotation(degrees(90))
+    const file = new File([(await doc.save()) as BlobPart], 'a.pdf')
+    const out = await insertBlankPages(file, {
+      positions: '1',
+      where: 'after',
+      count: 1,
+      size: 'match',
+    })
+    const blank = (await PDFDocument.load(await out.file.arrayBuffer())).getPage(1)
+    expect(blank.getSize()).toEqual({ width: 842, height: 595 })
   })
 })
 

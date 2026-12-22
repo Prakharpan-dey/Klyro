@@ -2,6 +2,7 @@ import { openZip } from '../office/ooxml'
 import type { OutputFile, Progress } from '../types'
 import { imagesToPdf, type ImagesToPdfParams } from './fromImages'
 import { baseName, loadPdf, pdfLib, savePdf } from './load'
+import { pagePicker } from './pagePicker'
 
 /**
  * Builds one PDF out of the contents of a zip.
@@ -57,7 +58,7 @@ export async function zipToPdf(
 
     if (PDF.test(entry.name)) {
       const src = await loadPdf(inner)
-      const copied = await out.copyPages(src, src.getPageIndices())
+      const copied = (await pagePicker(src)).copyInto(out)
       for (const page of copied) out.addPage(page)
       pageCount += copied.length
       continue
@@ -67,7 +68,7 @@ export async function zipToPdf(
     // orientation and margins behave exactly as they do in Images → PDF
     const single = await imagesToPdf([inner], params)
     const src = await loadPdf(single.file)
-    const copied = await out.copyPages(src, src.getPageIndices())
+    const copied = (await pagePicker(src)).copyInto(out)
     for (const page of copied) out.addPage(page)
     pageCount += copied.length
   }

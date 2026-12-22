@@ -1,6 +1,8 @@
 import { parsePageList } from '@/lib/pageRange'
 import type { OutputFile } from '../types'
 import { baseName, loadPdf, pdfLib, savePdf } from './load'
+import { frameSize, pageFrame } from './margins'
+import { pagePicker } from './pagePicker'
 import { rebuildPdf } from './pages'
 
 export async function reversePdf(file: File): Promise<OutputFile> {
@@ -36,15 +38,16 @@ export async function insertBlankPages(file: File, params: InsertBlankParams): P
 
   const { PDFDocument } = await pdfLib()
   const out = await PDFDocument.create()
-  const copied = await out.copyPages(src, src.getPageIndices())
+  const copied = (await pagePicker(src)).copyInto(out)
   const at = new Set(pages)
   const blanks = Math.max(1, Math.min(20, Math.round(params.count)))
 
+  const lib = await pdfLib()
   const addBlank = (neighbour: (typeof copied)[number]) => {
+    // as the reader sees it: a page on its side gets a blank on its side
+    const seen = frameSize(pageFrame(lib, neighbour.node))
     const size =
-      params.size === 'match'
-        ? ([neighbour.getWidth(), neighbour.getHeight()] as [number, number])
-        : SIZES[params.size]
+      params.size === 'match' ? ([seen.width, seen.height] as [number, number]) : SIZES[params.size]
     for (let i = 0; i < blanks; i++) out.addPage(size)
   }
 
@@ -83,8 +86,8 @@ export async function alternateMix(files: File[], params: AlternateMixParams): P
   const b = second.getPageIndices()
   if (params.reverseSecond) b.reverse()
 
-  const copiedA = await out.copyPages(first, a)
-  const copiedB = await out.copyPages(second, b)
+  const copiedA = (await pagePicker(first)).copyInto(out, a)
+  const copiedB = (await pagePicker(second)).copyInto(out, b)
   const step = Math.max(1, Math.min(10, Math.round(params.step)))
 
   let i = 0

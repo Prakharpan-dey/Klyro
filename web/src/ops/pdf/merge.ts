@@ -1,5 +1,6 @@
 import type { OutputFile, Progress } from '../types'
 import { loadPdf, pdfLib, savePdf } from './load'
+import { pagePicker } from './pagePicker'
 
 export async function mergePdfs(
   files: File[],
@@ -12,8 +13,8 @@ export async function mergePdfs(
   for (const [i, file] of files.entries()) {
     onProgress?.(i, files.length + 1, file.name)
     const src = await loadPdf(file)
-    const pages = await out.copyPages(src, src.getPageIndices())
-    pages.forEach((p) => out.addPage(p))
+    const { copyInto } = await pagePicker(src)
+    for (const page of copyInto(out)) out.addPage(page)
   }
 
   onProgress?.(files.length, files.length + 1, 'Writing')
