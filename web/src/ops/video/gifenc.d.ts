@@ -12,6 +12,8 @@ declare module 'gifenc' {
         delay?: number
         repeat?: number
         transparent?: boolean
+        transparentIndex?: number
+        colorDepth?: number
         dispose?: number
       },
     ): void
@@ -21,8 +23,5 @@ declare module 'gifenc' {
 
   export function GIFEncoder(): GifEncoder
   export function quantize(rgba: Uint8Array | Uint8ClampedArray, maxColors: number): Palette
-  export function applyPalette(
-    rgba: Uint8Array | Uint8ClampedArray,
-    palette: Palette,
-  ): Uint8Array
+  export function applyPalette(rgba: Uint8Array | Uint8ClampedArray, palette: Palette): Uint8Array
 }
