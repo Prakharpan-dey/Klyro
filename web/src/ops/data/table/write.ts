@@ -7,6 +7,28 @@ export interface TableStyle {
   lineEnding?: '\n' | '\r\n'
   /** Excel reads a UTF-8 file as an older encoding unless it starts with this mark */
   mark?: boolean
+  /** put a ' before cells a spreadsheet would run as a formula */
+  safe?: boolean
+}
+
+const FORMULA = /^[=+\-@\t\r]/
+const PLAIN_NUMBER = /^[+-]?[\d\s().,]*$/
+
+/**
+ * Whether a spreadsheet opening this cell would run it instead of showing it.
+ * Negative amounts and phone numbers start the same way and are harmless.
+ */
+export function isFormula(cell: string): boolean {
+  return FORMULA.test(cell) && !PLAIN_NUMBER.test(cell)
+}
+
+/** What to say about formulas in rows that were written without `safe`. */
+export function formulaNote(rows: string[][]): string | undefined {
+  let count = 0
+  for (const row of rows) for (const cell of row) if (isFormula(cell)) count++
+  if (!count) return undefined
+  const cells = count === 1 ? '1 cell starts' : `${count.toLocaleString('en')} cells start`
+  return `${cells} like a formula, and Excel would run it. Turn on "Stop formulas from running" if you do not trust the source.`
 }
 
 /**
@@ -14,9 +36,13 @@ export interface TableStyle {
  * with a line break, the last one too, or a blank last row would be lost.
  */
 export function writeTable(rows: string[][], style: TableStyle): string {
-  const { delimiter, quote = 'needed', lineEnding = '\r\n', mark = false } = style
-  const cell = (value: string) =>
-    quote === 'all' || needsQuotes(value, delimiter) ? `"${value.replaceAll('"', '""')}"` : value
+  const { delimiter, quote = 'needed', lineEnding = '\r\n', mark = false, safe = false } = style
+  const cell = (raw: string) => {
+    const value = safe && isFormula(raw) ? `'${raw}` : raw
+    return quote === 'all' || needsQuotes(value, delimiter)
+      ? `"${value.replaceAll('"', '""')}"`
+      : value
+  }
 
   const out = rows.map((row) => row.map(cell).join(delimiter) + lineEnding)
   return (mark ? '\uFEFF' : '') + out.join('')

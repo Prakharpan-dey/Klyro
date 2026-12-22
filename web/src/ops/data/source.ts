@@ -13,7 +13,9 @@ function refuse(bytes: Uint8Array) {
   const starts = (...first: number[]) => first.every((byte, i) => bytes[i] === byte)
   // xlsx is a zip; xls and old Office files are compound documents
   if (starts(0x50, 0x4b, 0x03, 0x04) || starts(0xd0, 0xcf, 0x11, 0xe0)) {
-    throw new Error('This is a workbook or another packed file, not text. Save it as CSV first')
+    throw new Error(
+      'This is a workbook or another packed file, not text. Excel → CSV can open a workbook',
+    )
   }
 }
 

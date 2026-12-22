@@ -47,6 +47,7 @@ const EXTENSIONS: Record<string, RegExp> = {
   'text/csv': /\.csv$/i,
   'text/tab-separated-values': /\.(tsv|tab)$/i,
   'text/plain': /\.txt$/i,
+  'application/json': /\.json$/i,
   // no system agrees on a type for these
   'text/markdown': /\.(md|markdown|mdown|mkd)$/i,
   'image/heic': /\.heic$/i,
@@ -78,6 +79,8 @@ const EXTENSIONS: Record<string, RegExp> = {
 export function matchesAccept(file: File, accept: string[]): boolean {
   return accept.some((a) => {
     if (a === '*/*') return true
+    // an extension on its own, for files no system has a type for
+    if (a.startsWith('.')) return file.name.toLowerCase().endsWith(a)
     if (a.endsWith('/*')) return file.type.startsWith(a.slice(0, -1))
     // some systems hand over PDFs with an empty mime type
     if (a === 'application/pdf') return kindOf(file) === 'pdf'

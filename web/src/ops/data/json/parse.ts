@@ -29,11 +29,14 @@ export interface Place {
 }
 
 export class JsonError extends Error implements Place {
+  /** what is wrong, without the place */
+  readonly problem: string
   readonly line: number
   readonly column: number
 
   constructor(problem: string, { line, column }: Place) {
     super(`${problem} (line ${line}, column ${column})`)
+    this.problem = problem
     this.line = line
     this.column = column
   }

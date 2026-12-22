@@ -1,3 +1,5 @@
+import { plural } from '@/lib/format'
+
 const MAX_ROWS = 50
 const MAX_COLUMNS = 40
 /** A cell can hold a whole document; the start is enough to recognise it. */
@@ -9,18 +11,18 @@ const clip = (cell: string) => (cell.length > MAX_CHARS ? `${cell.slice(0, MAX_C
 export function TablePreview({
   names,
   rows,
-  partial,
+  total,
   label,
 }: {
   names: string[]
   rows: string[][]
-  /** the file holds more rows than were handed over */
-  partial: boolean
+  /** rows in the whole file; left out while only its start has been read */
+  total?: number
   label: string
 }) {
   const columns = names.slice(0, MAX_COLUMNS)
   const shown = rows.slice(0, MAX_ROWS)
-  const more = partial || rows.length > shown.length
+  const more = total === undefined || total > shown.length
 
   return (
     <div className="mt-3.5">
@@ -59,7 +61,9 @@ export function TablePreview({
         </table>
       </div>
       <p className="mt-2 readout text-[10px] text-faint normal-case">
-        {more ? `First ${shown.length} rows shown` : `${shown.length} rows`}
+        {more
+          ? `First ${shown.length}${total ? ` of ${total.toLocaleString('en')}` : ''} rows shown`
+          : plural(shown.length, 'row')}
         {names.length > columns.length && ` · first ${columns.length} of ${names.length} columns`}
         {more && ' · saving covers the whole file'}
       </p>

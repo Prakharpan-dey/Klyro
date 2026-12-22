@@ -6,6 +6,7 @@ import {
   unescapeXml,
   unzipParts,
   XML_HEADER,
+  type ZipEntries,
   zipParts,
 } from './ooxml'
 
@@ -20,6 +21,14 @@ export type CellValue = string | number | null
 export interface Sheet {
   name: string
   rows: CellValue[][]
+  /** when writing: how many decimals each column of numbers shows */
+  decimals?: (number | undefined)[]
+}
+
+export class LegacyExcelError extends Error {
+  constructor() {
+    super('This is an old .xls file. Save it as .xlsx or .csv and try again.')
+  }
 }
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
@@ -139,41 +148,73 @@ export async function readWorkbook(file: File): Promise<Sheet[]> {
   return sheets
 }
 
-function cellXml(value: CellValue, ref: string): string {
+function cellXml(value: CellValue, ref: string, style: number): string {
   if (value === null || value === '') return ''
   if (typeof value === 'number' && Number.isFinite(value)) {
-    return `<c r="${ref}"><v>${value}</v></c>`
+    return `<c r="${ref}"${style ? ` s="${style}"` : ''}><v>${value}</v></c>`
   }
   return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(String(value))}</t></is></c>`
 }
 
-function sheetXml(rows: CellValue[][]): string {
-  const body = rows
-    .map((row, r) => {
-      const cells = row.map((cell, c) => cellXml(cell, `${columnName(c)}${r + 1}`)).join('')
-      return cells ? `<row r="${r + 1}">${cells}</row>` : `<row r="${r + 1}"/>`
-    })
-    .join('')
-  return `${XML_HEADER}<worksheet xmlns="${MAIN}"><sheetData>${body}</sheetData></worksheet>`
+/** The sheet as bytes: a long one is more text than a single string can hold. */
+async function sheetXml({ rows, decimals = [] }: Sheet): Promise<Uint8Array> {
+  const columns: string[] = []
+  const parts = [`${XML_HEADER}<worksheet xmlns="${MAIN}"><sheetData>`]
+  for (const [r, row] of rows.entries()) {
+    let cells = ''
+    for (const [c, cell] of row.entries()) {
+      columns[c] ??= columnName(c)
+      cells += cellXml(cell, `${columns[c]}${r + 1}`, decimals[c] ?? 0)
+    }
+    parts.push(cells ? `<row r="${r + 1}">${cells}</row>` : `<row r="${r + 1}"/>`)
+  }
+  parts.push('</sheetData></worksheet>')
+  return new Uint8Array(await new Blob(parts).arrayBuffer())
+}
+
+/** Style n shows n decimals, so 1.50 does not turn into 1.5; style 0 is the default. */
+function stylesXml(most: number): string {
+  const formats: string[] = []
+  const cells = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>']
+  for (let n = 1; n <= most; n++) {
+    formats.push(`<numFmt numFmtId="${163 + n}" formatCode="0.${'0'.repeat(n)}"/>`)
+    cells.push(
+      `<xf numFmtId="${163 + n}" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>`,
+    )
+  }
+  return `${XML_HEADER}<styleSheet xmlns="${MAIN}"><numFmts count="${most}">${formats.join('')}</numFmts><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${cells.length}">${cells.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`
 }
 
 export async function writeWorkbook(sheets: Sheet[]): Promise<Uint8Array> {
   const used = new Set<string>()
   const names = sheets.map((sheet, index) => {
-    // Excel rejects these characters and any name over 31 characters
-    let name = (sheet.name || `Sheet ${index + 1}`).replace(/[\\/?*[\]:]/g, ' ').slice(0, 31)
-    while (used.has(name.toLowerCase())) name = `${name.slice(0, 28)} ${index + 1}`
+    // Excel rejects these characters, an apostrophe at either end, and any name
+    // over 31 characters
+    const wanted =
+      sheet.name
+        .replace(/[\\/?*[\]:]/g, ' ')
+        .slice(0, 31)
+        .replace(/^'+|'+$/g, '') || `Sheet ${index + 1}`
+    let name = wanted
+    for (let n = 2; used.has(name.toLowerCase()); n++) {
+      name = `${wanted.slice(0, 30 - String(n).length)} ${n}`
+    }
     used.add(name.toLowerCase())
     return name
   })
 
-  const parts: Record<string, string> = {
+  const places = Math.max(0, ...sheets.flatMap((sheet) => sheet.decimals ?? []).map((n) => n ?? 0))
+  const styled = places > 0
+
+  const parts: ZipEntries = {
     '[Content_Types].xml': `${XML_HEADER}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets
       .map(
         (_, i) =>
           `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`,
       )
-      .join('')}</Types>`,
+      .join(
+        '',
+      )}${styled ? '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' : ''}</Types>`,
     '_rels/.rels': `${XML_HEADER}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
     'xl/workbook.xml': `${XML_HEADER}<workbook xmlns="${MAIN}" xmlns:r="${REL}"><sheets>${names
       .map((name, i) => `<sheet name="${escapeXml(name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`)
@@ -183,12 +224,15 @@ export async function writeWorkbook(sheets: Sheet[]): Promise<Uint8Array> {
         (_, i) =>
           `<Relationship Id="rId${i + 1}" Type="${REL}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`,
       )
-      .join('')}</Relationships>`,
+      .join(
+        '',
+      )}${styled ? `<Relationship Id="rId${sheets.length + 1}" Type="${REL}/styles" Target="styles.xml"/>` : ''}</Relationships>`,
   }
 
-  sheets.forEach((sheet, i) => {
-    parts[`xl/worksheets/sheet${i + 1}.xml`] = sheetXml(sheet.rows)
-  })
+  if (styled) parts['xl/styles.xml'] = stylesXml(places)
+  for (const [i, sheet] of sheets.entries()) {
+    parts[`xl/worksheets/sheet${i + 1}.xml`] = await sheetXml(sheet)
+  }
 
   return zipParts(parts)
 }

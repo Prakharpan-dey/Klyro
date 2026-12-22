@@ -89,6 +89,13 @@ export const CSV_ACCEPT = ['text/csv', 'application/vnd.ms-excel']
 /** Tables as text, whatever separates the cells; exports often come as .txt. */
 // .tsv is spelled out for the file picker: Windows often has no type for it
 export const TABLE_ACCEPT = [...CSV_ACCEPT, 'text/tab-separated-values', '.tsv', 'text/plain']
+/** JSON Lines has no type any system knows, so its extensions are spelled out. */
+export const JSON_ACCEPT = ['application/json', '.jsonl', '.ndjson', 'text/plain']
+/** Either way of the YAML converter; systems rarely have a type for .yaml. */
+export const YAML_JSON_ACCEPT = ['.yaml', '.yml', 'application/yaml', ...JSON_ACCEPT]
+/** Rows, whether they come as a table or as records. */
+export const ROWS_ACCEPT = [...TABLE_ACCEPT, ...JSON_ACCEPT]
+export const XLSX_ACCEPT = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
 export const DOCX_ACCEPT = [
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ]

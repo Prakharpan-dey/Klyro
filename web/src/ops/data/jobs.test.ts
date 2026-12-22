@@ -44,3 +44,82 @@ describe('readHead', () => {
     expect((await readHead(new File(['a,b'], 'a.csv'))).partial).toBe(false)
   })
 })
+
+describe('converting between tables', () => {
+  const style = { delimiter: ',' } as const
+  const text = 'code,price,name\r\n007,1.50,"Asha, A"\r\n12345678901234567,2,José\r\n'
+
+  it('takes CSV to Excel and back without changing a code', async () => {
+    const [book] = await runData('csvToExcel', {
+      files: [new File([text], 'a.csv')],
+      hasHeader: true,
+      name: 'a',
+    })
+    expect(book).toMatchObject({ note: '1 sheet · 2 rows', warning: undefined })
+    const [back] = await runData('excelToCsv', { file: book.file, style })
+    expect(back.file.name).toBe('a.csv')
+    // 1.50 is a number now; Excel shows both decimals, the value is 1.5
+    expect(await back.file.text()).toBe(text.replace('1.50', '1.5'))
+  })
+
+  it('puts several files in one workbook, and writes a file per sheet', async () => {
+    const files = ['a.csv', 'a.csv', 'empty/2.csv'].map((name) => new File(['x\n1\n'], name))
+    const [book] = await runData('csvToExcel', { files, hasHeader: true, name: 'workbook' })
+    const sheets = await runData('excelPreview', { file: book.file })
+    expect(sheets.map((s) => s.name)).toEqual(['a', 'a 2', 'empty 2'])
+    const all = await runData('excelToCsv', { file: book.file, style })
+    expect(all.map((o) => o.file.name)).toEqual([
+      'workbook-a.csv',
+      'workbook-a 2.csv',
+      'workbook-empty 2.csv',
+    ])
+    const [one] = await runData('excelToCsv', { file: book.file, sheet: 1, style })
+    expect(one.file.name).toBe('workbook.csv')
+  })
+
+  it('turns away what is not a workbook', async () => {
+    const run = (content: BlobPart) =>
+      runData('excelToCsv', { file: new File([content], 'x.xlsx'), style })
+    await expect(run('a,b')).rejects.toThrow('not an Excel workbook')
+    await expect(run(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0]))).rejects.toThrow('old .xls')
+  })
+
+  it('takes JSON to CSV, warning about formulas', async () => {
+    const file = new File(['{"a":"=1+1"}\n{"a":"é"}\n'], 'x.jsonl')
+    const [out] = await runData('jsonToCsv', { file, lists: 'cell', style })
+    expect(await out.file.text()).toBe('a\r\n=1+1\r\né\r\n')
+    expect(out.warning).toContain('formula')
+    const [safe] = await runData('jsonToCsv', {
+      file,
+      lists: 'cell',
+      style: { ...style, safe: true },
+    })
+    expect(await safe.file.text()).toContain("'=1+1")
+    expect(safe.warning).toBeUndefined()
+  })
+
+  it('says when JSON holds no records', async () => {
+    const file = new File(['[]'], 'x.json')
+    await expect(runData('jsonToCsv', { file, lists: 'cell', style })).rejects.toThrow('no records')
+  })
+
+  it('previews no more than the page shows, but counts it all', async () => {
+    const file = new File(
+      [JSON.stringify(Array.from({ length: 5000 }, (_, i) => ({ i })))],
+      'x.json',
+    )
+    const made = await runData('jsonPreview', { file, lists: 'cell', style })
+    expect(made).toMatchObject({ total: 5000, partial: true })
+    expect(made.rows).toHaveLength(50)
+  })
+
+  it('changes the separator and nothing else', async () => {
+    const file = new File([' a ;"x;y"\n\n;1,5\n'], 'x.csv')
+    const [out] = await runData('changeDelimiter', {
+      file,
+      style: { delimiter: '\t', lineEnding: '\n' },
+    })
+    expect(out.file.name).toBe('x-converted.tsv')
+    expect(await out.file.text()).toBe(' a \tx;y\n\n\t1,5\n')
+  })
+})

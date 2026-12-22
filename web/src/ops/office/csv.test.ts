@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseCsv, parseRows, sniffDelimiter, toCell } from './csv'
-import { excelToPdf, LegacyExcelError, readSheets } from './excelToPdf'
+import { excelToPdf, readSheets } from './excelToPdf'
+import { LegacyExcelError } from './xlsx'
 import { writeWorkbook } from './xlsx'
 
 describe('splitting rows', () => {

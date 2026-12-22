@@ -4,7 +4,7 @@ import { baseName } from '../names'
 import { pdfLib, savePdf } from '../pdf/core/load'
 import { embedFont, mmToPt, stripNonLatin, type FontFamily } from '../pdf/core/stamp'
 import { parseCsv, type Delimiter } from './csv'
-import { readWorkbook, type CellValue, type Sheet } from './xlsx'
+import { LegacyExcelError, readWorkbook, type CellValue, type Sheet } from './xlsx'
 
 /** A spreadsheet drawn as a plain table: no formulas, no colours, no charts. */
 
@@ -85,12 +85,6 @@ export function clip(text: string, font: PDFFont, size: number, max: number): st
     cut = cut.slice(0, -1)
   }
   return `${cut}…`
-}
-
-export class LegacyExcelError extends Error {
-  constructor() {
-    super('This is an old .xls file. Save it as .xlsx or .csv and try again.')
-  }
 }
 
 /**

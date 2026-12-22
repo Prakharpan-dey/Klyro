@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { seeded } from '../random'
 import { exactNumber } from './number'
 import { DELIMITERS, readTable, sniffDelimiter } from './read'
-import { writeTable } from './write'
+import { formulaNote, isFormula, writeTable } from './write'
 
 describe('readTable', () => {
   const rows = (text: string) => readTable(text, ',').rows
@@ -128,6 +128,25 @@ describe('writeTable', () => {
       expect(back.rows, JSON.stringify(text)).toEqual(table)
       expect(back.problems).toEqual([])
     }
+  })
+})
+
+describe('formulas', () => {
+  it('knows what a spreadsheet would run from what only looks like it', () => {
+    for (const cell of ['=1+1', '+SUM(A1)', '-2+3', '@cmd', '\t=1', '=HYPERLINK("x")']) {
+      expect(isFormula(cell), cell).toBe(true)
+    }
+    for (const cell of ['-5', '+44 20 7946 0958', '-1,250.50', '-', '', 'a=b', '(5)', "'=1"]) {
+      expect(isFormula(cell), cell).toBe(false)
+    }
+  })
+
+  it('disarms them only when asked, and counts them otherwise', () => {
+    const rows = [['=1+1', '-5', 'x']]
+    expect(writeTable(rows, { delimiter: ',', safe: true })).toBe("'=1+1,-5,x\r\n")
+    expect(writeTable(rows, { delimiter: ',' })).toBe('=1+1,-5,x\r\n')
+    expect(formulaNote(rows)).toContain('1 cell starts')
+    expect(formulaNote([['-5']])).toBeUndefined()
   })
 })
 
