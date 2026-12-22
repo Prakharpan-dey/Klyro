@@ -22,12 +22,18 @@ function marked(bytes: Uint8Array): Encoding | undefined {
   if (bytes[0] === 0xfe && bytes[1] === 0xff) return 'utf-16be'
 }
 
-export function decodeText(bytes: Uint8Array): DecodedText {
+/** `cut` means the bytes are only the start of a file and may stop inside a character. */
+export function decodeText(bytes: Uint8Array, cut = false): DecodedText {
   // TextDecoder drops the mark that matches its encoding by itself
   const encoding = marked(bytes)
-  if (encoding) return { text: new TextDecoder(encoding).decode(bytes), encoding, guessed: false }
+  if (encoding)
+    return {
+      text: new TextDecoder(encoding).decode(bytes, { stream: cut }),
+      encoding,
+      guessed: false,
+    }
   try {
-    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes, { stream: cut })
     return { text, encoding: 'utf-8', guessed: false }
   } catch {
     const text = new TextDecoder('windows-1252').decode(bytes)

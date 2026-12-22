@@ -86,6 +86,9 @@ export const SHEET_ACCEPT = [
 // Windows labels .csv as application/vnd.ms-excel whenever Excel is installed;
 // the reader sniffs the bytes, so taking that label in is safe
 export const CSV_ACCEPT = ['text/csv', 'application/vnd.ms-excel']
+/** Tables as text, whatever separates the cells; exports often come as .txt. */
+// .tsv is spelled out for the file picker: Windows often has no type for it
+export const TABLE_ACCEPT = [...CSV_ACCEPT, 'text/tab-separated-values', '.tsv', 'text/plain']
 export const DOCX_ACCEPT = [
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ]

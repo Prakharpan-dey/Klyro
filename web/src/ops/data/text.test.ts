@@ -29,6 +29,12 @@ describe('decodeText', () => {
     expect(decodeText(bytes)).toEqual({ text: 'José', encoding: 'windows-1252', guessed: true })
   })
 
+  it('does not mistake a character cut in half for another encoding', () => {
+    const bytes = new TextEncoder().encode('José')
+    expect(decodeText(bytes.slice(0, 4), true)).toMatchObject({ text: 'Jos', encoding: 'utf-8' })
+    expect(decodeText(bytes.slice(0, 4)).guessed).toBe(true)
+  })
+
   it('reads an empty file as no text', () => {
     expect(decodeText(new Uint8Array())).toMatchObject({ text: '', guessed: false })
   })

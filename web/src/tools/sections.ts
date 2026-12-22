@@ -50,6 +50,7 @@ export const SECTION_INFO: SectionInfo[] = [
     label: 'Data',
     term: 'Data tools',
     blurb: 'Convert, view and clean CSV, JSON and friends.',
+    groupOrder: ['Convert', 'CSV', 'JSON', 'Make'],
   },
   {
     id: 'dev',
