@@ -34,8 +34,11 @@ function CommandDialog({
   className,
   showCloseButton = false,
   onCloseAutoFocus,
+  commandProps,
   ...props
 }: React.ComponentProps<typeof Dialog> & {
+  /** passed to the inner cmdk root, e.g. a custom `filter` */
+  commandProps?: React.ComponentProps<typeof Command>
   title?: string
   description?: string
   className?: string
@@ -53,7 +56,7 @@ function CommandDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <Command>{children}</Command>
+        <Command {...commandProps}>{children}</Command>
       </DialogContent>
     </Dialog>
   )
