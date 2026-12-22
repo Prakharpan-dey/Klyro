@@ -68,7 +68,7 @@ That is the whole app; there is no backend to run.
 Useful commands:
 
 ```bash
-npm test               # 993 tests
+npm test               # 997 tests
 npm run lint           # oxlint
 npm run typecheck      # tsc -b
 npm run build
@@ -165,7 +165,7 @@ Running costs are bandwidth and nothing else, because nothing is processed serve
 ## Testing
 
 ```bash
-cd web && npm test        # 993 tests
+cd web && npm test        # 997 tests
 ```
 
 Tests run in Node, so anything needing a canvas, a worker or WebCodecs is verified by hand in the browser instead. Two of the unit tests exist to catch failures that would otherwise be silent: that every tool reaches the index, and that the third-party engines still export what the code calls.
