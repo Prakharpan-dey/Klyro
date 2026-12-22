@@ -21,7 +21,7 @@ import {
 } from '@/ops/pdf/background'
 import type { OutputFile } from '@/ops/types'
 import { usePicture } from '@/components/tool/usePicture'
-import { IMAGE_ACCEPT, SVG_ACCEPT } from '../types'
+import { IMAGE_ACCEPT, SVG_ACCEPT } from '@/tools/types'
 import { meta } from './meta'
 
 const PICTURES = [...IMAGE_ACCEPT, ...SVG_ACCEPT]

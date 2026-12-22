@@ -1,4 +1,4 @@
-import type { ToolSeo } from '../types'
+import type { ToolSeo } from '@/tools/types'
 
 export const seo: ToolSeo = {
   title: 'Fade audio in and out: add fades to MP3 | Klyro',

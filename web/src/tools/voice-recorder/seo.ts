@@ -1,4 +1,4 @@
-import type { ToolSeo } from '../types'
+import type { ToolSeo } from '@/tools/types'
 
 export const seo: ToolSeo = {
   title: 'Online voice recorder: record and save as MP3 | Klyro',

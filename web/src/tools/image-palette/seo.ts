@@ -1,4 +1,4 @@
-import type { ToolSeo } from '../types'
+import type { ToolSeo } from '@/tools/types'
 
 export const seo: ToolSeo = {
   title: 'Colour Palette from Image: hex codes, no upload | Klyro',

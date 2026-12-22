@@ -1,4 +1,4 @@
-import type { ToolSeo } from '../types'
+import type { ToolSeo } from '@/tools/types'
 
 export const seo: ToolSeo = {
   title: 'Video to MP3 — convert MP4 and audio, no upload | Klyro',

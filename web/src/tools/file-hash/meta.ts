@@ -1,4 +1,4 @@
-import { ANY_ACCEPT, type ToolMeta } from '../types'
+import { ANY_ACCEPT, type ToolMeta } from '@/tools/types'
 
 export const meta: ToolMeta = {
   slug: 'file-hash',

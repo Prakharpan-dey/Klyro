@@ -1,4 +1,4 @@
-import { DOCX_ACCEPT, type ToolMeta } from '../types'
+import { DOCX_ACCEPT, type ToolMeta } from '@/tools/types'
 
 export const meta: ToolMeta = {
   slug: 'docx-to-pdf',

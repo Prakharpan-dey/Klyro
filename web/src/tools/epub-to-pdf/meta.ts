@@ -1,4 +1,4 @@
-import { EPUB_ACCEPT, type ToolMeta } from '../types'
+import { EPUB_ACCEPT, type ToolMeta } from '@/tools/types'
 
 export const meta: ToolMeta = {
   slug: 'epub-to-pdf',

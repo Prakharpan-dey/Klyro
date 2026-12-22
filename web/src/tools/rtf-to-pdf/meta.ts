@@ -1,4 +1,4 @@
-import { RTF_ACCEPT, type ToolMeta } from '../types'
+import { RTF_ACCEPT, type ToolMeta } from '@/tools/types'
 
 export const meta: ToolMeta = {
   slug: 'rtf-to-pdf',

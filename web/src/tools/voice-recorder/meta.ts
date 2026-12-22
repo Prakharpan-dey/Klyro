@@ -1,4 +1,4 @@
-import { type ToolMeta } from '../types'
+import { type ToolMeta } from '@/tools/types'
 
 export const meta: ToolMeta = {
   slug: 'voice-recorder',

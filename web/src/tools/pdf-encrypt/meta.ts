@@ -1,4 +1,4 @@
-import { PDF_ACCEPT, type ToolMeta } from '../types'
+import { PDF_ACCEPT, type ToolMeta } from '@/tools/types'
 
 export const meta: ToolMeta = {
   slug: 'pdf-encrypt',

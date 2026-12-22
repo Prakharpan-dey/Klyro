@@ -1,4 +1,4 @@
-import { ZIP_ACCEPT, type ToolMeta } from '../types'
+import { ZIP_ACCEPT, type ToolMeta } from '@/tools/types'
 
 export const meta: ToolMeta = {
   slug: 'zip-to-pdf',

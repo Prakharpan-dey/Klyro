@@ -1,4 +1,4 @@
-import { SHEET_ACCEPT, type ToolMeta } from '../types'
+import { SHEET_ACCEPT, type ToolMeta } from '@/tools/types'
 
 export const meta: ToolMeta = {
   slug: 'excel-to-pdf',

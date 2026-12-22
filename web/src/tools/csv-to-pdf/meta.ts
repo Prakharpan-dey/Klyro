@@ -1,4 +1,4 @@
-import { CSV_ACCEPT, type ToolMeta } from '../types'
+import { CSV_ACCEPT, type ToolMeta } from '@/tools/types'
 
 export const meta: ToolMeta = {
   slug: 'csv-to-pdf',

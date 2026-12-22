@@ -1,4 +1,4 @@
-import { ODS_ACCEPT, type ToolMeta } from '../types'
+import { ODS_ACCEPT, type ToolMeta } from '@/tools/types'
 
 export const meta: ToolMeta = {
   slug: 'ods-to-pdf',

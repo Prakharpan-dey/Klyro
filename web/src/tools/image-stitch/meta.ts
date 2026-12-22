@@ -1,4 +1,4 @@
-import { IMAGE_ACCEPT, type ToolMeta } from '../types'
+import { IMAGE_ACCEPT, type ToolMeta } from '@/tools/types'
 
 export const meta: ToolMeta = {
   slug: 'image-stitch',

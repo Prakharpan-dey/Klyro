@@ -1,4 +1,4 @@
-import { VIDEO_ACCEPT, type ToolMeta } from '../types'
+import { VIDEO_ACCEPT, type ToolMeta } from '@/tools/types'
 
 export const meta: ToolMeta = {
   slug: 'video-convert',

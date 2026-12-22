@@ -1,4 +1,4 @@
-import { AUDIO_ACCEPT, type ToolMeta } from '../types'
+import { AUDIO_ACCEPT, type ToolMeta } from '@/tools/types'
 
 export const meta: ToolMeta = {
   slug: 'audio-split',

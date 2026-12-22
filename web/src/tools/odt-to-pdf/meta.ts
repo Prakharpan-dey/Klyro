@@ -1,4 +1,4 @@
-import { ODT_ACCEPT, type ToolMeta } from '../types'
+import { ODT_ACCEPT, type ToolMeta } from '@/tools/types'
 
 export const meta: ToolMeta = {
   slug: 'odt-to-pdf',

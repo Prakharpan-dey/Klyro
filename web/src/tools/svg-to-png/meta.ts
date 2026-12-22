@@ -1,4 +1,4 @@
-import { SVG_ACCEPT, type ToolMeta } from '../types'
+import { SVG_ACCEPT, type ToolMeta } from '@/tools/types'
 
 export const meta: ToolMeta = {
   slug: 'svg-to-png',

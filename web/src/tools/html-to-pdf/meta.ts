@@ -1,4 +1,4 @@
-import { HTML_ACCEPT, type ToolMeta } from '../types'
+import { HTML_ACCEPT, type ToolMeta } from '@/tools/types'
 
 export const meta: ToolMeta = {
   slug: 'html-to-pdf',

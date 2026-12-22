@@ -24,7 +24,7 @@ import { useFileJob } from '@/lib/useFileJob'
 import { describeItem, editPdf, type EditItem } from '@/ops/pdf/edit'
 import { embeddableBytes } from '@/ops/pdf/fromImages'
 import type { FontFamily, PlacedBox } from '@/ops/pdf/stamp'
-import { IMAGE_ACCEPT } from '../types'
+import { IMAGE_ACCEPT } from '@/tools/types'
 import { meta } from './meta'
 
 /** Enough to undo a slip, not so much that a long session holds every step. */
