@@ -420,7 +420,7 @@ export interface StripVerdict {
 function encodings(value: string): string[] {
   const chars = [...value]
   const latin = value
-  const utf16Bytes = chars.map((ch) => ` ${ch}`).join('')
+  const utf16Bytes = chars.map((ch) => `\x00${ch}`).join('')
   const asciiHex = chars.map((ch) => ch.charCodeAt(0).toString(16).padStart(2, '0')).join('')
   const utf16Hex = chars.map((ch) => ch.charCodeAt(0).toString(16).padStart(4, '0')).join('')
 
