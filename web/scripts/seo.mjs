@@ -25,10 +25,12 @@ const OG_IMAGE = `${SITE}/og.png`
 const OG_IMAGE_ALT =
   'Klyro: your files never leave this tab. Counters reading zero off-origin requests and zero file bytes sent.'
 
-const unescape = (v) => v?.replace(/\\'/g, "'").replace(/\\\\/g, '\\')
-/** Reads `key: '...'` out of TypeScript source, value allowed on the next line. */
-const literal = (src, key) =>
-  unescape(src.match(new RegExp(`\\b${key}:\\s*\\n?\\s*'((?:[^'\\\\]|\\\\.)*)'`))?.[1])
+const unescape = (v) => v?.replace(/\\(['"\\])/g, '$1')
+/** Reads `key: '...'` or `key: "..."` out of TypeScript source, value allowed on the next line. */
+const literal = (src, key) => {
+  const found = src.match(new RegExp(`\\b${key}:\\s*(['"])((?:(?!\\1)[^\\\\]|\\\\.)*)\\1`))
+  return unescape(found?.[2])
+}
 
 /** Reads the string literals out of a tool's meta.ts and seo.ts without importing TypeScript. */
 function readMeta(dir, slug) {
@@ -189,7 +191,7 @@ write(
   render(template, {
     title: 'All Tools — free PDF, image, video and audio tools | Klyro',
     description:
-      'Every Klyro tool in one place: PDFs, images, video, audio, data and files, all handled in your browser. Nothing is uploaded, nothing is sent.',
+      'Every Klyro tool in one place: PDFs, images, video, audio, data, code and files, all handled in your browser. Nothing is uploaded, nothing is sent.',
     path: '/console',
     heading: 'All tools',
     body: `${tools.length} tools in one place. Each one runs in your browser, and nothing you give it is sent anywhere.`,
