@@ -1,6 +1,6 @@
 # Klyro
 
-**A privacy-first file toolkit that runs in your browser.** 164 tools for PDFs, images, video, audio, data and everyday files, all of them running inside the browser tab. No upload endpoint, no server, no account, no tracking.
+**A privacy-first file toolkit that runs in your browser.** 204 tools for PDFs, images, video, audio, data, code and everyday files, all of them running inside the browser tab. No upload endpoint, no server, no account, no tracking.
 
 [![CI](https://github.com/Prakharpan-dey/Klyro/actions/workflows/ci.yml/badge.svg)](https://github.com/Prakharpan-dey/Klyro/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
@@ -30,6 +30,12 @@ None of that work needs a server. Browsers can already do all of it. Klyro does 
 | **Data · CSV** (10) | View, sort and filter, clean, remove duplicates, edit columns, merge or join, split, validate with line numbers, column statistics, charts as PNG or SVG, compare two versions |
 | **Data · JSON** (6) | Format and check, browse as a tree, compare, flatten and unflatten, check against a schema or make one, escape and unescape |
 | **Data · Make** (1) | Sample data that is the same every time for the same seed |
+| **Developer · Encode** (6) | Base64 for text and files, URL encoding, HTML entities, text to binary, hex and Base32, number bases 2 to 36 at any length, a Unicode inspector that finds hidden characters |
+| **Developer · Format** (6) | JavaScript and TypeScript, HTML, CSS with a minifier, XML with a checker, SQL for 16 databases, YAML with its comments kept |
+| **Developer · Test** (5) | Regex tester with a time limit, a diff checker that writes patches, JSONPath as in RFC 9535, an HTML viewer in a sealed frame, a hex viewer for files of any size |
+| **Developer · Web** (8) | Decode, check and sign JWTs, take an address apart and strip its trackers, UTM links in bulk, cURL to fetch, Axios, Python and HTTPie, read a user agent, HTTP status codes, MIME types |
+| **Developer · Make** (8) | UUID v4 and v7, ULID and Nano ID, passwords, passphrases and PINs, random secrets, hashes and HMAC, 2FA codes, RSA, ECDSA and Ed25519 keys for PEM or SSH, locked messages, `.gitignore` files |
+| **Developer · System** (7) | Unix timestamps in any time zone, cron in words with its next runs, chmod, IPv4 and IPv6 subnets, semver and npm ranges, an ASCII table, a keyboard tester |
 | **PDF · Pages** (21) | Merge, split, organize by thumbnail, rotate, delete, extract, reverse, insert blanks, alternate and mix, crop, fix page size, N-up, booklet, divide, overlay, split odd and even pages, duplicate pages, add margins, split by bookmarks, split by size, join into one long page |
 | **PDF · Stamps** (9) | Edit PDF (add text, pictures, shapes and whiteout), highlight and note, page numbers, watermark, header and footer, Bates numbering, and a signature you draw, type or photograph, then drag onto the page, a colour or picture background, and a logo |
 | **PDF · Optimise** (7) | Compress to a KB target, rasterize, colour filters, remove blank pages, repair, linearize for fast web view, straighten tilted scans |
@@ -37,7 +43,7 @@ None of that work needs a server. Browsers can already do all of it. Klyro does 
 | **PDF · Inspect** (13) | Compare two PDFs by text and by pixel, view and edit metadata, remove annotations, flatten, fill forms, read aloud, in-page viewer, edit bookmarks, save, add and remove attachments, list and remove links, export form answers, see the fonts, images and space inside a file |
 | **PDF · Secure** (7) | Redact, privacy check that removes what it finds and then proves it, AES-256 encrypt, decrypt a file you have the password for, sign with a certificate, check an existing signature, see and change permissions |
 
-Every tool is one click away in the left rail, where each section folds away and a filter narrows all 164 down to a handful as you type, or `Ctrl`/`⌘ K` for the command palette. The *All tools* page lists them by section, and each section has a page of its own (`/tools/section/audio`); drop files on it first and it shows only the tools that can take them, with the files already loaded.
+Every tool is one click away in the left rail, where each section folds away and a filter narrows all 204 down to a handful as you type, or `Ctrl`/`⌘ K` for the command palette. The *All tools* page lists them by section, and each section has a page of its own (`/tools/section/audio`); drop files on it first and it shows only the tools that can take them, with the files already loaded.
 
 Two behaviours worth knowing because most tools get them wrong:
 
@@ -72,7 +78,7 @@ That is the whole app; there is no backend to run.
 Useful commands:
 
 ```bash
-npm test               # 1342 tests
+npm test               # 1606 tests
 npm run lint           # oxlint
 npm run typecheck      # tsc -b
 npm run build
@@ -93,6 +99,7 @@ web/                     the app; everything that touches a file lives here
     office/              .docx, .xlsx, .pptx, Markdown and friends, built on jszip
     video/ audio/        WebCodecs via mediabunny
     data/                table/, json/, convert/ and chart/; jobs.ts is what the worker runs
+    dev/                 encode/, format/, test/, web/, make/ and system/, with a jobs.ts of its own
     files/               zip, hashing, encryption, splitting
   src/tools/<section>/<slug>/   one folder per tool: meta.ts + seo.ts + Tool.tsx
   src/tools/<section>/_shared/  parts that several tools of a section use
@@ -105,7 +112,7 @@ web/                     the app; everything that touches a file lives here
   src/workspace/         the files you have added, kept while you move between tools
   src/lib/               plain helpers: formatting, page ranges, search
   src/pages/             home, console, tool and privacy pages
-  src/workers/           the image and data workers
+  src/workers/           the image, data and developer workers
   scripts/               the OCR engine's files, search pages, the new-tool starter
 infra/budget.yaml        an optional AWS spending alarm
 customHttp.yml           the production CSP and security headers
@@ -193,7 +200,7 @@ Running costs are bandwidth and nothing else, because nothing is processed serve
 ## Testing
 
 ```bash
-cd web && npm test        # 1342 tests
+cd web && npm test        # 1606 tests
 ```
 
 Tests run in Node, so anything needing a canvas, a worker or WebCodecs is verified by hand in the browser instead. Two of the unit tests exist to catch failures that would otherwise be silent: that every tool reaches the index, and that the third-party engines still export what the code calls.
@@ -219,6 +226,8 @@ Collected while building; useful before touching the same areas.
 - **`JSON.parse` changes data.** It rounds `12345678901234567890`, turns `1.50` into `1.5`, drops all but the last of two equal keys and moves keys that look like numbers to the front. The JSON tools read with a parser of their own that keeps all of it.
 - **A spreadsheet date is just a number.** 45200 is a day in October only because of the format on its cell, so the reader has to look at the styles, and at whether the workbook counts from 1900 or 1904.
 - **One column of IDs can slow a `Map` fifteenfold in Chrome.** Once a `Map` has seen text such as "17", every other text takes far longer to look up. A letter in front of each key avoids it, and a million rows went from 29 seconds to 6.
+- **A formatter can change what a file means.** A YAML library writes 1.50 back as 1.5 and shortens long numbers. *Format YAML* reads the meaning before and after, and hands nothing out unless the two are equal.
+- **Clocks skip hours and repeat them.** The next run of a cron job at 02:30 may not exist that day. Every wall-clock time is turned into a moment and back, and only the ones that survive the trip are listed.
 - **`new Quality(1_200_000)` in mediabunny is a quality *level*, not a bitrate** — the bitrate has to be named (`new Quality({ bitrate })`). A test now fails if the two are confused.
 - **pdf.js renders with `requestAnimationFrame`**, which browsers pause in background tabs; exports stall until you switch to the print intent.
 - **A monorepo Amplify app rejects a plain `customHeaders:` file** — it needs the `applications:` / `appRoot:` wrapper.
@@ -232,6 +241,7 @@ Collected while building; useful before touching the same areas.
 - **PDF to Word carries text, not layout.** A PDF stores glyphs at coordinates; paragraphs, tables and images do not survive.
 - **PDF to Excel is a heuristic** — rows from a shared baseline, columns from a shared left edge. Merged cells and wrapped lines are where it slips.
 - **Scanned pages hold pictures of words**, so text tools come back empty until OCR runs. OCR reads printed English and Hindi; handwriting is beyond it.
+- **The HTML viewer never runs scripts and never loads anything from another site.** Both would need the security policy that keeps your files here to be loosened.
 - **A drawn signature is not a cryptographic one.** *Sign PDF* puts a picture on the page; *Digital Signature* is the one that can be verified. Both say so on screen.
 - **A verified signature proves the file is unchanged, not who signed it.** That depends on the issuing certificate authority, so it is reported rather than judged, and self-signed certificates are labelled.
 - **JPEG 2000 images inside PDFs** may render blank in thumbnails and exports, because pdf.js needs extra decoder files for them.
