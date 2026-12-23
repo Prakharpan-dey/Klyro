@@ -20,11 +20,7 @@ export function diffLines(before: string[], after: string[]): DiffOp[] {
   let head = 0
   while (head < n && head < m && before[head] === after[head]) head++
   let tail = 0
-  while (
-    tail < n - head &&
-    tail < m - head &&
-    before[n - 1 - tail] === after[m - 1 - tail]
-  ) {
+  while (tail < n - head && tail < m - head && before[n - 1 - tail] === after[m - 1 - tail]) {
     tail++
   }
 

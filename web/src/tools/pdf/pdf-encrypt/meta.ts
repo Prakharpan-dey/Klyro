@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Lock a PDF with a password.',
   category: 'pdf',
   group: 'Secure',
+  words: 'protect password lock secure',
   accept: PDF_ACCEPT,
   multiple: true,
 }

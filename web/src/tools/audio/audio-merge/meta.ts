@@ -8,6 +8,7 @@ export const meta: ToolMeta = {
     'Put several sound files end to end, in the order you drag them, with an optional crossfade.',
   category: 'audio',
   group: 'Audio',
+  words: 'merge combine mp3 wav songs',
   accept: AUDIO_ACCEPT,
   multiple: true,
 }

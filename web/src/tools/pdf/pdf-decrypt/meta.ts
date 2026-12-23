@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Remove a password you already know.',
   category: 'pdf',
   group: 'Secure',
+  words: 'unlock remove password open locked',
   accept: PDF_ACCEPT,
   multiple: true,
 }
