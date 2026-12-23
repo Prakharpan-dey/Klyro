@@ -1,8 +1,9 @@
-import { useId, useRef, useState, type DragEvent } from 'react'
+import { useId, useRef, useState, type DragEvent, type Ref } from 'react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { formatBytes } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { readText } from '@/ops/data/source'
 
 /** A box to type or paste into, that also takes a file, opened or dropped on it. */
@@ -15,6 +16,8 @@ export function SourceBox({
   rows = 6,
   accept,
   most = 5,
+  prose = false,
+  area,
 }: {
   label: string
   value: string
@@ -26,6 +29,10 @@ export function SourceBox({
   accept?: string
   /** megabytes; more than a few in a text box makes the whole page slow */
   most?: number
+  /** sentences, broken between words; otherwise anywhere, for codes and addresses */
+  prose?: boolean
+  /** the box itself, for buttons that write into it */
+  area?: Ref<HTMLTextAreaElement>
 }) {
   const id = useId()
   const picker = useRef<HTMLInputElement>(null)
@@ -95,6 +102,7 @@ export function SourceBox({
         />
       </div>
       <Textarea
+        ref={area}
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -105,7 +113,11 @@ export function SourceBox({
         autoCapitalize="off"
         autoCorrect="off"
         placeholder={placeholder}
-        className="max-h-80 font-mono text-[11.5px] break-all whitespace-pre-wrap"
+        className={cn(
+          'font-mono text-[11.5px] whitespace-pre-wrap',
+          prose ? 'break-words' : 'break-all',
+          rows > 14 ? 'max-h-[560px]' : 'max-h-80',
+        )}
         style={{ minHeight: `${rows * 1.4 + 1}rem` }}
       />
       {problem && (

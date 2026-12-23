@@ -4,6 +4,7 @@ import { Field } from '@/components/console/Field'
 import { Segmented } from '@/components/console/Segmented'
 import { LiveLayout } from '@/components/tool/LiveLayout'
 import { Hint, LiveText, Problem } from '@/components/tool/LiveText'
+import { NumberField } from '@/components/tool/NumberField'
 import { SwitchRow } from '@/components/tool/SwitchRow'
 import { Button } from '@/components/ui/button'
 import { attempt } from '@/lib/attempt'
@@ -17,7 +18,6 @@ import {
   type PasswordOptions,
   type PhraseOptions,
 } from '@/ops/dev/make/password'
-import { NumberField } from '../_shared/NumberField'
 import { StrengthLine } from '../_shared/StrengthLine'
 import { meta } from './meta'
 

@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import { CopyButton } from './CopyButton'
 
 const MAX_CHARS = 20_000
@@ -7,11 +8,14 @@ export function TextPreview({
   text,
   partial,
   label,
+  wrap = false,
 }: {
   text: string
   /** made from the start of the file only */
   partial: boolean
   label: string
+  /** break long lines, for text made of sentences */
+  wrap?: boolean
 }) {
   const cut = text.length > MAX_CHARS
   return (
@@ -20,7 +24,10 @@ export function TextPreview({
         role="region"
         aria-label={label}
         tabIndex={0}
-        className="max-h-[420px] overflow-auto border border-line-soft p-3 font-mono text-[11.5px] leading-relaxed text-soft outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        className={cn(
+          'max-h-[420px] overflow-auto border border-line-soft p-3 font-mono text-[11.5px] leading-relaxed text-soft outline-none focus-visible:ring-1 focus-visible:ring-ring',
+          wrap && 'break-words whitespace-pre-wrap',
+        )}
       >
         {cut ? `${text.slice(0, MAX_CHARS)}…` : text}
       </pre>

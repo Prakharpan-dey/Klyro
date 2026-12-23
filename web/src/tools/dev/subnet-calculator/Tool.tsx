@@ -3,6 +3,7 @@ import { Field } from '@/components/console/Field'
 import { Segmented } from '@/components/console/Segmented'
 import { LiveLayout } from '@/components/tool/LiveLayout'
 import { Hint, LiveText, Notes, Problem } from '@/components/tool/LiveText'
+import { NumberField } from '@/components/tool/NumberField'
 import { SourceBox } from '@/components/tool/SourceBox'
 import { TablePreview } from '@/components/tool/TablePreview'
 import { ValueRows, type ValueRow } from '@/components/tool/ValueRows'
@@ -24,7 +25,6 @@ import {
   writeNetwork,
   type Network,
 } from '@/ops/dev/system/subnet'
-import { NumberField } from '../_shared/NumberField'
 import { meta } from './meta'
 
 const PARTS = 1024

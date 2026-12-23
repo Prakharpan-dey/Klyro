@@ -53,6 +53,9 @@ export function SaveText({
   )
 }
 
+/** More than this makes the page slow, and nobody reads it here. */
+const MOST = 50_000
+
 /** Text that was made, to copy or to save. */
 export function LiveText({
   text,
@@ -61,6 +64,7 @@ export function LiveText({
   type,
   facts,
   wrap = false,
+  prose = false,
 }: {
   text: string
   /** what it is, for the copy button and screen readers */
@@ -71,7 +75,10 @@ export function LiveText({
   facts?: string
   /** break long lines, for tokens and keys that have no line breaks */
   wrap?: boolean
+  /** the same between words, for sentences */
+  prose?: boolean
 }) {
+  const cut = text.length > MOST
   return (
     <div className="mt-3.5">
       <pre
@@ -81,12 +88,16 @@ export function LiveText({
         className={cn(
           'max-h-[420px] overflow-auto border border-line-soft p-3 font-mono text-[11.5px] leading-relaxed text-soft outline-none focus-visible:ring-1 focus-visible:ring-ring',
           wrap && 'break-all whitespace-pre-wrap',
+          prose && 'break-words whitespace-pre-wrap',
         )}
       >
-        {text}
+        {cut ? `${text.slice(0, MOST)}…` : text}
       </pre>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3 readout text-[10px] text-faint normal-case">
-        <span>{facts}</span>
+        <span>
+          {facts}
+          {cut && `${facts ? ' · ' : ''}only the start is shown here`}
+        </span>
         <span className="flex items-center gap-3">
           <CopyButton value={text} label={label}>
             COPY
