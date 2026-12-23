@@ -9,6 +9,7 @@ export const meta: ToolMeta = {
   group: 'Encode',
   words:
     'unicode character lookup code point invisible zero width space hidden characters homoglyph emoji utf-8 detector',
+  alsoIn: ['text'],
   input: 'none',
   accept: [],
   multiple: false,

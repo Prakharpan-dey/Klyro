@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Turn a Markdown file, or text you type, into a tidy PDF.',
   category: 'pdf',
   group: 'Convert',
+  alsoIn: ['text'],
   accept: MARKDOWN_ACCEPT,
   multiple: false,
 }

@@ -9,6 +9,7 @@ export const meta: ToolMeta = {
   group: 'Test',
   words:
     'compare text text compare compare two files text difference code compare patch side by side',
+  alsoIn: ['text'],
   input: 'none',
   accept: [],
   multiple: false,

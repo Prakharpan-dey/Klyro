@@ -8,7 +8,7 @@ export const meta: ToolMeta = {
   category: 'dev',
   group: 'Make',
   words: 'encrypt text decrypt message secret password aes encryption online protect note',
-  alsoIn: ['files'],
+  alsoIn: ['files', 'text'],
   input: 'none',
   accept: [],
   multiple: false,

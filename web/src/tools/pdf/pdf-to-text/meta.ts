@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Pull the words out as a text file.',
   category: 'pdf',
   group: 'Convert',
+  alsoIn: ['text'],
   accept: PDF_ACCEPT,
   multiple: true,
 }

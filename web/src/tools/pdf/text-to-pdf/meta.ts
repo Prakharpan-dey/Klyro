@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Paste or drop text and get a tidy PDF.',
   category: 'pdf',
   group: 'Convert',
+  alsoIn: ['text'],
   accept: ['text/plain', 'text/markdown', 'text/csv'],
   multiple: false,
 }

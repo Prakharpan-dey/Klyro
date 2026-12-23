@@ -8,6 +8,7 @@ export const meta: ToolMeta = {
   category: 'dev',
   group: 'Test',
   words: 'regular expression regexp regex checker match replace javascript pattern library extract',
+  alsoIn: ['text'],
   input: 'none',
   accept: [],
   multiple: false,
