@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Convert either way, with numbers kept as written.',
   category: 'data',
   group: 'Convert',
+  words: 'yml convert config',
   accept: YAML_JSON_ACCEPT,
   multiple: true,
 }

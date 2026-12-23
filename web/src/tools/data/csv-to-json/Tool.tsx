@@ -19,6 +19,9 @@ import { runData } from '@/ops/data/run'
 import { nameColumns } from '@/ops/data/table/header'
 import { meta } from './meta'
 
+const START_ONLY =
+  'Only the start of the file was read for this. A column of numbers here is written as text if anything further down is not a number.'
+
 export default function CsvToJsonTool() {
   const files = useToolFiles(meta.accept, meta.multiple)
   const job = useFileJob()
@@ -31,7 +34,7 @@ export default function CsvToJsonTool() {
   const [view, setView] = useState<'json' | 'table'>('json')
 
   const options: CsvToJsonOptions = { shape, hasHeader, typed, indent: compact ? 0 : 2 }
-  const { table, partial, problem, delimiter } = useTableHead(input, choice)
+  const { table, partial, problem, delimiter, notes } = useTableHead(input, choice)
   useStaleReset(job, [input.pasted, choice, options])
 
   const named = useMemo(() => table && nameColumns(table, hasHeader), [table, hasHeader])
@@ -58,7 +61,7 @@ export default function CsvToJsonTool() {
       compareSizes={false}
       needsFiles={false}
       canRun={input.sources.length > 1 || Boolean(table)}
-      intakeHint="A .csv, .tsv or .txt file. Or paste the rows below."
+      intakeHint="A .csv, .tsv or .txt file. Or paste the rows instead."
       runLabel="MAKE JSON"
       onRun={run}
       footnote="Read and written in this tab"
@@ -67,7 +70,7 @@ export default function CsvToJsonTool() {
           input={input}
           problem={problem}
           empty="Add a file or paste some rows, and the JSON shows here."
-          notes={partial ? [] : named?.notes}
+          notes={[...notes, ...(partial ? (typed ? [START_ONLY] : []) : (named?.notes ?? []))]}
         >
           {named && json !== undefined && (
             <>

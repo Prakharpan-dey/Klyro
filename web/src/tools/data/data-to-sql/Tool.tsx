@@ -23,7 +23,7 @@ import { baseName } from '@/ops/names'
 function tableName(file: File | undefined): string {
   const name = baseName(file?.name ?? '')
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, '_')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '_')
     .replace(/^_+|_+$/g, '')
   return !name || name === 'pasted' ? 'my_table' : name
 }
@@ -80,7 +80,7 @@ export default function DataToSqlTool() {
       compareSizes={false}
       needsFiles={false}
       canRun={input.sources.length > 1 || (Boolean(made) && !preview.busy && !preview.error)}
-      intakeHint="A .csv, .tsv, .json or .jsonl file. Or paste rows below."
+      intakeHint="A .csv, .tsv, .json or .jsonl file. Or paste rows instead."
       runLabel="MAKE SQL"
       onRun={run}
       footnote="Read and written in this tab"

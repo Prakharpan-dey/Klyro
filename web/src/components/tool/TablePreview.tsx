@@ -17,6 +17,7 @@ export function TablePreview({
   total,
   label,
   limit = MAX_ROWS,
+  columnLimit = MAX_COLUMNS,
   wrap = false,
   sort,
   onSort,
@@ -28,6 +29,7 @@ export function TablePreview({
   total?: number
   label: string
   limit?: number
+  columnLimit?: number
   /** show long cells in full, over several lines */
   wrap?: boolean
   sort?: { column: string; descending: boolean }
@@ -36,7 +38,7 @@ export function TablePreview({
   /** in place of the count underneath */
   caption?: ReactNode
 }) {
-  const columns = names.slice(0, MAX_COLUMNS)
+  const columns = names.slice(0, columnLimit)
   const shown = rows.slice(0, limit)
   const more = total === undefined || total > shown.length
 

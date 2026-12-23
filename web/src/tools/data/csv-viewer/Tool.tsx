@@ -13,12 +13,21 @@ import { Input } from '@/components/ui/input'
 import { useDataInput } from '@/hooks/useDataInput'
 import { useFileJob } from '@/hooks/useFileJob'
 import { useTableChange } from '@/hooks/useTableChange'
+import { useNewTable } from '@/hooks/useNewTable'
 import { useToolFiles } from '@/hooks/useToolFiles'
+import { focusSoon } from '@/lib/focusSoon'
 import type { Change } from '@/ops/data/table/change'
-import { needsValue, type Filter, type Test, type ViewOptions } from '@/ops/data/table/view'
+import {
+  MISSING_COLUMN,
+  needsValue,
+  type Filter,
+  type Test,
+  type ViewOptions,
+} from '@/ops/data/table/view'
 import { meta } from './meta'
 
 const PAGE = 100
+const COLUMNS = 300
 
 const TESTS: { value: Test; label: string }[] = [
   { value: 'contains', label: 'contains' },
@@ -43,14 +52,10 @@ export default function CsvViewerTool() {
   const [from, setFrom] = useState(0)
   const [wrap, setWrap] = useState(false)
 
-  // another file, or other rows of this one, start again at the top
-  const file = input.sources[0]
-  const [last, setLast] = useState(file)
-  if (file !== last) {
-    setLast(file)
+  useNewTable(files, input, hasHeader, choice, () => {
     setFrom(0)
-    if (files.list.length) setOptions({ search: '', filters: [] })
-  }
+    setOptions((all) => ({ search: all.search, filters: [] }))
+  })
   const set = (some: Partial<ViewOptions>) => {
     setOptions((all) => ({ ...all, ...some }))
     setFrom(0)
@@ -69,12 +74,19 @@ export default function CsvViewerTool() {
     page,
   })
   const columns = made?.columns ?? []
+  // fewer rows than before, and the page being looked at is gone
+  if (made && from > 0 && from >= made.total && !preview.busy) setFrom(0)
 
   // up, then down, then as in the file
   const sortBy = (column: string) => {
     const { sort } = options
     if (sort?.column !== column) set({ sort: { column, descending: false } })
     else set({ sort: sort.descending ? undefined : { column, descending: true } })
+  }
+
+  // rows pasted since may be narrower than the ones the choice was made for
+  if (preview.error?.startsWith(MISSING_COLUMN) && (options.sort || options.filters.length)) {
+    setOptions({ search: options.search, filters: [] })
   }
 
   return (
@@ -86,7 +98,7 @@ export default function CsvViewerTool() {
       compareSizes={false}
       needsFiles={false}
       canRun={canRun}
-      intakeHint="A .csv, .tsv or .txt file. Or paste the rows below."
+      intakeHint="A .csv, .tsv or .txt file. Or paste the rows instead."
       runLabel="SAVE THESE ROWS"
       onRun={run}
       footnote="Your original file is not changed"
@@ -119,6 +131,7 @@ export default function CsvViewerTool() {
                 total={made.total}
                 label="The table"
                 limit={PAGE}
+                columnLimit={COLUMNS}
                 wrap={wrap}
                 sort={options.sort}
                 onSort={sortBy}
@@ -128,6 +141,8 @@ export default function CsvViewerTool() {
                       {made.total
                         ? `Rows ${(from + 1).toLocaleString('en')} to ${(from + made.rows.length).toLocaleString('en')} of ${made.total.toLocaleString('en')}`
                         : 'No rows match'}
+                      {made.names.length > COLUMNS &&
+                        ` · first ${COLUMNS} of ${made.names.length.toLocaleString('en')} columns`}
                     </span>
                     <span className="flex gap-2">
                       <Button
@@ -179,7 +194,11 @@ export default function CsvViewerTool() {
                 <Button
                   variant="outline"
                   aria-label={`Remove filter ${i + 1}`}
-                  onClick={() => set({ filters: options.filters.filter((_, at) => at !== i) })}
+                  data-remove={i}
+                  onClick={() => {
+                    set({ filters: options.filters.filter((_, at) => at !== i) })
+                    focusSoon(`[data-remove="${i}"]`, `[data-remove="${i - 1}"]`, '[data-add]')
+                  }}
                   className="h-9 px-2.5"
                 >
                   <XIcon />
@@ -197,6 +216,7 @@ export default function CsvViewerTool() {
             ))}
             <Button
               variant="outline"
+              data-add
               disabled={!columns.length}
               onClick={() =>
                 set({

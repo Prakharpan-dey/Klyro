@@ -66,7 +66,7 @@ export function valueAt(root: Json, at: number[]): Json {
   return value
 }
 
-/** The place as code would write it, e.g. items[0]["full name"]. */
+/** The place as code would write it, less the variable in front: items[0]["full name"]. */
 export function pathOf(root: Json, at: number[]): string {
   let value = root
   let path = ''
@@ -75,7 +75,7 @@ export function pathOf(root: Json, at: number[]): string {
     if (!child) break
     const [key, inner] = child
     if (typeof key === 'number') path += `[${key}]`
-    else if (/^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(key)) path += path ? `.${key}` : key
+    else if (/^[\p{ID_Start}_$][\p{ID_Continue}$]*$/u.test(key)) path += path ? `.${key}` : key
     else path += `[${JSON.stringify(key)}]`
     value = inner
   }

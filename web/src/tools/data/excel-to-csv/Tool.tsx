@@ -67,6 +67,7 @@ export default function ExcelToCsvTool() {
           problem={preview.error}
           busy={preview.busy}
           empty="Add a workbook, and its sheets show here."
+          notes={sheet?.note ? [sheet.note] : []}
         >
           {sheet && (
             <>
@@ -86,6 +87,7 @@ export default function ExcelToCsvTool() {
                       )}
                     >
                       {each.name}
+                      {each.hidden && ' (hidden)'}
                     </button>
                   ))}
                 </div>

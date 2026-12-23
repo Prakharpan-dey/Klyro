@@ -59,7 +59,7 @@ export default function YamlJsonTool() {
       compareSizes={false}
       needsFiles={false}
       canRun={input.sources.length > 1 || (Boolean(made) && !preview.busy && !preview.error)}
-      intakeHint="A .yaml, .yml or .json file. Or paste the text below."
+      intakeHint="A .yaml, .yml or .json file. Or paste the text instead."
       runLabel={to === 'json' ? 'MAKE JSON' : 'MAKE YAML'}
       onRun={run}
       footnote="Read and written in this tab"

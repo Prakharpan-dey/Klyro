@@ -23,19 +23,24 @@ export interface ColumnProfile {
 
 const YES_NO = /^(true|false|yes|no)$/i
 
+/** Whole numbers too long to be held exactly are codes, and nobody wants their sum. */
+function isAmount(cell: string): boolean {
+  const value = amount(cell)
+  return value !== undefined && (Number.isSafeInteger(value) || !/^[+-]?\d+$/.test(cell.trim()))
+}
+
 /** What kind of values a column holds; every filled cell has to agree. */
 export function kindOf(cells: Iterable<string>): ColumnKind {
   let kind: ColumnKind = 'empty'
   for (const cell of cells) {
     if (!cell.trim()) continue
-    const own: ColumnKind =
-      amount(cell) !== undefined
-        ? 'number'
-        : moment(cell) !== undefined
-          ? 'date'
-          : YES_NO.test(cell.trim())
-            ? 'true/false'
-            : 'text'
+    const own: ColumnKind = isAmount(cell)
+      ? 'number'
+      : moment(cell) !== undefined
+        ? 'date'
+        : YES_NO.test(cell.trim())
+          ? 'true/false'
+          : 'text'
     if (own === 'text' || (kind !== 'empty' && kind !== own)) return 'text'
     kind = own
   }
@@ -46,8 +51,29 @@ function* cellsIn(counts: Map<string, number>) {
   for (const key of counts.keys()) yield cellOf(key)
 }
 
-/** Sums of many decimals pick up dust in the last digits; this brushes it off. */
-export const tidy = (value: number) => Number(value.toPrecision(12))
+/**
+ * Sums of many decimals pick up dust in the last digits; this brushes it off.
+ * Whole numbers have none, and rounding them would change real data.
+ */
+export const tidy = (value: number) =>
+  Number.isSafeInteger(value) ? value : Number(value.toPrecision(15))
+
+/** Adds up without letting the small errors of each step pile up (Neumaier). */
+export class Sum {
+  private sum = 0
+  private lost = 0
+
+  add(value: number) {
+    const next = this.sum + value
+    this.lost +=
+      Math.abs(this.sum) >= Math.abs(value) ? this.sum - next + value : value - next + this.sum
+    this.sum = next
+  }
+
+  get total() {
+    return this.sum + this.lost
+  }
+}
 
 export function profileTable({ names, rows }: NamedTable): ColumnProfile[] {
   return names.map((name, at) => {
@@ -79,9 +105,9 @@ export function profileTable({ names, rows }: NamedTable): ColumnProfile[] {
       const values = Float64Array.from(cells, (cell) => read(cell)!)
       let lowest = 0
       let highest = 0
-      let sum = 0
+      const sum = new Sum()
       values.forEach((value, i) => {
-        sum += value
+        sum.add(value)
         if (value < values[lowest]) lowest = i
         if (value > values[highest]) highest = i
       })
@@ -90,8 +116,8 @@ export function profileTable({ names, rows }: NamedTable): ColumnProfile[] {
       if (kind === 'number') {
         const sorted = values.sort()
         const half = sorted.length >> 1
-        profile.total = tidy(sum)
-        profile.average = tidy(sum / sorted.length)
+        profile.total = tidy(sum.total)
+        profile.average = tidy(sum.total / sorted.length)
         profile.middle = tidy(
           sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2,
         )

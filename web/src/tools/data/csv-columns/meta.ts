@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Pick, rename, reorder, split and join columns.',
   category: 'data',
   group: 'CSV',
+  words: 'delete remove rename reorder split join csv',
   accept: TABLE_ACCEPT,
   multiple: false,
 }

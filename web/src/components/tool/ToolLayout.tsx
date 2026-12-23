@@ -7,6 +7,7 @@ import { Panel, ReadoutRow } from '@/components/console/Panel'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { formatBytes, formatDuration } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import type { useFileJob } from '@/hooks/useFileJob'
 import { useToolSeo } from '@/hooks/useToolSeo'
 import type { ToolMeta } from '@/tools/types'
@@ -61,6 +62,8 @@ export function ToolLayout({
 }: ToolLayoutProps) {
   const running = job.status === 'running'
   const about = useToolSeo(meta)?.about
+  // a tool that makes something out of nothing has no files to ask for
+  const asks = meta.input !== 'none'
 
   // a result belongs to the files that made it: once those change, showing it
   // under the new ones would read as their output
@@ -112,69 +115,74 @@ export function ToolLayout({
       </div>
 
       <div className="grid grid-cols-1 items-start gap-3.5 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <Panel
-          label="A · Intake"
-          className="flex flex-col self-stretch"
-          meta={
-            files.files.length ? (
-              <button
-                type="button"
-                onClick={files.clear}
-                className="text-local hover:text-foreground"
-              >
-                {files.files.length} staged · {formatBytes(totalSize)} · clear
-              </button>
-            ) : (
-              <span className="text-dim">Empty</span>
-            )
-          }
-        >
-          {files.files.length > 0 && (
-            <div className="mt-3.5 max-h-[420px] overflow-y-auto">
-              {sortable ? (
-                <SortableFileList
-                  files={files.files}
-                  onMove={files.move}
-                  onRemove={files.remove}
-                  disabled={running}
-                />
+        {asks && (
+          <Panel
+            label="A · Intake"
+            className="flex flex-col self-stretch"
+            meta={
+              files.files.length ? (
+                <button
+                  type="button"
+                  onClick={files.clear}
+                  className="text-local hover:text-foreground"
+                >
+                  {files.files.length} staged · {formatBytes(totalSize)} · clear
+                </button>
               ) : (
-                <div className="flex flex-col gap-[7px]">
-                  {files.files.map((f) => (
-                    <FileRow
-                      key={f.id}
-                      file={f.file}
-                      detail={describeMeta(f.meta, f.file.size)}
-                      onRemove={running ? undefined : () => files.remove(f.id)}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-          <Dropzone
-            onFiles={files.add}
-            accept={meta.accept}
-            multiple={meta.multiple}
-            hint={intakeHint}
-            className="mt-[11px] flex-1"
-          />
-          {unreadable.length > 0 && (
-            <p role="alert" className="mt-2 readout text-[10px] text-egress">
-              {unreadable.map((f) => f.file.name).join(', ')} could not be read as a PDF · it may be
-              damaged or not a PDF at all
-            </p>
-          )}
-          <CutShortNotice files={files.files} />
-          {files.rejected > 0 && (
-            <p className="mt-2 readout text-[10px] text-egress">
-              {files.rejected} file{files.rejected === 1 ? '' : 's'} skipped · wrong type for this
-              tool
-            </p>
-          )}
-        </Panel>
+                <span className="text-dim">Empty</span>
+              )
+            }
+          >
+            {files.files.length > 0 && (
+              <div className="mt-3.5 max-h-[420px] overflow-y-auto">
+                {sortable ? (
+                  <SortableFileList
+                    files={files.files}
+                    onMove={files.move}
+                    onRemove={files.remove}
+                    disabled={running}
+                  />
+                ) : (
+                  <div className="flex flex-col gap-[7px]">
+                    {files.files.map((f) => (
+                      <FileRow
+                        key={f.id}
+                        file={f.file}
+                        detail={describeMeta(f.meta, f.file.size)}
+                        onRemove={running ? undefined : () => files.remove(f.id)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+            <Dropzone
+              onFiles={files.add}
+              accept={meta.accept}
+              multiple={meta.multiple}
+              hint={intakeHint}
+              className="mt-[11px] flex-1"
+            />
+            {unreadable.length > 0 && (
+              <p role="alert" className="mt-2 readout text-[10px] text-egress">
+                {unreadable.map((f) => f.file.name).join(', ')} could not be read as a PDF · it may
+                be damaged or not a PDF at all
+              </p>
+            )}
+            <CutShortNotice files={files.files} />
+            {files.rejected > 0 && (
+              <p className="mt-2 readout text-[10px] text-egress">
+                {files.rejected} file{files.rejected === 1 ? '' : 's'} skipped · wrong type for this
+                tool
+              </p>
+            )}
+          </Panel>
+        )}
 
-        <Panel label="B · Settings" className="flex flex-col gap-5 self-stretch">
+        <Panel
+          label={asks ? 'B · Settings' : 'A · Settings'}
+          className={cn('flex flex-col gap-5 self-stretch', !asks && 'lg:col-span-2')}
+        >
           <div className="flex flex-col gap-5">{settings}</div>
           {/* the same paragraph the prerendered page carries, so what a search
               result promises and what the tool says are one string */}
@@ -189,7 +197,7 @@ export function ToolLayout({
             )}
             <Button
               onClick={onRun}
-              disabled={running || (needsFiles && !files.files.length) || !canRun}
+              disabled={running || (asks && needsFiles && !files.files.length) || !canRun}
               className="h-auto py-3 text-[11.5px] font-semibold tracking-[0.12em]"
             >
               {running ? 'RUNNING…' : runLabel}

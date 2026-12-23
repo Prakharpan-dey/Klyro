@@ -58,7 +58,7 @@ export default function JsonFormatterTool() {
       cancellable
       needsFiles={false}
       canRun={input.sources.length > 1 || (Boolean(made) && !preview.busy && !preview.error)}
-      intakeHint="A .json or .jsonl file. Or paste the JSON below."
+      intakeHint="A .json or .jsonl file. Or paste the JSON instead."
       runLabel="SAVE JSON"
       onRun={run}
       footnote="Read and written in this tab"

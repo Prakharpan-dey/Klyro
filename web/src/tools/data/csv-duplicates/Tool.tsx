@@ -11,9 +11,11 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useDataInput } from '@/hooks/useDataInput'
 import { useFileJob } from '@/hooks/useFileJob'
 import { useTableChange } from '@/hooks/useTableChange'
+import { useNewTable } from '@/hooks/useNewTable'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import type { Change } from '@/ops/data/table/change'
 import type { DedupeOptions } from '@/ops/data/table/dedupe'
+import { MISSING_COLUMN } from '@/ops/data/table/view'
 import { meta } from './meta'
 
 export default function CsvDuplicatesTool() {
@@ -30,9 +32,16 @@ export default function CsvDuplicatesTool() {
   })
   const set = (some: Partial<DedupeOptions>) => setOptions((all) => ({ ...all, ...some }))
 
+  useNewTable(files, input, hasHeader, choice, () => set({ columns: [] }))
+
   const change: Change = useMemo(() => ({ kind: 'dedupe', options }), [options])
   const { preview, made, run, canRun } = useTableChange({ input, job, choice, hasHeader, change })
   const repeats = options.show === 'repeats'
+
+  // rows pasted since may be narrower than the ones the choice was made for
+  if (preview.error?.startsWith(MISSING_COLUMN) && options.columns.length) {
+    set({ columns: [] })
+  }
 
   return (
     <ToolLayout
@@ -43,7 +52,7 @@ export default function CsvDuplicatesTool() {
       compareSizes={false}
       needsFiles={false}
       canRun={canRun}
-      intakeHint="A .csv, .tsv or .txt file. Or paste the rows below."
+      intakeHint="A .csv, .tsv or .txt file. Or paste the rows instead."
       runLabel="SAVE ROWS"
       onRun={run}
       footnote="Your original file is not changed"

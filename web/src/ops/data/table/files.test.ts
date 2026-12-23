@@ -40,7 +40,7 @@ describe('stacking files', () => {
         ['1', '2'],
         ['3', '4'],
       ],
-      [],
+      ['The files name their columns differently; the names of the first file are used.'],
     ])
   })
 

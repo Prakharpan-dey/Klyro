@@ -2,8 +2,10 @@ import { LegacyExcelError, readWorkbook, type CellValue, type Sheet } from '../.
 
 function cellText(cell: CellValue | undefined): string {
   if (cell === null || cell === undefined) return ''
-  // a stored 0.30000000000000004 is a 0.3 to Excel, which shows 15 digits
-  if (typeof cell === 'number') return String(Number(cell.toPrecision(15)))
+  if (typeof cell === 'number') {
+    // a stored 0.30000000000000004 is a 0.3 to Excel, which shows 15 digits
+    return String(Number.isInteger(cell) ? cell : Number(cell.toPrecision(15)))
+  }
   return cell
 }
 

@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Get types that fit your data, from a sample.',
   category: 'data',
   group: 'Convert',
+  words: 'types interface ts',
   accept: JSON_ACCEPT,
   multiple: true,
 }

@@ -17,8 +17,9 @@ export interface TableProblem {
   /**
    * 'open-quote': a quote that is never closed, so the rest of the file is one cell.
    * 'after-quote': text between a closing quote and the next delimiter.
+   * 'stray-quote': a quote inside a cell that does not start with one.
    */
-  kind: 'open-quote' | 'after-quote'
+  kind: 'open-quote' | 'after-quote' | 'stray-quote'
 }
 
 export interface TableText {
@@ -27,7 +28,13 @@ export interface TableText {
   lines: number[]
   delimiter: Delimiter
   problems: TableProblem[]
+  /** rows that are one empty cell written as "", so not merely a blank line */
+  quotedBlanks?: Set<number>
+  /** how many rows end in each way; breaks inside a cell do not count */
+  endings?: Record<LineEnding, number>
 }
+
+export type LineEnding = '\r\n' | '\n' | '\r'
 
 const QUOTE = 34
 const LF = 10
@@ -44,6 +51,8 @@ export function readTable(text: string, delimiter: Delimiter = sniffDelimiter(te
   let line = 1
   let startedOn = 1
   let row: string[] = []
+  const quotedBlanks = new Set<number>()
+  const endings: Record<LineEnding, number> = { '\r\n': 0, '\n': 0, '\r': 0 }
 
   /** Where the unquoted run starting at `from` stops. */
   const runEnd = (from: number) => {
@@ -92,9 +101,12 @@ export function readTable(text: string, delimiter: Delimiter = sniffDelimiter(te
         at = stop
       }
       row.push(value)
+      if (!value && row.length === 1) quotedBlanks.add(rows.length)
     } else {
       const stop = runEnd(at)
-      row.push(text.slice(at, stop))
+      const cell = text.slice(at, stop)
+      if (cell.includes('"')) problems.push({ line, kind: 'stray-quote' })
+      row.push(cell)
       at = stop
     }
 
@@ -106,14 +118,17 @@ export function readTable(text: string, delimiter: Delimiter = sniffDelimiter(te
       continue
     }
     // CRLF is one line break, not two
-    at += text.charCodeAt(at) === CR && text.charCodeAt(at + 1) === LF ? 2 : 1
+    const ending =
+      text.charCodeAt(at) === LF ? '\n' : text.charCodeAt(at + 1) === LF ? '\r\n' : '\r'
+    endings[ending]++
+    at += ending.length
     finishRow()
     line++
     startedOn = line
   }
   if (row.length) finishRow()
 
-  return { rows, lines, delimiter, problems }
+  return { rows, lines, delimiter, problems, quotedBlanks, endings }
 }
 
 function countBreaks(value: string): number {
@@ -136,6 +151,7 @@ const SAMPLE_ROWS = 50
  */
 export function sniffDelimiter(text: string): Delimiter {
   const sample = text.slice(0, SAMPLE_CHARS)
+  const found = new Map<Delimiter, { even: number; columns: number }>()
   let best: Delimiter = ','
   let bestScore = 0
 
@@ -152,9 +168,19 @@ export function sniffDelimiter(text: string): Delimiter {
     const even = widths.filter((width) => width === first).length / widths.length
     // evenness decides; more columns only settles a tie
     const score = even * 1000 + Math.min(first, 999)
+    found.set(delimiter, { even, columns: first })
     if (score > bestScore) {
       best = delimiter
       bestScore = score
+    }
+  }
+  // Müller;12,50;3,10 falls apart evenly at its decimal commas too. Where another
+  // separator does so as well, into as many columns or more, that is the real one
+  const comma = found.get(',')
+  if (best === ',' && comma && /\d,[\d-]/.test(sample)) {
+    for (const other of [';', '\t', '|'] as const) {
+      const own = found.get(other)
+      if (own && own.even >= comma.even && own.columns >= comma.columns) return other
     }
   }
   return best

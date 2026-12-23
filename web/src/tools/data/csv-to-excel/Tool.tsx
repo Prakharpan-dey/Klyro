@@ -25,7 +25,7 @@ export default function CsvToExcelTool() {
   const [choice, setChoice] = useState<DelimiterChoice>('auto')
   const [hasHeader, setHasHeader] = useState(true)
   const [into, setInto] = useState<'one' | 'each'>('one')
-  const { table, partial, problem, delimiter } = useTableHead(input, choice)
+  const { table, partial, problem, delimiter, notes } = useTableHead(input, choice)
   useStaleReset(job, [input.pasted, choice, hasHeader, into])
 
   const { sources } = input
@@ -59,7 +59,7 @@ export default function CsvToExcelTool() {
       compareSizes={false}
       needsFiles={false}
       canRun={sources.length > 1 || Boolean(table)}
-      intakeHint="A .csv, .tsv or .txt file. Or paste the rows below."
+      intakeHint="A .csv, .tsv or .txt file. Or paste the rows instead."
       runLabel="MAKE WORKBOOK"
       onRun={run}
       footnote="Read and written in this tab"
@@ -68,7 +68,7 @@ export default function CsvToExcelTool() {
           input={input}
           problem={problem}
           empty="Add a file or paste some rows, and they show here."
-          notes={partial ? [] : named?.notes}
+          notes={[...notes, ...(partial ? [] : (named?.notes ?? []))]}
         >
           {named && (
             <TablePreview

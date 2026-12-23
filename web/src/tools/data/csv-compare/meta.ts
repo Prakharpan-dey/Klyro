@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'See added, removed and changed rows.',
   category: 'data',
   group: 'CSV',
+  words: 'diff difference changes',
   accept: TABLE_ACCEPT,
   multiple: true,
 }

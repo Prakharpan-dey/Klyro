@@ -70,7 +70,7 @@ export function compareJson(
   const changes: JsonChange[] = []
 
   const key = (path: string, name: string) =>
-    /^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(name)
+    /^[\p{ID_Start}_$][\p{ID_Continue}$]*$/u.test(name)
       ? path
         ? `${path}.${name}`
         : name

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowDownIcon, ArrowUpIcon, XIcon } from '@phosphor-icons/react'
 import { Field } from '@/components/console/Field'
 import { ColumnPicker } from '@/components/tool/ColumnPicker'
@@ -14,12 +14,21 @@ import { Input } from '@/components/ui/input'
 import { useDataInput } from '@/hooks/useDataInput'
 import { useFileJob } from '@/hooks/useFileJob'
 import { useTableChange } from '@/hooks/useTableChange'
+import { useNewTable } from '@/hooks/useNewTable'
 import { useToolFiles } from '@/hooks/useToolFiles'
+import { focusSoon } from '@/lib/focusSoon'
 import type { Change } from '@/ops/data/table/change'
 import type { ColumnSource, NewColumn } from '@/ops/data/table/columns'
 import { meta } from './meta'
 
-const asIs = (column: string): NewColumn => ({ name: column, from: { kind: 'cell', column } })
+/** Its own name for each line, so that focus follows a column when it moves. */
+type Planned = NewColumn & { id: string }
+
+const asIs = (column: string): Planned => ({
+  id: `as-${column}`,
+  name: column,
+  from: { kind: 'cell', column },
+})
 
 /** Where a column came from, for the line under its name. */
 function origin(from: ColumnSource, name: string): string | undefined {
@@ -35,33 +44,30 @@ export default function CsvColumnsTool() {
   const [choice, setChoice] = useState<DelimiterChoice>('auto')
   const [hasHeader, setHasHeader] = useState(true)
   /** undefined until something is changed: every column, as it is */
-  const [edited, setEdited] = useState<NewColumn[]>()
+  const [edited, setEdited] = useState<Planned[]>()
   const [splitting, setSplitting] = useState('')
   const [cut, setCut] = useState(' ')
   const [parts, setParts] = useState('2')
   const [joining, setJoining] = useState<string[]>([])
+  const [moved, setMoved] = useState<{ id: string; by: 'up' | 'down' }>()
   const [glue, setGlue] = useState(' ')
 
   // an empty view asks for the columns as they are
   const change: Change = useMemo(
     () =>
       edited
-        ? { kind: 'columns', plan: edited }
+        ? { kind: 'columns', plan: edited.map(({ name, from }) => ({ name, from })) }
         : { kind: 'view', options: { search: '', filters: [] } },
     [edited],
   )
   const { preview, made, run, canRun } = useTableChange({ input, job, choice, hasHeader, change })
   const columns = useMemo(() => made?.columns ?? [], [made])
 
-  // a plan made for one table means nothing in the next
-  const [lastKey, setLastKey] = useState('')
-  const key = `${files.files[0]?.id ?? input.pasted.split('\n', 1)[0]}|${hasHeader}|${choice}`
-  if (key !== lastKey) {
-    setLastKey(key)
+  useNewTable(files, input, hasHeader, choice, () => {
     setEdited(undefined)
     setSplitting('')
     setJoining([])
-  }
+  })
 
   const plan = edited ?? columns.map(asIs)
   const used = new Set(plan.flatMap(({ from }) => (from.kind === 'cell' ? [from.column] : [])))
@@ -72,7 +78,19 @@ export default function CsvColumnsTool() {
     const [item] = next.splice(at, 1)
     next.splice(to, 0, item)
     setEdited(next)
+    setMoved({ id: item.id, by: to > at ? 'down' : 'up' })
   }
+
+  // the line was moved in the page, which takes the focus off its button
+  useEffect(() => {
+    if (!moved) return
+    const button = (by: string) =>
+      document.querySelector<HTMLButtonElement>(`[data-move="${CSS.escape(`${by}-${moved.id}`)}"]`)
+    const same = button(moved.by)
+    const other = button(moved.by === 'down' ? 'up' : 'down')
+    if (same && !same.disabled) same.focus()
+    else other?.focus()
+  }, [moved])
 
   const free = (name: string, taken: NewColumn[]) => {
     let own = name
@@ -86,6 +104,7 @@ export default function CsvColumnsTool() {
     const at = plan.findIndex(({ from }) => from.kind === 'cell' && from.column === column)
     const rest = plan.filter((_, i) => i !== at)
     const made = Array.from({ length: count }, (_, part) => ({
+      id: crypto.randomUUID(),
       name: free(`${column}_${part + 1}`, rest),
       from: { kind: 'part' as const, column, by: cut, part, parts: count },
     }))
@@ -98,6 +117,7 @@ export default function CsvColumnsTool() {
     const rest = plan.filter((each) => !isJoined(each))
     setEdited(
       rest.toSpliced(at < 0 ? rest.length : at, 0, {
+        id: crypto.randomUUID(),
         name: free(joining.join('_'), rest),
         from: { kind: 'join', columns: joining, by: glue },
       }),
@@ -114,7 +134,7 @@ export default function CsvColumnsTool() {
       compareSizes={false}
       needsFiles={false}
       canRun={canRun}
-      intakeHint="A .csv, .tsv or .txt file. Or paste the rows below."
+      intakeHint="A .csv, .tsv or .txt file. Or paste the rows instead."
       runLabel="SAVE COLUMNS"
       onRun={run}
       footnote="Your original file is not changed"
@@ -153,10 +173,10 @@ export default function CsvColumnsTool() {
           >
             {plan.length ? (
               <ol className="flex max-h-96 flex-col gap-1.5 overflow-y-auto p-px">
-                {plan.map(({ name, from }, i) => {
+                {plan.map(({ id, name, from }, i) => {
                   const from_ = origin(from, name)
                   return (
-                    <li key={i} className="flex items-start gap-1">
+                    <li key={id} className="flex items-start gap-1">
                       <div className="min-w-0 flex-1">
                         <Input
                           aria-label={`Name of column ${i + 1}`}
@@ -179,6 +199,7 @@ export default function CsvColumnsTool() {
                       <Button
                         variant="outline"
                         aria-label={`Move up: ${name}`}
+                        data-move={`up-${id}`}
                         disabled={i === 0}
                         onClick={() => move(i, i - 1)}
                         className="h-9 px-2"
@@ -188,6 +209,7 @@ export default function CsvColumnsTool() {
                       <Button
                         variant="outline"
                         aria-label={`Move down: ${name}`}
+                        data-move={`down-${id}`}
                         disabled={i === plan.length - 1}
                         onClick={() => move(i, i + 1)}
                         className="h-9 px-2"
@@ -197,7 +219,15 @@ export default function CsvColumnsTool() {
                       <Button
                         variant="outline"
                         aria-label={`Leave out: ${name}`}
-                        onClick={() => setEdited(plan.filter((_, at) => at !== i))}
+                        data-remove={i}
+                        onClick={() => {
+                          setEdited(plan.filter((_, at) => at !== i))
+                          focusSoon(
+                            `[data-remove="${i}"]`,
+                            `[data-remove="${i - 1}"]`,
+                            '[data-back]',
+                          )
+                        }}
                         className="h-9 px-2"
                       >
                         <XIcon />
@@ -224,6 +254,7 @@ export default function CsvColumnsTool() {
                         key={name}
                         type="button"
                         aria-label={`Put back: ${name}`}
+                        data-back
                         onClick={() =>
                           setEdited([...plan, { ...asIs(name), name: free(name, plan) }])
                         }
@@ -310,6 +341,11 @@ export default function CsvColumnsTool() {
             checked={hasHeader}
             onChange={setHasHeader}
           />
+          {!hasHeader && (
+            <p className="font-sans text-[12px] leading-relaxed text-faint">
+              The names are only for finding your way here. A file without names is saved without.
+            </p>
+          )}
         </>
       }
     />

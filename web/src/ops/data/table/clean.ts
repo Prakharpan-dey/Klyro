@@ -1,4 +1,4 @@
-import { uniqueNames, type NamedTable } from './header'
+import type { NamedTable } from './header'
 import { columnAt } from './view'
 
 export interface CleanOptions {
@@ -7,7 +7,7 @@ export interface CleanOptions {
   trim: boolean
   /** several spaces in a row become one */
   squeeze: boolean
-  /** N/A, null, - and the like count as empty */
+  /** N/A, NaN, null, none, unknown, - and ? count as empty */
   markers: boolean
   letters: 'keep' | 'lower' | 'upper' | 'title'
   dropRows: boolean
@@ -16,7 +16,7 @@ export interface CleanOptions {
   fill: string
 }
 
-const MARKERS = /^(n\/?a|#n\/a|null|none|nil|nan|undefined|missing|unknown|-+|\?+)$/i
+const MARKERS = /^(n\/?a|#n\/a|nan|null|none|unknown|-+|\?+)$/i
 // trim() knows every kind of space, but not the marks that take up no room
 const EDGES = /^[\s\u200b\u2060\ufeff]+|[\s\u200b\u2060\ufeff]+$/g
 
@@ -109,9 +109,21 @@ export function cleanTable(
   }
 
   const whole = kept.length === names.length
-  const own = kept.map(({ name }) => (trim ? name.replace(EDGES, '') : name))
+  // names of the chosen columns are trimmed too, unless that would make two the same
+  const own = kept.map(({ name }) => name)
+  let renamed = 0
+  if (trim) {
+    kept.forEach(({ name, i }, place) => {
+      const short = name.replace(EDGES, '')
+      if (short === name || !short || !at.includes(i) || own.includes(short)) return
+      own[place] = short
+      renamed++
+    })
+  }
+  say(renamed, 'column name tidied', 'column names tidied')
+
   return {
-    names: uniqueNames(own, own.length),
+    names: own,
     rows: whole ? out : out.map((row) => kept.map(({ i }) => row[i])),
     notes,
     done,

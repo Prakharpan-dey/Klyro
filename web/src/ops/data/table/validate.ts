@@ -1,5 +1,5 @@
 import type { DecodedText } from '../text'
-import type { TableText } from './read'
+import type { LineEnding, TableText } from './read'
 
 export interface Finding {
   /** the line of the file, counted from 1 */
@@ -16,24 +16,26 @@ export interface Report {
 const DELIMITER_NAMES = { ',': 'comma', ';': 'semicolon', '\t': 'tab', '|': 'pipe' }
 const cells = (count: number) => `${count} ${count === 1 ? 'cell' : 'cells'}`
 
-function lineEndings(text: string): string {
-  const windows = text.split('\r\n').length - 1
-  const unix = text.split('\n').length - 1 - windows
-  const old = text.split('\r').length - 1 - windows
-  const kinds = [windows && 'Windows', unix && 'Mac and Linux', old && 'old Mac'].filter(Boolean)
-  return kinds.length > 1 ? `mixed: ${kinds.join(', ')}` : kinds[0] || 'none'
+const ENDING_NAMES: Record<LineEnding, string> = {
+  '\r\n': 'Windows',
+  '\n': 'Mac and Linux',
+  '\r': 'old Mac',
 }
 
 /** Looks a table over for what trips up the programs that will read it. */
 export function validateTable(
   { text, encoding, guessed, marked }: DecodedText,
-  { rows, lines, delimiter, problems }: TableText,
+  { rows, lines, delimiter, problems, endings, quotedBlanks }: TableText,
   hasHeader: boolean,
 ): Report {
   const findings: Finding[] = []
   const add = (line: number, problem: string) => findings.push({ line, problem })
   const isBlank = (row: string[]) => row.length === 1 && row[0] === ''
 
+  const used = (Object.keys(ENDING_NAMES) as LineEnding[])
+    .filter((ending) => endings?.[ending])
+    .map((ending) => ENDING_NAMES[ending])
+  if (used.length > 1) add(1, `Lines end in different ways: ${used.join(', ')}`)
   if (guessed) add(1, 'The text is not UTF-8. Accents may be wrong in other programs')
   if (text.includes('\uFFFD')) {
     const at = text.indexOf('\uFFFD')
@@ -45,9 +47,11 @@ export function validateTable(
   for (const { line, kind } of problems) {
     add(
       line,
-      kind === 'open-quote'
-        ? 'A quote opens here and never closes, so the rest of the file is one cell'
-        : 'There is text right after a closing quote',
+      {
+        'open-quote': 'A quote opens here and never closes, so the rest of the file is one cell',
+        'after-quote': 'There is text right after a closing quote',
+        'stray-quote': 'There is a quote inside a cell that is not in quotes itself',
+      }[kind],
     )
   }
 
@@ -79,7 +83,7 @@ export function validateTable(
   // one column wide, a blank line may well be an empty value
   const last = rows.findLastIndex((row) => !isBlank(row))
   rows.forEach((row, i) => {
-    if (isBlank(row)) {
+    if (isBlank(row) && !quotedBlanks?.has(i)) {
       if (width > 1) add(lines[i], i > last ? 'An empty line at the end' : 'An empty line')
       return
     }
@@ -105,7 +109,7 @@ export function validateTable(
       ['Columns', width.toLocaleString('en')],
       ['Separator', DELIMITER_NAMES[delimiter]],
       ['Text', names[encoding] + (marked && encoding === 'utf-8' ? ' with a mark' : '')],
-      ['Line endings', lineEndings(text)],
+      ['Line endings', used.length > 1 ? `mixed: ${used.join(', ')}` : (used[0] ?? 'none')],
     ],
     findings,
   }

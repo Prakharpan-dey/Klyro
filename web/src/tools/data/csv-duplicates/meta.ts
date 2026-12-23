@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Find repeated rows, by every column or a few.',
   category: 'data',
   group: 'CSV',
+  words: 'dedupe unique repeated csv',
   accept: TABLE_ACCEPT,
   multiple: true,
 }

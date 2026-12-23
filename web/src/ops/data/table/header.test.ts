@@ -16,7 +16,9 @@ describe('nameColumns', () => {
   it('names what has no name, and repeats, without taking a name in use', () => {
     const { names, notes } = named('a,,a,a_2,a\n1,2,3,4,5\n')
     expect(names).toEqual(['a', 'column_2', 'a_3', 'a_2', 'a_4'])
-    expect(notes.join()).toContain('3 columns had no name of its own: column_2, a_3, a_4')
+    expect(notes.join()).toContain(
+      '3 columns got a new name, since the old one was missing or repeated: column_2, a_3, a_4',
+    )
   })
 
   it('gives cells past the last name a column, and counts uneven rows', () => {

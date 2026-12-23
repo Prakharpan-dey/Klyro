@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Write the table and its rows for your database.',
   category: 'data',
   group: 'Convert',
+  words: 'insert database postgres mysql sqlite tsv',
   accept: ROWS_ACCEPT,
   multiple: true,
 }

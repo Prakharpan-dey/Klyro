@@ -25,7 +25,11 @@ function usePreview<I, R>(
         (value) => signal.aborted || setMade({ input, value }),
         (err: unknown) =>
           signal.aborted ||
-          setMade({ input, error: err instanceof Error ? err.message : String(err) }),
+          setMade((last) => ({
+            input,
+            value: last?.value,
+            error: err instanceof Error ? err.message : String(err),
+          })),
       )
     }, PAUSE_MS)
     return () => {

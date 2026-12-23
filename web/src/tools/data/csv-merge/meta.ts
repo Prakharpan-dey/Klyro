@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Stack files into one, or join two on a column.',
   category: 'data',
   group: 'CSV',
+  words: 'combine join append lookup vlookup',
   accept: TABLE_ACCEPT,
   multiple: true,
 }

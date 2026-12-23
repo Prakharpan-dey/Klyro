@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Read a CSV as a table, then save the rows you need.',
   category: 'data',
   group: 'CSV',
+  words: 'tsv open read search table',
   accept: TABLE_ACCEPT,
   multiple: false,
 }

@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'List what changed, whatever the key order.',
   category: 'data',
   group: 'JSON',
+  words: 'diff difference changes',
   accept: JSON_ACCEPT,
   multiple: true,
 }

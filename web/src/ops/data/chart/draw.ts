@@ -84,15 +84,32 @@ export function ticks(low: number, high: number, about: number): number[] {
   return out
 }
 
-/** 1,000 in full, but 20K once an axis reaches ten thousand. */
+const exact = new Intl.NumberFormat('en', { maximumSignificantDigits: 15 })
+const bare = new Intl.NumberFormat('en', { useGrouping: false, maximumSignificantDigits: 15 })
+
+/**
+ * 1,000 in full, but 20K once an axis reaches ten thousand, with as many
+ * decimals as it takes to tell the numbers apart.
+ */
 function axisNumbers(values: number[]): (value: number) => string {
   const most = Math.max(...values.map(Math.abs))
-  const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
-  const full = new Intl.NumberFormat('en', { maximumSignificantDigits: 6 })
-  return (value) => (most >= 10_000 ? compact : full).format(value)
+  if (most < 10_000) return (value) => exact.format(value)
+  const different = new Set(values).size
+  for (const maximumFractionDigits of [1, 2, 3]) {
+    const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits })
+    if (new Set(values.map((value) => compact.format(value))).size === different) {
+      return (value) => compact.format(value)
+    }
+  }
+  return (value) => exact.format(value)
 }
 
-const exact = new Intl.NumberFormat('en', { maximumSignificantDigits: 12 })
+/** Whole numbers around the present are years, and nobody writes 1,990. */
+function placeNumbers(steps: number[]): (value: number) => string {
+  const years = steps.every((step) => step >= 1500 && step <= 2200)
+  return years ? (value) => bare.format(value) : axisNumbers(steps)
+}
+
 const round = (n: number) => Math.round(n * 100) / 100
 
 /** A bar with its far end rounded and its foot square on the baseline. */
@@ -209,6 +226,11 @@ export function drawChart(data: ChartData, { title, theme, width = 960 }: DrawOp
   }
   const [floor, ceiling] = [steps[0], steps.at(-1)!]
   const say = axisNumbers(steps)
+  const first = series[0].values.filter((value) => value !== null)
+  // the numbers on the bars have to differ where the bars do
+  const large = kind === 'bar' ? axisNumbers([...first, ...steps]) : say
+  const sayValue = (value: number) =>
+    Math.abs(value) < 10_000 ? exact.format(value) : large(value)
   const yName = series.length === 1 ? series[0].name : ''
 
   // long names, many of them, or groups too tight to stand side by side
@@ -221,9 +243,14 @@ export function drawChart(data: ChartData, { title, theme, width = 960 }: DrawOp
 
   /** Names down the side: room for long ones, and for many. */
   function lyingBars(): Drawing {
-    const left =
+    const names =
       24 + Math.min(260, width * 0.35, Math.max(...labels.map((label) => widthOf(label)))) + 10
-    const right = width - 24 - 56
+    // room for the longest number past the end of its bar, on either side
+    const single = series.length === 1
+    const below = single ? first.filter((value) => value < 0) : []
+    const left = names + Math.max(0, ...below.map((value) => widthOf(sayValue(value)) + 6))
+    const said = single ? first.map((value) => sayValue(value)) : ['']
+    const right = width - 24 - Math.max(20, ...said.map((each) => widthOf(each) + 8))
     const thick = Math.min(24, series.length > 1 ? 14 : 18)
     const band = series.length * (thick + 2) + 12
     if (yName) {
@@ -236,11 +263,11 @@ export function drawChart(data: ChartData, { title, theme, width = 960 }: DrawOp
       out.push(
         `<path d="M${round(at(step))} ${top}V${bottom}" stroke="${step === 0 ? ink.axis : ink.grid}"/>`,
       )
-      text(at(step), bottom + 18, say(step), { anchor: 'middle' })
     }
+    under(bottom - 2, steps.map(at), steps.map(say), left, right)
     const hits = labels.map((label, i): Hit => {
       const start = top + i * band + 6
-      text(left - 10, start + (band - 12) / 2 + 3, fit(label, left - 34), {
+      text(names - 10, start + (band - 12) / 2 + 3, fit(label, names - 34), {
         anchor: 'end',
         fill: ink.text,
       })
@@ -253,7 +280,7 @@ export function drawChart(data: ChartData, { title, theme, width = 960 }: DrawOp
           out.push(bar(from, y, to - from, thick, value < 0 ? 'left' : 'right', colors[s]))
         // the only number on the bar; with several series they would crowd
         if (series.length === 1) {
-          text(value < 0 ? from - 6 : to + 6, y + thick / 2 + 4, say(value), {
+          text(value < 0 ? from - 6 : to + 6, y + thick / 2 + 4, sayValue(value), {
             anchor: value < 0 ? 'end' : 'start',
             fill: ink.text,
           })
@@ -319,7 +346,7 @@ export function drawChart(data: ChartData, { title, theme, width = 960 }: DrawOp
         const [y0, y1] = [down(0), down(value)].sort((a, b) => a - b)
         const x = centers[i] - block / 2 + s * (thick + 2)
         if (y1 > y0) out.push(bar(x, y0, thick, y1 - y0, value < 0 ? 'down' : 'up', colors[s]))
-        const written = say(value)
+        const written = sayValue(value)
         if (series.length === 1 && widthOf(written) < band - 4) {
           text(centers[i], value < 0 ? y1 + 15 : y0 - 7, written, {
             anchor: 'middle',
@@ -402,7 +429,8 @@ export function drawChart(data: ChartData, { title, theme, width = 960 }: DrawOp
     const [from, to] = [steps[0], steps.at(-1)!]
     const across = (value: number) =>
       left + 8 + ((value - from) / (to - from)) * (right - left - 20)
-    const say = axisNumbers(steps)
+    const say = placeNumbers(steps)
+    const years = say(2000) === '2000'
     under(bottom, steps.map(across), steps.map(say), left, right)
     const small = labels.length > 400
     const hits: Hit[] = []
@@ -418,7 +446,7 @@ export function drawChart(data: ChartData, { title, theme, width = 960 }: DrawOp
         hits.push({
           x,
           y,
-          title: `${data.xName}: ${exact.format(positions![i])}`,
+          title: `${data.xName}: ${years ? bare.format(positions![i]) : exact.format(positions![i])}`,
           rows: [{ name, value: exact.format(value), color: colors[s] }],
         })
       })
@@ -440,7 +468,7 @@ export function drawChart(data: ChartData, { title, theme, width = 960 }: DrawOp
     let angle = -Math.PI / 2
     const point = (a: number, r: number) =>
       `${round(cx + Math.cos(a) * r)} ${round(cy + Math.sin(a) * r)}`
-    const first = wide ? cy - (values.length * 30) / 2 + 18 : cy + radius + 40
+    const lineOne = wide ? cy - (values.length * 30) / 2 + 18 : cy + radius + 40
     const said = values.map((value) => `${share.format(value / total)}  ·  ${exact.format(value)}`)
     const start = wide ? width * 0.32 + radius + 50 : 24
     const numbers = Math.max(...said.map((each) => widthOf(each)))
@@ -459,7 +487,7 @@ export function drawChart(data: ChartData, { title, theme, width = 960 }: DrawOp
           ? `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="${colors[i]}"/>`
           : `<path d="M${round(cx)} ${cy}L${point(angle, radius)}A${radius} ${radius} 0 ${big} 1 ${point(next, radius)}Z" fill="${colors[i]}" stroke="${ink.surface}" stroke-width="2" stroke-linejoin="round"/>`,
       )
-      const y = first + i * 30
+      const y = lineOne + i * 30
       out.push(
         `<rect x="${round(start)}" y="${y - 10}" width="12" height="12" rx="2" fill="${colors[i]}"/>`,
       )

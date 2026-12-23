@@ -88,7 +88,7 @@ function Row({ branch, few, ...tree }: TreeProps & { branch: Branch; few: boolea
           aria-pressed={chosen}
           onClick={() => tree.onSelect(at)}
           className={cn(
-            'min-w-0 flex-1 truncate px-1 py-[3px] text-left font-mono text-[12px] outline-none hover:bg-raised focus-visible:ring-1 focus-visible:ring-ring',
+            'min-w-52 flex-1 truncate px-1 py-[3px] text-left font-mono text-[12px] outline-none hover:bg-raised focus-visible:ring-1 focus-visible:ring-ring',
             chosen && 'bg-primary/15',
           )}
         >

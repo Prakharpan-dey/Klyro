@@ -49,16 +49,19 @@ function look(value: Json, shape: Shape, big: { count: number }) {
 /** "user-details" → "UserDetails" */
 function typeName(from: string): string {
   const name = from
-    .split(/[^\p{L}\p{N}]+/u)
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
     .filter(Boolean)
     .map((word) => word[0].toUpperCase() + word.slice(1))
     .join('')
   return /^[\p{L}]/u.test(name) ? name : `Type${name}`
 }
 
-/** The name for one of a list: "cities" → "city", "users" → "user". */
+/** The name for one of a list: "cities" → "city", "addresses" → "address". */
 function single(name: string): string {
+  if (/(series|species)$/i.test(name)) return `${name}Item`
+  if (/(movies|cookies|caches)$/i.test(name)) return name.slice(0, -1)
   if (/ies$/i.test(name) && name.length > 4) return `${name.slice(0, -3)}y`
+  if (/((ss|sh|ch|x|zz)es|[^aeo]uses)$/i.test(name)) return name.slice(0, -2)
   if (/(ss|us|is)$/i.test(name) || !/s$/i.test(name)) return `${name}Item`
   return name.slice(0, -1)
 }
@@ -86,7 +89,7 @@ export function jsonToTypes(
 
   const objectType = (each: Shape, wanted: string, fixed?: string): string => {
     const lines = [...each.fields!].map(([key, field]) => {
-      const name = /^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(key) ? key : JSON.stringify(key)
+      const name = /^[\p{ID_Start}_$][\p{ID_Continue}$]*$/u.test(key) ? key : JSON.stringify(key)
       const optional = field.seen < each.objects ? '?' : ''
       return `  ${name}${optional}: ${typeOf(field.shape, key)}`
     })

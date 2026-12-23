@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Turn records into a table, nested values and all.',
   category: 'data',
   group: 'Convert',
+  words: 'jsonl table convert spreadsheet',
   accept: JSON_ACCEPT,
   multiple: true,
 }

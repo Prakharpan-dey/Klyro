@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Turn table rows into JSON records, lists or JSON Lines.',
   category: 'data',
   group: 'Convert',
+  words: 'tsv jsonl convert',
   accept: TABLE_ACCEPT,
   multiple: true,
 }

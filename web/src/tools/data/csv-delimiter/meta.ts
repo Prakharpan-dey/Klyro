@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Swap commas, semicolons, tabs and pipes in a CSV.',
   category: 'data',
   group: 'Convert',
+  words: 'tsv delimiter comma semicolon tab convert',
   accept: TABLE_ACCEPT,
   multiple: true,
 }

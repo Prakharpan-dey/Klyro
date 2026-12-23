@@ -16,6 +16,7 @@ import { useTableHead } from '@/hooks/useTableHead'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { eachFile } from '@/ops/batch'
 import { runData } from '@/ops/data/run'
+import { quoteNotes } from '@/ops/data/table/header'
 import { formulaNote, writeTable, type TableStyle } from '@/ops/data/table/write'
 import { meta } from './meta'
 
@@ -27,7 +28,7 @@ export default function CsvDelimiterTool() {
   const csv = useCsvStyle(';')
   const [quoteAll, setQuoteAll] = useState(false)
   const [lineEnding, setLineEnding] = useState<'windows' | 'unix'>('windows')
-  const { table, partial, problem, delimiter } = useTableHead(input, choice)
+  const { table, partial, problem, delimiter, notes: early } = useTableHead(input, choice)
 
   const style: TableStyle = useMemo(
     () => ({
@@ -40,10 +41,16 @@ export default function CsvDelimiterTool() {
   useStaleReset(job, [input.pasted, choice, style])
 
   const text = useMemo(
-    () => table && writeTable(table.rows, { ...style, mark: false }),
+    () =>
+      table &&
+      writeTable(table.rows, { ...style, mark: false }, (i) => !table.quotedBlanks?.has(i)),
     [table, style],
   )
-  const formulas = table && !partial && !style.safe ? formulaNote(table.rows) : undefined
+  const notes = [
+    ...early,
+    ...quoteNotes(table?.problems ?? [], partial),
+    table && !partial && !style.safe ? formulaNote(table.rows) : undefined,
+  ].filter((note) => note !== undefined)
 
   const run = () =>
     job.run((progress, signal) =>
@@ -66,7 +73,7 @@ export default function CsvDelimiterTool() {
       compareSizes={false}
       needsFiles={false}
       canRun={input.sources.length > 1 || Boolean(table)}
-      intakeHint="A .csv, .tsv or .txt file. Or paste the rows below."
+      intakeHint="A .csv, .tsv or .txt file. Or paste the rows instead."
       runLabel="CHANGE IT"
       onRun={run}
       footnote="Read and written in this tab"
@@ -75,7 +82,7 @@ export default function CsvDelimiterTool() {
           input={input}
           problem={problem}
           empty="Add a file or paste some rows, and the new text shows here."
-          notes={formulas ? [formulas] : []}
+          notes={notes}
         >
           {text !== undefined && <TextPreview text={text} partial={partial} label="the new text" />}
         </DataPreview>

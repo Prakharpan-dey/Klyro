@@ -19,8 +19,8 @@ describe('tableToSql', () => {
   it('gives each column a type that loses nothing', () => {
     expect(sql(text).text).toBe(
       [
-        'CREATE TABLE "t" (\n  "id" INTEGER,\n  "code" TEXT,\n  "price" NUMERIC,\n  "day" DATE,\n  "ok" BOOLEAN,\n  "note" TEXT\n);\n',
         'BEGIN;',
+        'CREATE TABLE "t" (\n  "id" INTEGER,\n  "code" TEXT,\n  "price" NUMERIC,\n  "day" DATE,\n  "ok" BOOLEAN,\n  "note" TEXT\n);\n',
         'INSERT INTO "t" ("id", "code", "price", "day", "ok", "note") VALUES',
         "  (1, '007', 1.50, '2026-12-22', TRUE, 'it''s'),",
         "  (2, '008', 10, '2026-02-28', FALSE, NULL);",

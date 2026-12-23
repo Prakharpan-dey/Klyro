@@ -79,6 +79,8 @@ export function jsonToTable(value: Json, lists: ListStyle): JsonTable {
     }
 
     const spread = (inner: Json, path: string) => {
+      // a record with nothing in it is a row with nothing in it
+      if (!path && isObject(inner) && !inner.entries.length) return
       if (isObject(inner) && inner.entries.length) {
         for (const [key, each] of inner.entries) spread(each, path ? `${path}.${key}` : key)
       } else if (Array.isArray(inner) && inner.length && lists === 'columns') {

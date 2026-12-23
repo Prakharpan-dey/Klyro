@@ -12,9 +12,11 @@ import { Input } from '@/components/ui/input'
 import { useDataInput } from '@/hooks/useDataInput'
 import { useFileJob } from '@/hooks/useFileJob'
 import { useTableChange } from '@/hooks/useTableChange'
+import { useNewTable } from '@/hooks/useNewTable'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import type { Change } from '@/ops/data/table/change'
 import type { CleanOptions } from '@/ops/data/table/clean'
+import { MISSING_COLUMN } from '@/ops/data/table/view'
 import { meta } from './meta'
 
 const START: CleanOptions = {
@@ -32,7 +34,7 @@ const START: CleanOptions = {
 const SWITCHES = [
   ['trim', 'Trim spaces at the ends of cells'],
   ['squeeze', 'Turn double spaces into one'],
-  ['markers', 'Treat N/A, null and - as empty'],
+  ['markers', 'Count N/A, NaN, null, none, unknown, - and ? as empty'],
   ['dropRows', 'Drop empty rows'],
   ['dropColumns', 'Drop empty columns'],
 ] as const
@@ -46,8 +48,15 @@ export default function CsvCleanerTool() {
   const [options, setOptions] = useState(START)
   const set = (some: Partial<CleanOptions>) => setOptions((all) => ({ ...all, ...some }))
 
+  useNewTable(files, input, hasHeader, choice, () => set({ columns: [] }))
+
   const change: Change = useMemo(() => ({ kind: 'clean', options }), [options])
   const { preview, made, run, canRun } = useTableChange({ input, job, choice, hasHeader, change })
+
+  // rows pasted since may be narrower than the ones the choice was made for
+  if (preview.error?.startsWith(MISSING_COLUMN) && options.columns.length) {
+    set({ columns: [] })
+  }
 
   return (
     <ToolLayout
@@ -58,7 +67,7 @@ export default function CsvCleanerTool() {
       compareSizes={false}
       needsFiles={false}
       canRun={canRun}
-      intakeHint="A .csv, .tsv or .txt file. Or paste the rows below."
+      intakeHint="A .csv, .tsv or .txt file. Or paste the rows instead."
       runLabel="CLEAN IT"
       onRun={run}
       footnote="Your original file is not changed"

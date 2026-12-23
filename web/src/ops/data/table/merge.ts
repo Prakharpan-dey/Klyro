@@ -85,6 +85,15 @@ function stack(
         : 'The files do not all have the same number of columns.',
     )
   }
+  const [first] = sources
+  if (
+    by === 'place' &&
+    sources.some(({ table }) =>
+      table.names.some((name, i) => name !== first.table.names[i] && i < first.table.names.length),
+    )
+  ) {
+    notes.push('The files name their columns differently; the names of the first file are used.')
+  }
   if (addSource) names.push(claim('file', new Set(names)))
   return { names, rows, notes }
 }

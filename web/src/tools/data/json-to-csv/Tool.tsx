@@ -55,7 +55,7 @@ export default function JsonToCsvTool() {
       needsFiles={false}
       // with several files, one that is broken is skipped and named
       canRun={input.sources.length > 1 || (Boolean(made) && !preview.busy && !preview.error)}
-      intakeHint="A .json or .jsonl file. Or paste the JSON below."
+      intakeHint="A .json or .jsonl file. Or paste the JSON instead."
       runLabel="MAKE CSV"
       onRun={run}
       footnote="Read and written in this tab"

@@ -5,12 +5,14 @@ import { JsonMistake } from '@/components/tool/JsonMistake'
 import { PasteField } from '@/components/tool/PasteField'
 import { TextPreview } from '@/components/tool/TextPreview'
 import { ToolLayout } from '@/components/tool/ToolLayout'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useDataInput } from '@/hooks/useDataInput'
 import { useFileJob } from '@/hooks/useFileJob'
 import { useJsonTree } from '@/hooks/useJsonTree'
 import { useStaleReset } from '@/hooks/useStaleReset'
 import { useToolFiles } from '@/hooks/useToolFiles'
+import { focusSoon } from '@/lib/focusSoon'
 import type { JobResult } from '@/ops/data/jobs'
 import { meta } from './meta'
 import { Inside } from './Tree'
@@ -33,6 +35,7 @@ export default function JsonViewerTool() {
     size?: number
     single?: boolean
     problem?: string
+    note?: string
     selected?: number[]
   }>({})
   // everything known belongs to one file, and goes with it
@@ -43,8 +46,8 @@ export default function JsonViewerTool() {
     let live = true
     const timer = setTimeout(() => {
       ask('treeRoot', {}).then(
-        ({ size, holds }) =>
-          live && setState({ file, size, single: !holds, selected: holds ? undefined : [] }),
+        ({ size, holds, note }) =>
+          live && setState({ file, size, note, single: !holds, selected: holds ? undefined : [] }),
         (err: Error) => live && setState({ file, problem: err.message }),
       )
     }, PAUSE_MS)
@@ -72,7 +75,7 @@ export default function JsonViewerTool() {
       compareSizes={false}
       needsFiles={false}
       canRun={read && !problem}
-      intakeHint="A .json or .jsonl file. Or paste the JSON below."
+      intakeHint="A .json or .jsonl file. Or paste the JSON instead."
       runLabel={selected?.length ? 'SAVE WHAT IS SELECTED' : 'SAVE ALL OF IT'}
       onRun={run}
       footnote="Read in this tab, and kept open only while you look at it"
@@ -83,6 +86,7 @@ export default function JsonViewerTool() {
           help={problem && input.head && <JsonMistake text={input.head.text} message={problem} />}
           busy={Boolean(file) && !read && !problem}
           empty="Add a file or paste some JSON, and you can look around in it here."
+          notes={now.note ? [now.note] : []}
         >
           {ask && read && (
             <div className="mt-3.5 grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -115,7 +119,18 @@ export default function JsonViewerTool() {
               </div>
               <div className="min-w-0">
                 {selected ? (
-                  <Detail ask={ask} at={selected} />
+                  <Detail
+                    ask={ask}
+                    at={selected}
+                    onClear={
+                      now.single
+                        ? undefined
+                        : () => {
+                            setState({ ...now, file, selected: undefined })
+                            focusSoon('[aria-label="The tree"] [aria-pressed]')
+                          }
+                    }
+                  />
                 ) : (
                   <p className="font-sans text-[12.5px] text-faint">
                     Select anything in the tree to see it in full, and to copy it or the path to it.
@@ -144,7 +159,7 @@ export default function JsonViewerTool() {
 }
 
 /** One value in full, with the path to it. */
-function Detail({ ask, at }: { ask: Ask; at: number[] }) {
+function Detail({ ask, at, onClear }: { ask: Ask; at: number[]; onClear?: () => void }) {
   const [shown, setShown] = useState<JobResult<'treeValue'>>()
   const place = at.join('.')
 
@@ -175,6 +190,11 @@ function Detail({ ask, at }: { ask: Ask; at: number[] }) {
         </div>
       )}
       <TextPreview text={shown.text} partial={shown.partial} label="the value" />
+      {onClear && (
+        <Button variant="outline" onClick={onClear} className="mt-3 h-9">
+          SELECT NOTHING
+        </Button>
+      )}
     </div>
   )
 }

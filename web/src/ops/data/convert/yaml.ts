@@ -4,6 +4,7 @@ import {
   Document,
   isAlias,
   isMap,
+  isPair,
   isScalar,
   isSeq,
   parseAllDocuments,
@@ -33,6 +34,13 @@ export interface Converted<T> {
   notes: string[]
 }
 
+/** Any way YAML can spell a whole number, in plain digits, however long. */
+function wholeNumber(source: string): string | undefined {
+  const [, sign, digits] = /^([+-]?)(0x[\da-f]+|0o[0-7]+|\d+)$/i.exec(source) ?? []
+  if (!digits) return undefined
+  return (sign === '-' ? '-' : '') + BigInt(digits)
+}
+
 export function yamlToJson(text: string): Converted<Json> {
   const documents = parseAllDocuments(text, { uniqueKeys: true })
   const notes: string[] = []
@@ -49,6 +57,9 @@ export function yamlToJson(text: string): Converted<Json> {
 
   let made = 0
   let odd = 0
+  /** numbers that lost a zero in front, and keys that became the same */
+  const zeros: string[] = []
+  const twice: string[] = []
 
   const count = (more: number) => {
     made += more
@@ -74,8 +85,25 @@ export function yamlToJson(text: string): Converted<Json> {
       return value
     }
 
+    /** Keys are always text in JSON, so 200 becomes "200". */
+    const nameOf = (key: ParsedNode): string => {
+      const name = read(key)
+      return typeof name === 'string' ? name : printJson(name, { indent: 0 })
+    }
+
     const readOwn = (node: Exclude<ParsedNode, Alias.Parsed>): Json => {
-      if (isSeq(node)) return node.items.map((item) => read(item as ParsedNode))
+      if (isSeq(node)) {
+        // !!omap and !!pairs are lists of single keys
+        const pairs = node.items.filter((item) => isPair(item)) as Pair<
+          ParsedNode,
+          ParsedNode | null
+        >[]
+        if (!pairs.length) return node.items.map((item) => read(item as ParsedNode))
+        const each = pairs.map(({ key, value }): [string, Json] => [nameOf(key), read(value)])
+        return String(node.tag).endsWith('omap')
+          ? { kind: 'object', entries: each }
+          : each.map((entry) => ({ kind: 'object', entries: [entry] }))
+      }
       if (isMap(node)) {
         const own = new Map<string, Json>()
         const merged = new Map<string, Json>()
@@ -90,8 +118,9 @@ export function yamlToJson(text: string): Converted<Json> {
             }
             continue
           }
-          const name = read(key)
-          own.set(typeof name === 'string' ? name : printJson(name, { indent: 0 }), read(value))
+          const name = nameOf(key)
+          if (own.has(name)) twice.push(name)
+          own.set(name, read(value))
         }
         for (const [k, v] of merged) if (!own.has(k)) own.set(k, v)
         return { kind: 'object', entries: [...own] }
@@ -102,6 +131,17 @@ export function yamlToJson(text: string): Converted<Json> {
     const scalar = (value: unknown, source: string | undefined): Json => {
       if (typeof value === 'number') {
         if (source && JSON_NUMBER.test(source)) return { kind: 'number', text: source }
+        const whole = source && wholeNumber(source)
+        // YAML 1.1 reads 012 as eight and two, so the value decides
+        if (whole && Number(whole) === value) {
+          if (/^[+-]?0\d/.test(source)) zeros.push(source)
+          return { kind: 'number', text: whole }
+        }
+        const [, minus, zero, decimal] = /^([+-]?)(0*)(\d+\.\d+)$/.exec(source ?? '') ?? []
+        if (decimal) {
+          if (zero) zeros.push(source!)
+          return { kind: 'number', text: (minus === '-' ? '-' : '') + decimal }
+        }
         // .inf and .nan have no number in JSON; 0x1f and +5 do
         if (!Number.isFinite(value)) {
           odd++
@@ -120,6 +160,25 @@ export function yamlToJson(text: string): Converted<Json> {
   }
 
   const values = documents.map(convert)
+  if (zeros.length) {
+    notes.push(
+      `${zeros[0]} is a number in YAML and lost its zero in front${zeros.length > 1 ? `, and so did ${zeros.length - 1} more` : ''}. Put quotes around codes to keep them.`,
+    )
+  }
+  if (twice.length) {
+    notes.push(
+      `"${twice[0]}" is there twice once keys are text, as JSON has them; the last was kept.`,
+    )
+  }
+  const tags = documents.flatMap(({ warnings }) =>
+    warnings.filter(({ code }) => code === 'TAG_RESOLVE_FAILED'),
+  )
+  if (tags.length) {
+    const [tag] = /![^\s]+/.exec(tags[0].message) ?? ['A tag']
+    notes.push(
+      `JSON has no place for tags such as ${tag}, so ${tags.length === 1 ? 'one was' : `${tags.length} were`} left out and only the values kept.`,
+    )
+  }
   if (odd) notes.push(`${odd} ${odd === 1 ? 'value' : 'values'} JSON has no kind for became text.`)
   if (values.length === 1) return { value: values[0], notes }
   notes.push(`The ${values.length} documents in the file became one list.`)

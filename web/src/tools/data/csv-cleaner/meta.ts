@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Trim spaces, drop empty rows and fill the gaps.',
   category: 'data',
   group: 'CSV',
+  words: 'trim spaces empty blank missing tsv',
   accept: TABLE_ACCEPT,
   multiple: true,
 }

@@ -7,6 +7,8 @@ export const meta: ToolMeta = {
   summary: 'Tidy, shrink, sort and check JSON.',
   category: 'data',
   group: 'JSON',
+  words:
+    'pretty print validate json check json pretty beautify minify validate validator lint sort',
   accept: JSON_ACCEPT,
   multiple: true,
 }

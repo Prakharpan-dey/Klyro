@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Save every sheet as a plain CSV file.',
   category: 'data',
   group: 'Convert',
+  words: 'xlsx convert spreadsheet',
   accept: XLSX_ACCEPT,
   multiple: true,
 }

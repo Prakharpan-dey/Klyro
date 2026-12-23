@@ -21,6 +21,10 @@ export type CellValue = string | number | null
 export interface Sheet {
   name: string
   rows: CellValue[][]
+  /** when reading: the sheet is hidden in Excel */
+  hidden?: boolean
+  /** when reading: formulas saved without their result, which come out empty */
+  unsolved?: number
   /** when writing: how many decimals each column of numbers shows */
   decimals?: (number | undefined)[]
 }
@@ -89,6 +93,8 @@ function cellText(
   if (type === 'b') return value === '1' ? 'TRUE' : 'FALSE'
   const number = Number(value)
   if (!Number.isFinite(number) || value.trim() === '') return value
+  // longer than a number can hold exactly: the digits themselves are safer
+  if (/^-?\d+$/.test(value) && !Number.isSafeInteger(number)) return value
   const shape = formats.shapes[Number(style ?? 0)]
   return (shape && formatExcelDate(number, shape, formats.from1904)) ?? number
 }
@@ -138,9 +144,16 @@ export async function readWorkbook(file: File): Promise<Sheet[]> {
     const path = rels.get(id) ?? `xl/worksheets/sheet${index + 1}.xml`
     const xml = parts.get(path.replace(/^xl\/\.\.\//, ''))
     if (!xml) return
+    const unsolved = elements(xml, 'c').filter(
+      // t="str" with nothing in it is a formula whose result is empty text
+      ({ attrs, inner }) =>
+        /<f[\s>/]/.test(inner) && !/<v[^>]*>[^<]|<is[\s>]/.test(inner) && attrs.t !== 'str',
+    ).length
     sheets.push({
       name: sheet.attrs.name || `Sheet ${index + 1}`,
       rows: sheetRows(xml, shared, formats),
+      ...(/hidden/i.test(sheet.attrs.state ?? '') && { hidden: true }),
+      ...(unsolved > 0 && { unsolved }),
     })
   })
 

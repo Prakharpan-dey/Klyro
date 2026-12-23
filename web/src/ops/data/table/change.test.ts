@@ -5,7 +5,8 @@ import { arrangeColumns } from './columns'
 import { dedupeTable, type DedupeOptions } from './dedupe'
 import { nameColumns, type NamedTable } from './header'
 import { readTable } from './read'
-import { looseNumber, viewTable, type Test, type ViewOptions } from './view'
+import { looseNumber } from './amount'
+import { viewTable, type Test, type ViewOptions } from './view'
 
 const table = (text: string): NamedTable => nameColumns(readTable(text, ','), true)
 
@@ -108,11 +109,16 @@ describe('cleanTable', () => {
 
   it('trims every kind of space, names included, and counts the cells', () => {
     const { names, rows, done } = clean(' a ,b\n\u00a0x  y\u200b ,ok\n', { trim: true })
-    expect([names, rows, done]).toEqual([['a', 'b'], [['x  y', 'ok']], ['1 cell tidied']])
+    expect([names, rows, done]).toEqual([
+      ['a', 'b'],
+      [['x  y', 'ok']],
+      ['1 cell tidied', '1 column name tidied'],
+    ])
   })
 
-  it('keeps names apart when trimming makes them equal', () => {
-    expect(clean('a, a\n1,2\n', { trim: true }).names).toEqual(['a', 'a_2'])
+  it('leaves a name alone when trimming would make two the same, or it was not chosen', () => {
+    expect(clean('a, a\n1,2\n', { trim: true }).names).toEqual(['a', ' a'])
+    expect(clean(' a, b\n1,2\n', { trim: true, columns: [' a'] }).names).toEqual(['a', ' b'])
   })
 
   it('squeezes spaces but not line breaks', () => {

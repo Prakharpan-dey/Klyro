@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Make a real workbook, with codes and zeros intact.',
   category: 'data',
   group: 'Convert',
+  words: 'xlsx tsv convert spreadsheet',
   accept: TABLE_ACCEPT,
   multiple: true,
 }

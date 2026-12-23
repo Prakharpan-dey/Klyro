@@ -20,6 +20,8 @@ export function useTableHead(input: ReturnType<typeof useDataInput>, choice: Del
   return {
     table: empty ? undefined : table,
     partial: Boolean(head?.partial),
+    /** said before anything is made of the file */
+    notes: head?.note ? [head.note] : [],
     problem: error ?? (empty ? 'There is nothing in this file' : undefined),
     /** undefined when it is to be found from the file */
     delimiter,

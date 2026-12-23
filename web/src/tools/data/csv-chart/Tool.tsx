@@ -15,6 +15,7 @@ import { useDataInput } from '@/hooks/useDataInput'
 import { useFileJob } from '@/hooks/useFileJob'
 import { useJobPreview } from '@/hooks/useJobPreview'
 import { useStaleReset } from '@/hooks/useStaleReset'
+import { useNewTable } from '@/hooks/useNewTable'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { MAX_SERIES, type ChartKind, type ChartOptions } from '@/ops/data/chart/data'
 import { drawChart, type Theme } from '@/ops/data/chart/draw'
@@ -47,14 +48,10 @@ export default function CsvChartTool() {
   const [format, setFormat] = useState<'png' | 'svg'>('png')
   const [view, setView] = useState<'chart' | 'numbers'>('chart')
 
-  // columns picked for one table mean nothing in the next
-  const key = `${files.files[0]?.id ?? input.pasted.split('\n', 1)[0]}|${hasHeader}|${choice}`
-  const [lastKey, setLastKey] = useState(key)
-  if (key !== lastKey) {
-    setLastKey(key)
+  useNewTable(files, input, hasHeader, choice, () => {
     setX(undefined)
     setY(undefined)
-  }
+  })
 
   const delimiter = choice === 'auto' ? undefined : choice
   const wanted = useMemo(
@@ -97,7 +94,7 @@ export default function CsvChartTool() {
       compareSizes={false}
       needsFiles={false}
       canRun={Boolean(data) && !preview.busy && !preview.error}
-      intakeHint="A .csv, .tsv or .txt file. Or paste the rows below."
+      intakeHint="A .csv, .tsv or .txt file. Or paste the rows instead."
       runLabel="SAVE CHART"
       onRun={run}
       footnote="Read and worked out in this tab"

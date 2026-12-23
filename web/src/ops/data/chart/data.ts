@@ -1,6 +1,6 @@
 import { amount, moment } from '../table/amount'
 import type { NamedTable } from '../table/header'
-import { kindOf, tidy, type ColumnKind } from '../table/profile'
+import { kindOf, Sum, tidy, type ColumnKind } from '../table/profile'
 import { cellOf, keyOf } from '../table/key'
 import { columnAt } from '../table/view'
 
@@ -78,7 +78,11 @@ export function chartData(
   const { x, y } = choose(columns, options)
   const counting = combine === 'count' && kind !== 'scatter'
   if (!y.length && !counting) {
-    throw new Error('Pick a column of numbers to draw, or count the rows instead')
+    throw new Error(
+      kind === 'scatter'
+        ? 'Dots need two columns of numbers: one along the bottom and one to measure'
+        : 'Pick a column of numbers to draw, or count the rows instead',
+    )
   }
   const notes: string[] = []
   if (options.y && options.y.length > y.length) {
@@ -124,19 +128,19 @@ export function chartData(
     }
   }
 
-  const groups = new Map<string, { sums: number[]; counts: number[]; rows: number }>()
+  const groups = new Map<string, { sums: Sum[]; counts: number[]; rows: number }>()
   for (const row of table.rows) {
     const key = keyOf((row[xAt] ?? '').trim() || '(empty)')
     let group = groups.get(key)
     if (!group) {
-      group = { sums: yAt.map(() => 0), counts: yAt.map(() => 0), rows: 0 }
+      group = { sums: yAt.map(() => new Sum()), counts: yAt.map(() => 0), rows: 0 }
       groups.set(key, group)
     }
     group.rows++
     yAt.forEach((at, s) => {
       const value = read(row[at])
       if (value === null) return
-      group.sums[s] += value
+      group.sums[s].add(value)
       group.counts[s]++
     })
   }
@@ -147,7 +151,9 @@ export function chartData(
     values: counting
       ? [group.rows as number | null]
       : group.sums.map((sum, s) =>
-          group.counts[s] ? tidy(combine === 'average' ? sum / group.counts[s] : sum) : null,
+          group.counts[s]
+            ? tidy(combine === 'average' ? sum.total / group.counts[s] : sum.total)
+            : null,
         ),
   }))
 
@@ -162,7 +168,7 @@ export function chartData(
     const shown = thin(placed, MAX_POINTS)
     if (shown.length < placed.length) {
       notes.push(
-        `${shown.length.toLocaleString('en')} of ${placed.length.toLocaleString('en')} points are drawn.`,
+        `${shown.length.toLocaleString('en')} of ${placed.length.toLocaleString('en')} points are drawn, spread evenly.`,
       )
     }
     points = shown.map(({ point }) => point)
@@ -175,11 +181,22 @@ export function chartData(
     if (!points.length) throw new Error('There is nothing above zero to draw')
     points.sort((a, b) => b.values[0]! - a.values[0]!)
     points = foldRest(points, MAX_SLICES, combine, notes)
-  } else if (points.length > MAX_BARS) {
-    if (kind === 'bar') {
-      points.sort((a, b) => (b.values[0] ?? -Infinity) - (a.values[0] ?? -Infinity))
-      points = foldRest(points, MAX_BARS, combine, notes)
-    } else if (points.length > MAX_POINTS) points = thin(points, MAX_POINTS)
+  } else if (kind === 'bar' && xKind === 'date' && !groups.has(keyOf('(empty)'))) {
+    points.sort((a, b) => moment(a.label)! - moment(b.label)!)
+    if (points.length > MAX_BARS) {
+      notes.push(
+        `Only the latest ${MAX_BARS} of ${points.length.toLocaleString('en')} dates fit as bars. A line shows them all.`,
+      )
+      points = points.slice(-MAX_BARS)
+    }
+  } else if (kind === 'bar' && points.length > MAX_BARS) {
+    points.sort((a, b) => (b.values[0] ?? -Infinity) - (a.values[0] ?? -Infinity))
+    points = foldRest(points, MAX_BARS, combine, notes)
+  } else if (points.length > MAX_POINTS) {
+    notes.push(
+      `${MAX_POINTS.toLocaleString('en')} of ${points.length.toLocaleString('en')} points are drawn, spread evenly.`,
+    )
+    points = thin(points, MAX_POINTS)
   }
 
   return {
@@ -221,11 +238,14 @@ function foldRest(points: Point[], most: number, combine: string, notes: string[
     notes.push(`Only the ${left.length} largest are drawn; ${count} more are not.`)
     return left
   }
+  // the data may well have an "Other" of its own
+  let label = 'Other'
+  while (left.some((point) => point.label === label)) label = `All ${label.toLowerCase()}`
   notes.push(
-    `The ${left.length} largest are drawn, and the other ${count} are together as "Other".`,
+    `The ${left.length} largest are drawn, and the other ${count} are together as "${label}".`,
   )
   const values = points[0].values.map((_, s) =>
     tidy(rest.reduce((sum, point) => sum + (point.values[s] ?? 0), 0)),
   )
-  return [...left, { label: 'Other', values }]
+  return [...left, { label, values }]
 }

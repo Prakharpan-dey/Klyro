@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Find broken rows and quotes, with line numbers.',
   category: 'data',
   group: 'CSV',
+  words: 'check lint errors broken',
   accept: TABLE_ACCEPT,
   multiple: true,
 }

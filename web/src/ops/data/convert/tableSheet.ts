@@ -37,7 +37,10 @@ export function tableToSheet(
   })
 
   let cut = 0
+  let stripped = 0
   const text = (cell: string) => {
+    // oxlint-disable-next-line no-control-regex -- a workbook cannot hold these
+    if (/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(cell)) stripped++
     if (cell.length <= MAX_CHARS) return cell
     cut++
     return cell.slice(0, MAX_CHARS)
@@ -47,10 +50,11 @@ export function tableToSheet(
   )
   return {
     sheet: { name, rows: hasHeader ? [names.map(text), ...body] : body, decimals },
-    notes: cut
-      ? [
-          `${cut.toLocaleString('en')} ${cut === 1 ? 'cell was' : 'cells were'} cut to ${MAX_CHARS.toLocaleString('en')} characters, the most Excel can hold.`,
-        ]
-      : [],
+    notes: [
+      cut &&
+        `${cut.toLocaleString('en')} ${cut === 1 ? 'cell was' : 'cells were'} cut to ${MAX_CHARS.toLocaleString('en')} characters, the most Excel can hold.`,
+      stripped &&
+        `Invisible control characters were left out of ${stripped.toLocaleString('en')} ${stripped === 1 ? 'cell' : 'cells'}; a workbook cannot hold them.`,
+    ].filter((note) => typeof note === 'string'),
   }
 }

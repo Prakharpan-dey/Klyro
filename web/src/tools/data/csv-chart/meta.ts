@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Bar, line, area, scatter or pie, as PNG or SVG.',
   category: 'data',
   group: 'CSV',
+  words: 'graph plot diagram scatter',
   accept: TABLE_ACCEPT,
   multiple: false,
 }

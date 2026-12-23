@@ -1,3 +1,4 @@
+import { amount } from './amount'
 import type { NamedTable } from './header'
 
 export type Test =
@@ -17,23 +18,19 @@ export interface ViewOptions {
   sort?: { column: string; descending: boolean }
 }
 
-/** Reads "1,250.50" and "-3" as numbers for comparing; undefined for anything else. */
-export function looseNumber(cell: string): number | undefined {
-  const text = cell.trim()
-  if (!/^[+-]?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(text)) return undefined
-  return Number(text.replaceAll(',', ''))
-}
+/** How the message starts, for pages that can put the choice right. */
+export const MISSING_COLUMN = 'There is no column called'
 
 /** The place of a column that has to be there. */
 export function columnAt(names: string[], name: string): number {
   const at = names.indexOf(name)
-  if (at < 0) throw new Error(`There is no column called ${name}`)
+  if (at < 0) throw new Error(`${MISSING_COLUMN} ${name}`)
   return at
 }
 
 function passes(test: Test, value: string): (cell: string) => boolean {
   const wanted = value.toLowerCase()
-  const number = looseNumber(value)
+  const number = amount(value)
   switch (test) {
     case 'contains':
       return (cell) => cell.toLowerCase().includes(wanted)
@@ -56,7 +53,7 @@ function passes(test: Test, value: string): (cell: string) => boolean {
       const sign = test === 'more' ? 1 : -1
       if (number !== undefined) {
         return (cell) => {
-          const own = looseNumber(cell)
+          const own = amount(cell)
           return own !== undefined && (own - number) * sign > 0
         }
       }
@@ -96,12 +93,20 @@ function sortRows(rows: string[][], at: number, descending: boolean): string[][]
   const sign = descending ? -1 : 1
   const keyed = rows.map((row) => {
     const cell = row[at] ?? ''
-    return { row, cell, number: looseNumber(cell) }
+    return { row, cell, number: amount(cell) }
   })
   const filled = keyed.filter(({ cell }) => cell.trim())
   const empty = keyed.filter(({ cell }) => !cell.trim())
   const { compare } = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
-  const numeric = filled.every(({ number }) => number !== undefined)
-  filled.sort((a, b) => sign * (numeric ? a.number! - b.number! : compare(a.cell, b.cell)))
+  filled.sort((a, b) => {
+    if (a.number !== undefined && b.number !== undefined && a.number !== b.number) {
+      return sign * (a.number - b.number)
+    }
+    // among numbers, words go after them rather than in between
+    if ((a.number === undefined) !== (b.number === undefined)) {
+      return sign * (a.number === undefined ? 1 : -1)
+    }
+    return sign * compare(a.cell, b.cell)
+  })
   return [...filled, ...empty].map(({ row }) => row)
 }

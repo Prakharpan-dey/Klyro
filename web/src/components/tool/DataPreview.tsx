@@ -5,6 +5,7 @@ import type { useDataInput } from '@/hooks/useDataInput'
 
 /** The preview panel of a data tool: what is wrong, what to do first, or the preview. */
 export function DataPreview({
+  label = 'C · Preview',
   input,
   problem,
   help,
@@ -13,6 +14,7 @@ export function DataPreview({
   notes = [],
   children,
 }: {
+  label?: string
   input: Pick<ReturnType<typeof useDataInput>, 'sources'>
   problem?: string
   /** more about the problem, shown under it */
@@ -28,13 +30,17 @@ export function DataPreview({
   const { sources } = input
   return (
     <Panel
-      label="C · Preview"
+      label={label}
       tone="deep"
       meta={
         busy ? (
           <span className="text-dim">Reading…</span>
         ) : (
-          sources.length > 1 && <span className="text-dim normal-case">{sources[0].name}</span>
+          sources.length > 1 && (
+            <span className="block max-w-44 truncate py-0.5 text-dim normal-case sm:max-w-80">
+              {sources[0].name}
+            </span>
+          )
         )
       }
     >

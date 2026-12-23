@@ -44,6 +44,8 @@ export interface ToolMeta {
   summary: string
   category: ToolCategory
   group: ToolGroup
+  /** other words people search for it by, when the title and summary lack them */
+  words?: string
   /** also list the tool in these sections, without moving its page */
   alsoIn?: ToolCategory[]
   /** 'none' for tools that start from typed text, a recording or nothing at all */

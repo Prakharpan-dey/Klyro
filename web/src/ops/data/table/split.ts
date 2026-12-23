@@ -40,6 +40,7 @@ function fileLabel(value: string): string {
 }
 
 export function splitTable({ names, rows }: NamedTable, options: SplitOptions): Part[] {
+  if (!rows.length) throw new Error('There are no rows to split')
   if (options.kind === 'value') {
     const at = columnAt(names, options.column)
     const groups = new Map<string, string[][]>()
@@ -50,7 +51,15 @@ export function splitTable({ names, rows }: NamedTable, options: SplitOptions): 
       else groups.set(value, [row])
     }
     check(groups.size)
-    return [...groups].map(([value, own]) => ({ label: fileLabel(cellOf(value)), rows: own }))
+    // Windows and macOS take Pune.csv and pune.csv for one file
+    const used = new Set<string>()
+    return [...groups].map(([value, own]) => {
+      const wanted = fileLabel(cellOf(value))
+      let label = wanted
+      for (let n = 2; used.has(label.normalize().toLowerCase()); n++) label = `${wanted}_${n}`
+      used.add(label.normalize().toLowerCase())
+      return { label, rows: own }
+    })
   }
 
   const { kind, count } = options

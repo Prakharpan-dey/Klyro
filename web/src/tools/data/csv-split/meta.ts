@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Cut a file by rows, into parts, or by a column.',
   category: 'data',
   group: 'CSV',
+  words: 'cut chunks divide',
   accept: TABLE_ACCEPT,
   multiple: true,
 }

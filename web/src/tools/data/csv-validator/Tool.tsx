@@ -51,7 +51,7 @@ export default function CsvValidatorTool() {
       compareSizes={false}
       needsFiles={false}
       canRun={sources.length > 1 || (Boolean(made) && !preview.busy && !preview.error)}
-      intakeHint="A .csv, .tsv or .txt file. Or paste the rows below."
+      intakeHint="A .csv, .tsv or .txt file. Or paste the rows instead."
       runLabel="SAVE REPORT"
       onRun={run}
       footnote="Your original files are not changed"

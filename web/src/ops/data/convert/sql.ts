@@ -110,6 +110,10 @@ export function tableToSql(
   }
 
   const parts: string[] = []
+  const begin = rows.length ? 'BEGIN;\n' : ''
+  // MySQL closes a transaction at every CREATE; the others can take it back
+  const createFirst = dialect === 'mysql'
+  if (!createFirst) parts.push(begin)
   if (create) {
     const lines = columns.map(({ name, type }) => `  ${quoteName(name, dialect)} ${type}`)
     // without this an older MySQL cannot store an emoji
@@ -117,8 +121,8 @@ export function tableToSql(
     parts.push(`CREATE TABLE ${target} (\n${lines.join(',\n')}\n)${set};\n\n`)
   }
 
-  // in one transaction: all of it goes in or none of it, and far quicker
-  if (rows.length) parts.push('BEGIN;\n')
+  // one transaction for all the rows is far quicker than one for each
+  if (createFirst) parts.push(begin)
   let batch: string[] = []
   let length = 0
   const flush = () => {

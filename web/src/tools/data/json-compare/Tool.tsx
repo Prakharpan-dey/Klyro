@@ -67,7 +67,7 @@ export default function JsonCompareTool() {
       compareSizes={false}
       needsFiles={false}
       canRun={Boolean(made?.total) && !preview.busy && !problem}
-      intakeHint="Two files: the older one first. Or paste both below."
+      intakeHint="Two files: the older one first. Or paste both instead."
       runLabel="SAVE DIFFERENCES"
       onRun={run}
       footnote="Read and compared in this tab"
@@ -76,6 +76,7 @@ export default function JsonCompareTool() {
           input={{ sources }}
           problem={problem}
           busy={preview.busy}
+          notes={made?.notes}
           empty="Add two files, or paste two pieces of JSON, and what changed shows here."
         >
           {made && tally ? (

@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Totals, averages, gaps and extremes by column.',
   category: 'data',
   group: 'CSV',
+  words: 'median mean analyze statistics stats summary profile average',
   accept: TABLE_ACCEPT,
   multiple: true,
 }
