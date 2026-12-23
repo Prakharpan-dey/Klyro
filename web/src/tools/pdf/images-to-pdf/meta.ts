@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Turn photos and scans into one PDF.',
   category: 'pdf',
   group: 'Convert',
+  words: 'jpg jpeg png photo picture',
   accept: IMAGE_ACCEPT,
   multiple: true,
 }

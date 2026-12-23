@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { searchTool } from '@/lib/toolSearch'
 import { NavLink, useLocation } from 'react-router'
 import { cn } from '@/lib/utils'
 import { categoryLabel, findTool, sections, tools } from '@/tools/registry'
@@ -34,9 +35,7 @@ function writeOpen(list: string[]) {
 }
 
 function matches(tool: ToolMeta, query: string): boolean {
-  return `${tool.title} ${tool.summary} ${tool.code} ${categoryLabel[tool.category]}`
-    .toLowerCase()
-    .includes(query)
+  return searchTool(tool, categoryLabel[tool.category], query) > 0
 }
 
 function itemClass({ isActive }: { isActive: boolean }): string {

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { searchTool } from '@/lib/toolSearch'
 import { Link, NavLink, useParams } from 'react-router'
 import { PAGE_SEO, sectionSeo } from '@/lib/seo'
 import { useDocumentMeta } from '@/hooks/useDocumentMeta'
@@ -26,9 +27,7 @@ import { NotFound } from './NotFound'
  */
 
 function matches(tool: ToolMeta, query: string): boolean {
-  return `${tool.title} ${tool.summary} ${tool.code} ${tool.group} ${categoryLabel[tool.category]} ${tool.slug.replace(/-/g, ' ')}`
-    .toLowerCase()
-    .includes(query)
+  return searchTool(tool, categoryLabel[tool.category], query) > 0
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
@@ -114,7 +113,7 @@ function DirectoryPanel({ section }: { section?: Section }) {
       <p className="mt-3.5 max-w-[52ch] font-sans text-[14.5px] leading-relaxed text-pretty text-soft">
         {section
           ? `${section.blurb} ${plural(section.tools.length, 'tool')}, each running in this tab. Nothing you give them is sent anywhere.`
-          : `${tools.length} tools for PDFs, images, video, audio and files. Each one runs in this tab, and nothing you give it is sent anywhere.`}
+          : `${tools.length} tools for PDFs, images, video, audio, data and files. Each one runs in this tab, and nothing you give it is sent anywhere.`}
       </p>
 
       <SectionChips current={section} />

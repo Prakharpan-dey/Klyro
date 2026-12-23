@@ -1,3 +1,5 @@
+import type { ToolMeta } from '@/tools/types'
+
 /**
  * Ranking for the command palette.
  *
@@ -36,10 +38,28 @@ function tokenScore(
   return 0
 }
 
+/** Words people type between the ones that matter: "yaml to json", "make a gif". */
+const FILLERS = new Set(['a', 'an', 'the', 'to', 'into', 'and', 'or', 'of', 'in', 'from'])
+
+/**
+ * "pdf to csv" must not open CSV → PDF. For a query that names a direction,
+ * says whether a title such as "CSV → PDF" goes that way, or the other.
+ */
+function direction(title: string, typed: string[]): 'same' | 'reversed' | undefined {
+  const [from, to] = title.split('→').map((side) => side.trim())
+  const middle = typed.indexOf('to')
+  if (!to || middle < 1 || middle === typed.length - 1) return undefined
+  const [source, target] = [typed[middle - 1], typed[middle + 1]]
+  if (to.includes(target) && !from.includes(target)) return 'same'
+  return from.includes(target) || to.includes(source) ? 'reversed' : undefined
+}
+
 /** 0 hides the item; otherwise higher is better, at most 1. */
 export function scoreSearch(fields: SearchFields, query: string): number {
-  const tokens = query.toLowerCase().split(/\s+/).filter(Boolean)
-  if (!tokens.length) return 1
+  const typed = query.toLowerCase().split(/\s+/).filter(Boolean)
+  if (!typed.length) return 1
+  const telling = typed.filter((word) => !FILLERS.has(word))
+  const tokens = telling.length ? telling : typed
   const f = {
     title: fields.title.toLowerCase(),
     section: (fields.section ?? '').toLowerCase(),
@@ -47,12 +67,29 @@ export function scoreSearch(fields: SearchFields, query: string): number {
     summary: (fields.summary ?? '').toLowerCase(),
   }
   // the whole name beats a longer one that only starts the same: Merge, not Merge CSV
-  if (f.title === tokens.join(' ')) return 1
+  if (f.title.replace('→', 'to') === typed.join(' ')) return 1
+  // some phrases mean one tool, whatever its words would add up to
+  if (typed.length > 1 && f.tags.includes(typed.join(' '))) return 0.97
+  const way = direction(f.title, typed)
   let total = 0
   for (const token of tokens) {
     const s = tokenScore(f, token)
     if (!s) return 0
     total += s
   }
-  return total / tokens.length
+  const score = total / tokens.length
+  return way === 'reversed' ? score * 0.4 : score
+}
+
+/** What a tool is searched by, the same in the palette, the side rail and the lists. */
+export function searchTool(tool: ToolMeta, section: string, query: string): number {
+  return scoreSearch(
+    {
+      title: tool.title,
+      section,
+      tags: [tool.code, tool.slug.replace(/-/g, ' '), section, tool.group, tool.words ?? ''],
+      summary: tool.summary,
+    },
+    query,
+  )
 }

@@ -189,7 +189,7 @@ write(
   render(template, {
     title: 'All Tools — free PDF, image, video and audio tools | Klyro',
     description:
-      'Every Klyro tool in one place: PDFs, images, video, audio and files, all handled in your browser. Nothing is uploaded, nothing is sent.',
+      'Every Klyro tool in one place: PDFs, images, video, audio, data and files, all handled in your browser. Nothing is uploaded, nothing is sent.',
     path: '/console',
     heading: 'All tools',
     body: `${tools.length} tools in one place. Each one runs in your browser, and nothing you give it is sent anywhere.`,

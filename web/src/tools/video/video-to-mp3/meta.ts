@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Save the sound of a video, or any audio file, as an MP3.',
   category: 'video',
   group: 'Video',
+  words: 'mp4 mov webm sound',
   // the same job people look for under audio, so it is listed there too
   alsoIn: ['audio'],
   accept: [...VIDEO_ACCEPT, ...AUDIO_ACCEPT],

@@ -6,7 +6,9 @@ export const meta: ToolMeta = {
   title: 'PDF → Excel',
   summary: 'Turn a printed table into a sheet.',
   category: 'pdf',
+  alsoIn: ['data'],
   group: 'Convert',
+  words: 'csv xlsx spreadsheet',
   accept: PDF_ACCEPT,
   multiple: true,
 }

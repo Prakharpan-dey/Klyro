@@ -9,7 +9,7 @@ import {
   CommandList,
   CommandShortcut,
 } from '@/components/ui/command'
-import { scoreSearch } from '@/lib/toolSearch'
+import { scoreSearch, searchTool } from '@/lib/toolSearch'
 import { categoryLabel, sections, toolGroups, tools } from '@/tools/registry'
 import type { ToolMeta } from '@/tools/types'
 
@@ -23,15 +23,7 @@ function rank(query: string): ToolMeta[] {
   return tools
     .map((t) => ({
       t,
-      score: scoreSearch(
-        {
-          title: t.title,
-          section: categoryLabel[t.category],
-          tags: [t.code, t.slug.replace(/-/g, ' '), categoryLabel[t.category], t.group],
-          summary: t.summary,
-        },
-        query,
-      ),
+      score: searchTool(t, categoryLabel[t.category], query),
     }))
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score || a.t.code.localeCompare(b.t.code))

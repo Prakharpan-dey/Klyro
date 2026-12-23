@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'px, percent or cm at a chosen DPI.',
   category: 'image',
   group: 'Edit',
+  words: 'passport photo id photo',
   accept: IMAGE_ACCEPT,
   multiple: true,
 }

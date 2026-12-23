@@ -1,20 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { tools } from '@/tools/registry'
-import { scoreSearch } from './toolSearch'
+import { categoryLabel, tools } from '@/tools/registry'
+import { scoreSearch, searchTool } from './toolSearch'
 
 function best(query: string): string[] {
   return tools
     .map((t) => ({
       slug: t.slug,
-      score: scoreSearch(
-        {
-          title: t.title,
-          section: t.category,
-          tags: [t.code, t.slug.replace(/-/g, ' '), t.category, t.group],
-          summary: t.summary,
-        },
-        query,
-      ),
+      score: searchTool(t, categoryLabel[t.category], query),
     }))
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score)
@@ -40,6 +32,42 @@ describe('command palette ranking', () => {
     expect(best('odd even')[0]).toBe('pdf-odd-even')
     expect(best('permissions')[0]).toBe('pdf-permissions')
     expect(best('attachments')[0]).toBe('pdf-attachments')
+  })
+
+  it.each([
+    ['yaml to json', 'yaml-json'],
+    ['json to yaml', 'yaml-json'],
+    ['csv to json', 'csv-to-json'],
+    ['json to csv', 'json-to-csv'],
+    ['pdf to word', 'pdf-to-docx'],
+    ['word to pdf', 'docx-to-pdf'],
+    ['validate json', 'json-formatter'],
+    ['minify json', 'json-formatter'],
+    ['json diff', 'json-compare'],
+    ['csv diff', 'csv-compare'],
+    ['dedupe', 'csv-duplicates'],
+    ['combine csv', 'csv-merge'],
+    ['delete column', 'csv-columns'],
+    ['graph', 'csv-chart'],
+    ['fake data', 'sample-data'],
+    ['generate data', 'sample-data'],
+    ['jpg to pdf', 'images-to-pdf'],
+    ['pdf to jpg', 'pdf-to-images'],
+    ['pdf to csv', 'pdf-to-excel'],
+    ['xlsx to csv', 'excel-to-csv'],
+    ['csv to pdf', 'csv-to-pdf'],
+    ['median', 'csv-analyzer'],
+    ['pretty print', 'json-formatter'],
+    ['validate schema', 'json-schema'],
+    ['mp4 to mp3', 'video-to-mp3'],
+    ['mp3 cutter', 'audio-trim'],
+    ['passport photo', 'image-resize'],
+  ])('finds %j', (query, slug) => {
+    expect(best(query)[0]).toBe(slug)
+  })
+
+  it.each(['tsv', 'jsonl'])('finds something for %j', (query) => {
+    expect(best(query).length).toBeGreaterThan(2)
   })
 
   it('a section name brings that section forward', () => {

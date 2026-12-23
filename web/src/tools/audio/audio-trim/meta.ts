@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Drag two handles on the waveform; keep the part between them or cut it out.',
   category: 'audio',
   group: 'Audio',
+  words: 'mp3 cutter cut',
   accept: AUDIO_ACCEPT,
   multiple: false,
 }
