@@ -6,6 +6,12 @@ export function NotFound() {
   // the tab should not keep the last page's name over a page that is not there
   useEffect(() => {
     document.title = 'Not found | Klyro'
+    // the host answers every address with the app, so only this tells a search engine
+    const robots = document.createElement('meta')
+    robots.name = 'robots'
+    robots.content = 'noindex'
+    document.head.append(robots)
+    return () => robots.remove()
   }, [])
 
   return (

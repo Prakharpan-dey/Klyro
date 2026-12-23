@@ -1,5 +1,10 @@
 [
   {
+    "source": "</^\\/tools\\/(.*\\/)?$/>",
+    "target": "/index.html",
+    "status": "200"
+  },
+  {
     "source": "/tools/<*>",
     "target": "/tools/<*>.html",
     "status": "200"

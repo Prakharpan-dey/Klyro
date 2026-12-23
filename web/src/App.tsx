@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -18,6 +18,7 @@ export default function App() {
             <Route index element={<Landing />} />
             <Route element={<AppShell />}>
               <Route path="console" element={<Home />} />
+              <Route path="tools" element={<Navigate replace to="/console" />} />
               <Route path="tools/section/:section" element={<SectionPage />} />
               <Route path="tools/:slug" element={<ToolPage />} />
               <Route path="privacy" element={<Privacy />} />
