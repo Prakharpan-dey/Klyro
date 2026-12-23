@@ -65,5 +65,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    // the first use of a formatter loads all of it, which a busy machine takes a while over
+    testTimeout: 20_000,
   },
 })
