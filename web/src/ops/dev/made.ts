@@ -1,6 +1,15 @@
 import { baseName } from '../names'
 import type { OutputFile } from '../types'
 
+/** What was found or changed, shown beside the result. */
+export interface MadeTable {
+  label: string
+  names: string[]
+  rows: string[][]
+  /** rows there are, when only the first ones are here */
+  total: number
+}
+
 /** What a text tool makes out of one file, before it becomes a file itself. */
 export interface Made {
   text: string
@@ -12,6 +21,9 @@ export interface Made {
   notes?: string[]
   /** a short readout, e.g. "12 lines" */
   facts?: string
+  table?: MadeTable
+  /** the name to save under, in place of the source's own */
+  stem?: string
 }
 
 export const count = (n: number, word: string) =>
@@ -21,13 +33,13 @@ export const lineCount = (text: string) =>
   count(text ? text.split('\n').length - Number(text.endsWith('\n')) : 0, 'line')
 
 /** types.d.ts is "types" and ".d.ts", or its kind would be lost in the middle of the name. */
-const stem = (name: string) =>
+export const stem = (name: string) =>
   baseName(name).replace(/\.d$/, (d) => (/\.d\.[cm]?ts$/i.test(name) ? '' : d))
 
 export function toOutput(source: File, made: Made): OutputFile {
   const file = new File(
     [(made.bytes as Uint8Array<ArrayBuffer>) ?? made.text],
-    `${stem(source.name)}${made.ending}`,
+    `${made.stem ?? stem(source.name)}${made.ending}`,
     { type: made.type ?? 'text/plain' },
   )
   return {

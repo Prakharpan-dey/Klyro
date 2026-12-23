@@ -1,7 +1,7 @@
 import { parseJsonOrLines } from '../data/json/lines'
 import { printJson } from '../data/json/print'
 import { readText } from '../data/source'
-import type { OutputFile } from '../types'
+import { fileJobs } from '../textJobs'
 import { fromBase64, toBase64, type Base64Options } from './encode/base64'
 import { fromBytesText, toBytesText, type ByteOptions } from './encode/bytes'
 import { decodeUrl, encodeUrl, type UrlOptions } from './encode/url'
@@ -10,7 +10,7 @@ import type { EntityOptions } from './encode/entities'
 import type { CodeOptions } from './format/code'
 import type { SqlStyle } from './format/sql'
 import { readDeclared } from './declared'
-import { count, lineCount, toOutput, type Made } from './made'
+import { count, lineCount, type Made } from './made'
 import { diffText, type DiffOptions } from './test/diff'
 import { parsePath, runPath } from './test/jsonPath'
 import { testRegex, type RegexInput } from './test/regex'
@@ -236,37 +236,8 @@ export type TextJobs = typeof textJobs
 export type DevTextJob = keyof TextJobs
 export type DevOptions<N extends DevTextJob> = Parameters<TextJobs[N]>[0]['options']
 
-const PREVIEW_CHARS = 20_000
-
-export interface MadeStart {
-  text: string
-  /** there is more of it than this */
-  partial: boolean
-  notes: string[]
-  facts?: string
-  /** set when what came out is a file and not text */
-  file?: { name: string; size: number; type: string }
-}
-
-const run = (job: DevTextJob, file: File, options: unknown): Promise<Made> =>
-  textJobs[job]({ file, options } as never)
-
 export const jobs = {
-  async save(input: { job: DevTextJob; file: File; options: unknown }): Promise<OutputFile[]> {
-    return [toOutput(input.file, await run(input.job, input.file, input.options))]
-  },
-
-  async start(input: { job: DevTextJob; file: File; options: unknown }): Promise<MadeStart> {
-    const made = await run(input.job, input.file, input.options)
-    const { file } = toOutput(input.file, made)
-    return {
-      text: made.text.slice(0, PREVIEW_CHARS),
-      partial: made.text.length > PREVIEW_CHARS,
-      notes: (made.notes ?? []).filter(Boolean),
-      facts: made.facts,
-      file: made.bytes && { name: file.name, size: file.size, type: file.type },
-    }
-  },
+  ...fileJobs(textJobs),
 
   async regex(input: RegexInput) {
     return testRegex(input)
