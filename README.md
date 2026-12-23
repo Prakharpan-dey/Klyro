@@ -1,6 +1,6 @@
 # Klyro
 
-**A privacy-first file toolkit that runs in your browser.** 139 tools for PDFs, images, video, audio and everyday files, all of them running inside the browser tab. No upload endpoint, no server, no account, no tracking.
+**A privacy-first file toolkit that runs in your browser.** 164 tools for PDFs, images, video, audio, data and everyday files, all of them running inside the browser tab. No upload endpoint, no server, no account, no tracking.
 
 [![CI](https://github.com/Prakharpan-dey/Klyro/actions/workflows/ci.yml/badge.svg)](https://github.com/Prakharpan-dey/Klyro/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
@@ -26,6 +26,10 @@ None of that work needs a server. Browsers can already do all of it. Klyro does 
 | **Video** (12) | Compress to a target size with a live estimate, trim with a scrubbing preview, crop to a box or an aspect ratio, speed up or slow down, play backwards, rotate, resize, convert between MP4 and WebM, mute or extract the audio, save the sound as MP3, save frames as images, turn a clip into a GIF |
 | **Audio** (11) | Convert between MP3, WAV, M4A and OGG, trim on a waveform, join with an optional crossfade, split by length or at timestamps, change volume or normalise, fade in and out, change speed, reverse, strip silences, draw the waveform as PNG or SVG, and record from the microphone |
 | **Files** (6) | Make and open zip archives, checksums (MD5, SHA-1/256/384/512, CRC32) with a paste-to-compare, encrypt and decrypt any file with a password (AES-256-GCM), split a large file into parts and join them back |
+| **Data · Convert** (8) | CSV to JSON and back, CSV to Excel and Excel to CSV with real dates, change the separator, YAML to JSON and back, CSV or JSON to SQL for PostgreSQL, MySQL and SQLite, TypeScript types from JSON |
+| **Data · CSV** (10) | View, sort and filter, clean, remove duplicates, edit columns, merge or join, split, validate with line numbers, column statistics, charts as PNG or SVG, compare two versions |
+| **Data · JSON** (6) | Format and check, browse as a tree, compare, flatten and unflatten, check against a schema or make one, escape and unescape |
+| **Data · Make** (1) | Sample data that is the same every time for the same seed |
 | **PDF · Pages** (21) | Merge, split, organize by thumbnail, rotate, delete, extract, reverse, insert blanks, alternate and mix, crop, fix page size, N-up, booklet, divide, overlay, split odd and even pages, duplicate pages, add margins, split by bookmarks, split by size, join into one long page |
 | **PDF · Stamps** (9) | Edit PDF (add text, pictures, shapes and whiteout), highlight and note, page numbers, watermark, header and footer, Bates numbering, and a signature you draw, type or photograph, then drag onto the page, a colour or picture background, and a logo |
 | **PDF · Optimise** (7) | Compress to a KB target, rasterize, colour filters, remove blank pages, repair, linearize for fast web view, straighten tilted scans |
@@ -33,7 +37,7 @@ None of that work needs a server. Browsers can already do all of it. Klyro does 
 | **PDF · Inspect** (13) | Compare two PDFs by text and by pixel, view and edit metadata, remove annotations, flatten, fill forms, read aloud, in-page viewer, edit bookmarks, save, add and remove attachments, list and remove links, export form answers, see the fonts, images and space inside a file |
 | **PDF · Secure** (7) | Redact, privacy check that removes what it finds and then proves it, AES-256 encrypt, decrypt a file you have the password for, sign with a certificate, check an existing signature, see and change permissions |
 
-Every tool is one click away in the left rail, where each section folds away and a filter narrows all 139 down to a handful as you type, or `Ctrl`/`⌘ K` for the command palette. The *All tools* page lists them by section, and each section has a page of its own (`/tools/section/audio`); drop files on it first and it shows only the tools that can take them, with the files already loaded.
+Every tool is one click away in the left rail, where each section folds away and a filter narrows all 164 down to a handful as you type, or `Ctrl`/`⌘ K` for the command palette. The *All tools* page lists them by section, and each section has a page of its own (`/tools/section/audio`); drop files on it first and it shows only the tools that can take them, with the files already loaded.
 
 Two behaviours worth knowing because most tools get them wrong:
 
@@ -49,7 +53,7 @@ Two behaviours worth knowing because most tools get them wrong:
 3. **There is no server to send anything to.** The site is static files. There is no backend, no API and no log of what anyone does with it.
 4. **Nothing is stored.** Staged files live in tab memory and disappear when the tab closes. Output is written only when you press save.
 5. **Even the OCR engine is local.** Tesseract normally pulls its WebAssembly and language models from a CDN; a build step copies both out of `node_modules` into the site, so the only thing fetched is a file from this origin.
-6. **The camera is the one permission the site requests**, and only the Scan tool uses it. `Permissions-Policy` allows `camera=(self)` and denies microphone, geolocation and payment outright.
+6. **The camera and the microphone are the only permissions the site ever asks for**: the camera in the Scan tool, the microphone in the Voice Recorder, and neither before you press the button. `Permissions-Policy` denies geolocation and payment outright.
 7. **No analytics, no ads, no third-party fonts.** Fonts are served from the site itself. The status bar shows a live count of off-origin requests, and it stays at zero.
 
 ## Quick start
@@ -68,7 +72,7 @@ That is the whole app; there is no backend to run.
 Useful commands:
 
 ```bash
-npm test               # 1020 tests
+npm test               # 1342 tests
 npm run lint           # oxlint
 npm run typecheck      # tsc -b
 npm run build
@@ -88,6 +92,7 @@ web/                     the app; everything that touches a file lives here
     image/               engine/ (canvas + Web Worker pool), edit/ and formats/
     office/              .docx, .xlsx, .pptx, Markdown and friends, built on jszip
     video/ audio/        WebCodecs via mediabunny
+    data/                table/, json/, convert/ and chart/; jobs.ts is what the worker runs
     files/               zip, hashing, encryption, splitting
   src/tools/<section>/<slug>/   one folder per tool: meta.ts + seo.ts + Tool.tsx
   src/tools/<section>/_shared/  parts that several tools of a section use
@@ -100,7 +105,7 @@ web/                     the app; everything that touches a file lives here
   src/workspace/         the files you have added, kept while you move between tools
   src/lib/               plain helpers: formatting, page ranges, search
   src/pages/             home, console, tool and privacy pages
-  src/workers/           the image worker
+  src/workers/           the image and data workers
   scripts/               the OCR engine's files, search pages, the new-tool starter
 infra/budget.yaml        an optional AWS spending alarm
 customHttp.yml           the production CSP and security headers
@@ -188,7 +193,7 @@ Running costs are bandwidth and nothing else, because nothing is processed serve
 ## Testing
 
 ```bash
-cd web && npm test        # 1020 tests
+cd web && npm test        # 1342 tests
 ```
 
 Tests run in Node, so anything needing a canvas, a worker or WebCodecs is verified by hand in the browser instead. Two of the unit tests exist to catch failures that would otherwise be silent: that every tool reaches the index, and that the third-party engines still export what the code calls.
@@ -211,6 +216,9 @@ Collected while building; useful before touching the same areas.
 - **A fixed step is the wrong way to hit a size target.** Shrinking by 15% ten times left a PNG both smaller on screen *and* larger on disk. File size follows pixel count, so scaling by the square root of the overshoot lands on target in two passes.
 - **A signed PDF signs itself around a hole.** The signature dictionary reserves space, the byte range covers everything except that hole, and the blob is written into it afterwards.
 - **`.docx` and `.xlsx` are zip archives of XML.** Writing them by hand with the zip library already in the bundle costs about 200 lines and no new dependency.
+- **`JSON.parse` changes data.** It rounds `12345678901234567890`, turns `1.50` into `1.5`, drops all but the last of two equal keys and moves keys that look like numbers to the front. The JSON tools read with a parser of their own that keeps all of it.
+- **A spreadsheet date is just a number.** 45200 is a day in October only because of the format on its cell, so the reader has to look at the styles, and at whether the workbook counts from 1900 or 1904.
+- **One column of IDs can slow a `Map` fifteenfold in Chrome.** Once a `Map` has seen text such as "17", every other text takes far longer to look up. A letter in front of each key avoids it, and a million rows went from 29 seconds to 6.
 - **`new Quality(1_200_000)` in mediabunny is a quality *level*, not a bitrate** — the bitrate has to be named (`new Quality({ bitrate })`). A test now fails if the two are confused.
 - **pdf.js renders with `requestAnimationFrame`**, which browsers pause in background tabs; exports stall until you switch to the print intent.
 - **A monorepo Amplify app rejects a plain `customHeaders:` file** — it needs the `applications:` / `appRoot:` wrapper.
