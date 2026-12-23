@@ -436,6 +436,8 @@ export async function markdownToPdf(
         const rows = table ? rowLines(table.head) + (table.rows[0] ? 1 : 0) : 1
         return height + rows * line + CELL_Y * 4
       }
+      // only read when asked for, and never for a PDF
+      if (block.kind === 'html') return height
       // two lines, so a paragraph does not leave just one behind
       return height + lineHeight * Math.min(2, linesOf(block, frame).length)
     }
@@ -630,7 +632,7 @@ export async function markdownToPdf(
       drawTable(block, frame)
     } else if (block.kind === 'list') {
       drawList(block, frame)
-    } else {
+    } else if (block.kind === 'quote') {
       drawQuote(block, frame)
     }
   }

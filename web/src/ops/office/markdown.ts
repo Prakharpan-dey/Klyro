@@ -19,6 +19,14 @@ export interface Span {
   href?: string
   /** stands in for a picture: this is its alt text */
   picture?: boolean
+  /** where the picture is; only with `rich` */
+  src?: string
+  /** of a link or a picture; only with `rich` */
+  title?: string
+  /** tells two links side by side apart; only with `rich` */
+  link?: number
+  /** HTML written in the text, as it was; only with `rich` */
+  html?: boolean
   /** a line break the author asked for; `text` is empty */
   breaks?: boolean
 }
@@ -32,18 +40,44 @@ export interface ListItem {
 }
 
 export type Block =
-  | { kind: 'heading'; level: 1 | 2 | 3 | 4 | 5 | 6; spans: Span[] }
+  | {
+      kind: 'heading'
+      level: 1 | 2 | 3 | 4 | 5 | 6
+      spans: Span[]
+      /** its line, counted from 0, when nothing is around it; only with `rich` */
+      line?: number
+    }
   | { kind: 'paragraph'; spans: Span[] }
-  | { kind: 'code'; text: string }
+  | {
+      kind: 'code'
+      text: string
+      /** the language named after the fence; only with `rich` */
+      language?: string
+    }
+  /** only with `rich` */
+  | { kind: 'html'; text: string; line?: number }
   | { kind: 'quote'; children: Block[] }
   | { kind: 'list'; ordered: boolean; start: number; tight: boolean; items: ListItem[] }
   | { kind: 'rule' }
   | { kind: 'table'; align: Align[]; head: Span[][]; rows: Span[][][] }
 
+/**
+ * A page needs only the words and how they look. Turning Markdown into HTML
+ * needs the rest too: titles, pictures, languages, relative links and HTML.
+ */
+export interface Rich {
+  /** the address to use, or nothing to leave only the words of the link */
+  address: (raw: string, picture?: boolean) => string | undefined
+  /** what &name; stands for */
+  entity: (name: string) => string | undefined
+}
+
 /** Quotes and lists deeper than this are read as plain text. */
 const MAX_DEPTH = 10
 const MAX_ADDRESS = 2048
 const MAX_TITLE = 500
+/** A picture written into the text itself, which is longer than any address. */
+const DATA_PICTURE = /data:image\/[\w.+-]{1,40}[;,][^\s()<>"]*/y
 /** Brackets inside an address, the same ceiling other readers use. */
 const MAX_BRACKETS = 32
 
@@ -87,23 +121,30 @@ const ENTITIES: Record<string, string> = {
   raquo: '»',
 }
 
-function decodeEntity(body: string): string | undefined {
+function decodeEntity(body: string, rich?: Rich): string | undefined {
   const number = /^#(?:x([0-9a-f]{1,6})|(\d{1,7}))$/i.exec(body)
-  if (!number) return Object.hasOwn(ENTITIES, body) ? ENTITIES[body] : undefined
+  if (!number) {
+    if (rich) return body[0] === '#' ? undefined : rich.entity(body)
+    return Object.hasOwn(ENTITIES, body) ? ENTITIES[body] : undefined
+  }
   const code = number[1] ? parseInt(number[1], 16) : Number(number[2])
   const valid = code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)
   return valid ? String.fromCodePoint(code) : undefined
 }
 
+const decodeAll = (text: string, rich: Rich) =>
+  text.replace(/&(#?\w{1,32});/g, (whole, body: string) => decodeEntity(body, rich) ?? whole)
+
 const ESCAPABLE = /[!-/:-@[-`{-~]/
 const SPACE = /\s/
 const PUNCTUATION = /[\p{P}\p{S}]/u
 
-type Definitions = Map<string, string>
+type Target = { href: string; title?: string }
+type Definitions = Map<string, Target>
 const labelKey = (label: string) => label.trim().replace(/\s+/g, ' ').toLowerCase()
 
 /** Reads `(address "title")`; `open` is the bracket. */
-function readDestination(text: string, open: number): { href: string; end: number } | null {
+function readDestination(text: string, open: number): (Target & { end: number }) | null {
   let i = open + 1
   const skip = () => {
     const limit = Math.min(text.length, i + MAX_TITLE)
@@ -111,8 +152,13 @@ function readDestination(text: string, open: number): { href: string; end: numbe
   }
   skip()
   let href = ''
+  DATA_PICTURE.lastIndex = i
+  const data = text.startsWith('data:image/', i) && DATA_PICTURE.exec(text)?.[0]
   const limit = Math.min(text.length, i + MAX_ADDRESS)
-  if (text[i] === '<') {
+  if (data) {
+    href = data
+    i += data.length
+  } else if (text[i] === '<') {
     i++
     while (i < limit && !'<>\n'.includes(text[i])) href += text[i++]
     if (text[i] !== '>') return null
@@ -127,24 +173,39 @@ function readDestination(text: string, open: number): { href: string; end: numbe
     }
   }
   skip()
+  let title: string | undefined
   const quote = text[i]
-  if (quote === '"' || quote === "'" || quote === '(') {
+  if (SPACE.test(text[i - 1]) && (quote === '"' || quote === "'" || quote === '(')) {
     const close = quote === '(' ? ')' : quote
     const stop = Math.min(text.length, i + MAX_TITLE)
     i++
+    const from = i
     while (i < stop && text[i] !== close) i += text[i] === '\\' ? 2 : 1
     if (text[i] !== close) return null
+    title = unescape(text.slice(from, i))
     i++
     skip()
   }
-  return text[i] === ')' ? { href, end: i + 1 } : null
+  return text[i] === ')' ? { href, title, end: i + 1 } : null
 }
+
+const unescape = (text: string) => text.replace(/\\([!-/:-@[-`{-~])/g, '$1')
+
+/** A tag, a comment or the like, by the rules for HTML inside a line. */
+const INLINE_HTML =
+  /^(?:<[a-z][a-z\d-]*(?:\s+[a-z_:][\w.:-]*(?:\s*=\s*(?:[^\s"'=<>`]+|'[^']*'|"[^"]*"))?)*\s*\/?>|<\/[a-z][a-z\d-]*\s*>|<!---?>|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<![a-z][^>]*>|<!\[CDATA\[[\s\S]*?\]\]>)/i
+/** Longest tag looked for, so that a row of < cannot take for ever. */
+const MAX_TAG = 4096
 
 interface Token {
   text: string
   code?: boolean
   breaks?: boolean
   href?: string
+  title?: string
+  link?: number
+  src?: string
+  html?: boolean
 }
 
 interface Delimiter {
@@ -176,7 +237,13 @@ interface Opener {
   label: number
 }
 
-export function parseInline(source: string, definitions: Definitions = new Map()): Span[] {
+export function parseInline(
+  source: string,
+  definitions: Definitions = new Map(),
+  rich?: Rich,
+): Span[] {
+  const address = rich?.address ?? safeHref
+  let links = 0
   const text = source.trim()
   const tokens: Token[] = []
   const delimiters: Delimiter[] = []
@@ -217,7 +284,8 @@ export function parseInline(source: string, definitions: Definitions = new Map()
         flush()
         tokens.push({ text: '', breaks: true })
       } else {
-        plain += ' '
+        if (rich) plain = plain.trimEnd()
+        plain += rich ? '\n' : ' '
       }
       i++
       while (text[i] === ' ') i++
@@ -301,15 +369,37 @@ export function parseInline(source: string, definitions: Definitions = new Map()
       // emphasis inside a link pairs up inside it
       pairDelimiters(delimiters.splice(opener.delimiters), tokens, styled)
       tokens[opener.token].text = ''
-      const href = safeHref(found.href)
+      const href = rich
+        ? rich.address(decodeAll(found.href, rich), opener.picture)
+        : safeHref(found.href)
+      const title = rich && found.title ? decodeAll(found.title, rich) : undefined
       if (opener.picture) {
-        // a picture that says nothing about itself still leaves a trace
-        if (tokens.length === opener.token + 1) tokens.push({ text: '[picture]' })
+        if (rich) {
+          // alt text has no styles, so the picture is one piece
+          const alt = tokens
+            .slice(opener.token + 1)
+            .map((token) => (token.breaks ? '\n' : token.html ? '' : token.text))
+            .join('')
+          tokens.length = opener.token + 1
+          for (const ranges of Object.values(styled) as Range[][]) {
+            for (let r = ranges.length - 1; r >= 0; r--) {
+              if (ranges[r].from > opener.token) ranges.splice(r, 1)
+            }
+          }
+          tokens.push({ text: alt, src: href ?? '', title, link: ++links })
+        } else if (tokens.length === opener.token + 1) tokens.push({ text: '[picture]' })
         styled.picture.push({ from: opener.token + 1, to: tokens.length })
       } else {
-        for (let t = opener.token + 1; t < tokens.length; t++) tokens[t].href = href
+        if (rich) {
+          links++
+          // an empty link is still a place to go to, unlike an empty word
+          for (let t = opener.token + 1; t < tokens.length; t++) {
+            Object.assign(tokens[t], { href, link: links })
+            if (!tokens[t].src) tokens[t].title = title
+          }
+        } else for (let t = opener.token + 1; t < tokens.length; t++) tokens[t].href = href
         // links do not nest
-        openers = []
+        openers = openers.filter(({ picture }) => picture)
       }
       i = found.end
       continue
@@ -319,18 +409,26 @@ export function parseInline(source: string, definitions: Definitions = new Map()
       const close = text.slice(i + 1, i + MAX_ADDRESS).search(/[\s<>]/)
       const inner = close > 0 && text[i + 1 + close] === '>' ? text.slice(i + 1, i + 1 + close) : ''
       const mail = /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(inner)
-      const href = mail ? `mailto:${inner}` : safeHref(inner)
+      const scheme = !rich || /^[a-z][a-z\d+.-]{1,31}:/i.test(inner)
+      const href = mail ? `mailto:${inner}` : scheme ? address(inner) : undefined
       if (href) {
         flush()
         tokens.push({ text: inner, href })
         i += inner.length + 2
         continue
       }
+      const tag = rich && INLINE_HTML.exec(text.slice(i, i + MAX_TAG))?.[0]
+      if (tag) {
+        flush()
+        tokens.push({ text: tag, html: true })
+        i += tag.length
+        continue
+      }
     }
 
     if (char === '&') {
-      const semicolon = text.slice(i + 1, i + 12).indexOf(';')
-      const decoded = semicolon > 0 && decodeEntity(text.slice(i + 1, i + 1 + semicolon))
+      const semicolon = text.slice(i + 1, i + (rich ? 34 : 12)).indexOf(';')
+      const decoded = semicolon > 0 && decodeEntity(text.slice(i + 1, i + 1 + semicolon), rich)
       if (decoded) {
         plain += decoded
         i += semicolon + 2
@@ -343,12 +441,12 @@ export function parseInline(source: string, definitions: Definitions = new Map()
       /^https?:\/\//.test(text.slice(i, i + 8)) &&
       !/\w/.test(text[i - 1] ?? '')
     ) {
-      const address = bareAddress(text, i)
-      const href = safeHref(address)
+      const bare = bareAddress(text, i)
+      const href = address(bare)
       if (href) {
         flush()
-        tokens.push({ text: address, href })
-        i += address.length
+        tokens.push({ text: bare, href })
+        i += bare.length
         continue
       }
     }
@@ -383,12 +481,14 @@ function findTarget(text: string, label: number, close: number, definitions: Def
   if (text[close + 1] === '[') {
     const end = text.slice(close + 2, close + 202).indexOf(']')
     if (end >= 0) {
-      const href = definitions.get(labelKey(text.slice(close + 2, close + 2 + end)) || own)
-      if (href !== undefined) return { href, end: close + 3 + end }
+      const found = definitions.get(labelKey(text.slice(close + 2, close + 2 + end)) || own)
+      if (found) return { ...found, end: close + 3 + end }
+      // [words][label] with a label nobody explained is not a link at all
+      if (end > 0) return null
     }
   }
-  const href = definitions.get(own)
-  return href === undefined ? null : { href, end: close + 1 }
+  const found = definitions.get(own)
+  return found ? { ...found, end: close + 1 } : null
 }
 
 /** An address written out in the text, without the punctuation that follows it. */
@@ -474,15 +574,19 @@ function toSpans(tokens: Token[], styled: Styled): Span[] {
 
   const spans: Span[] = []
   tokens.forEach((token, i) => {
-    if (!token.text && !token.breaks) return
+    if (!token.text && !token.breaks && token.src === undefined) return
     const span: Span = { text: token.text }
     if (token.breaks) span.breaks = true
     if (bold[i]) span.bold = true
     if (italic[i]) span.italic = true
     if (strike[i]) span.strike = true
     if (token.code) span.code = true
-    if (token.href) span.href = token.href
-    if (picture[i]) span.picture = true
+    if (token.href !== undefined) span.href = token.href
+    if (picture[i] || token.src !== undefined) span.picture = true
+    if (token.src !== undefined) span.src = token.src
+    if (token.title !== undefined) span.title = token.title
+    if (token.link !== undefined) span.link = token.link
+    if (token.html) span.html = true
     const last = spans.at(-1)
     if (last && !span.breaks && !last.breaks && sameStyle(last, span)) last.text += span.text
     else spans.push(span)
@@ -496,7 +600,9 @@ const sameStyle = (a: Span, b: Span) =>
   a.strike === b.strike &&
   a.code === b.code &&
   a.href === b.href &&
-  a.picture === b.picture
+  a.picture === b.picture &&
+  a.link === b.link &&
+  a.html === b.html
 
 export const spansText = (spans: Span[]) => spans.map((s) => (s.breaks ? ' ' : s.text)).join('')
 
@@ -519,6 +625,35 @@ function expandTabs(line: string): string {
   return out + line.slice(i)
 }
 
+/** Stands for a tab inside a code block, where it has to stay one. */
+const TAB = '\ue009'
+const withTabs = (text: string) => text.replaceAll(TAB, '\t')
+
+/** Hides the tabs in fenced code, after the indent the whole block has. */
+function keepTabs(lines: string[]): string[] {
+  let fence: { lead: string; mark: string } | undefined
+  return lines.map((line) => {
+    const [, lead, mark] =
+      /^([ \t>]*(?:(?:[-+*]|\d{1,9}[.)])[ \t]+)?)(`{3,}|~{3,})/.exec(line) ?? []
+    if (!fence) {
+      // what stands in place of a list mark on the lines below it is only spaces
+      if (mark) fence = { lead: lead.replace(/[^ \t>]/g, ' '), mark }
+      return line
+    }
+    if (
+      mark &&
+      mark[0] === fence.mark[0] &&
+      mark.length >= fence.mark.length &&
+      line.trim().endsWith(mark)
+    ) {
+      fence = undefined
+      return line
+    }
+    if (!line.includes('\t') || !line.startsWith(fence.lead)) return line
+    return fence.lead + line.slice(fence.lead.length).replaceAll('\t', TAB)
+  })
+}
+
 const isBlank = (line: string) => line.trim() === ''
 
 function isRule(line: string): boolean {
@@ -533,12 +668,19 @@ interface Fence {
   char: string
   length: number
   indent: number
+  /** what stands after the marks, usually a language */
+  info: string
 }
 
 function openFence(line: string): Fence | null {
   const match = /^( {0,3})(`{3,}|~{3,})(.*)$/.exec(line)
   if (!match || (match[2][0] === '`' && match[3].includes('`'))) return null
-  return { char: match[2][0], length: match[2].length, indent: match[1].length }
+  return {
+    char: match[2][0],
+    length: match[2].length,
+    indent: match[1].length,
+    info: match[3].trim(),
+  }
 }
 
 function closesFence(line: string, fence: Fence): boolean {
@@ -576,7 +718,7 @@ function readMarker(line: string): Marker | null {
   const [whole, lead, mark, gap] = match
   const ordered = mark.length > 1
   // more than four spaces is a code block inside the item, not a wide margin
-  const space = gap.length > 4 || !gap ? 1 : gap.length
+  const space = gap.length > 4 || whole.length === line.length ? 1 : gap.length
   return {
     ordered,
     kind: mark[mark.length - 1],
@@ -638,32 +780,65 @@ function interrupts(line: string): boolean {
   return Boolean(marker && marker.rest && (!marker.ordered || marker.number === 1))
 }
 
+/** What opens a stretch of HTML, and what ends it; without an end, an empty line does. */
+const HTML_BLOCKS: [RegExp, RegExp | undefined][] = [
+  [/^ {0,3}<(?:script|pre|style|textarea)(?=[\s>]|$)/i, /<\/(?:script|pre|style|textarea)>/i],
+  [/^ {0,3}<!--/, /-->/],
+  [/^ {0,3}<\?/, /\?>/],
+  [/^ {0,3}<![a-z]/i, />/],
+  [/^ {0,3}<!\[CDATA\[/, /\]\]>/],
+  [
+    /^ {0,3}<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?=\s|\/?>|$)/i,
+    undefined,
+  ],
+]
+
+/** A line that is one whole tag of any other kind opens HTML too, but not inside a paragraph. */
+function isLoneTag(line: string): boolean {
+  if (indentOf(line) > 3 || line.trim()[0] !== '<' || line.length > MAX_TAG) return false
+  const text = line.trim()
+  return !/^<[!?]/.test(text) && INLINE_HTML.exec(text)?.[0] === text
+}
+
 class Reader {
   readonly definitions: Definitions = new Map()
   /** text is read last, once every link definition is known */
   private readonly later: (() => void)[] = []
+  private readonly rich?: Rich
+
+  constructor(rich?: Rich) {
+    this.rich = rich
+  }
+
+  /** the blocks read last had an empty line somewhere between them */
+  private spread = false
 
   finish() {
     for (const step of this.later) step()
   }
 
-  private inline(text: string): Span[] {
+  private inline(given: string): Span[] {
+    const text = withTabs(given)
     const spans: Span[] = []
     this.later.push(() => {
-      for (const span of parseInline(text, this.definitions)) spans.push(span)
+      for (const span of parseInline(text, this.definitions, this.rich)) spans.push(span)
     })
     return spans
   }
 
   blocks(lines: string[], depth: number): Block[] {
     const out: Block[] = []
+    let spread = false
+    let gap = false
     let i = 0
     while (i < lines.length) {
       const line = lines[i]
       if (isBlank(line)) {
+        gap = out.length > 0
         i++
         continue
       }
+      if (gap) spread = true
 
       if (indentOf(line) >= 4) {
         const code: string[] = []
@@ -671,7 +846,7 @@ class Reader {
           code.push(lines[i++].slice(4))
         }
         while (code.length && isBlank(code[code.length - 1])) code.pop()
-        out.push({ kind: 'code', text: code.join('\n') })
+        out.push({ kind: 'code', text: withTabs(code.join('\n')) })
         continue
       }
 
@@ -684,13 +859,30 @@ class Reader {
           i++
         }
         i++
-        out.push({ kind: 'code', text: code.join('\n') })
+        const language =
+          this.rich && fence.info ? { language: decodeAll(unescape(fence.info), this.rich) } : {}
+        out.push({ kind: 'code', text: withTabs(code.join('\n')), ...language })
+        continue
+      }
+
+      const html = this.rich && HTML_BLOCKS.find(([start]) => start.test(line))
+      if (html || (this.rich && isLoneTag(line))) {
+        const end = html ? html[1] : undefined
+        const from = i
+        while (i < lines.length) {
+          if (end ? end.test(lines[i]) : isBlank(lines[i])) break
+          i++
+        }
+        if (end) i++
+        const at = depth ? {} : { line: from }
+        out.push({ kind: 'html', text: withTabs(lines.slice(from, i).join('\n').trimEnd()), ...at })
         continue
       }
 
       const heading = readHeading(line)
       if (heading) {
-        out.push({ kind: 'heading', level: heading.level, spans: this.inline(heading.text) })
+        const at = this.rich && !depth ? { line: i } : {}
+        out.push({ kind: 'heading', level: heading.level, spans: this.inline(heading.text), ...at })
         i++
         continue
       }
@@ -741,13 +933,15 @@ class Reader {
         continue
       }
 
-      if (this.define(line)) {
-        i++
+      const defined = this.rich ? this.defineRich(lines, i) : Number(this.define(line))
+      if (defined) {
+        i += defined
         continue
       }
 
-      i = this.paragraph(lines, i, out)
+      i = this.paragraph(lines, i, out, depth)
     }
+    this.spread = spread
     return out
   }
 
@@ -757,18 +951,42 @@ class Reader {
     if (!match) return false
     const key = labelKey(match[1])
     const address = match[2].replace(/^<|>$/g, '')
-    if (!this.definitions.has(key)) this.definitions.set(key, address)
+    if (!this.definitions.has(key)) {
+      this.definitions.set(key, { href: address })
+    }
     return true
+  }
+
+  /** The same by the full rules, over several lines; gives how many it took. */
+  private defineRich(lines: string[], from: number): number {
+    if (!/^ {0,3}\[/.test(lines[from])) return 0
+    let to = from
+    while (to < lines.length && to < from + 20 && !isBlank(lines[to])) to++
+    const found =
+      /^ {0,3}\[((?:\\.|[^\\[\]]){1,999})\]:[ \t]*\n?[ \t]*(<(?:\\.|[^\\<>\n])*>|[^\s<]\S*)(?:(?:[ \t]+|[ \t]*\n[ \t]*)("(?:\\.|[^\\"])*"|'(?:\\.|[^\\'])*'|\((?:\\.|[^\\()])*\)))?[ \t]*(?:\n|$)/.exec(
+        lines.slice(from, to).join('\n'),
+      )
+    if (!found?.[1].trim()) return 0
+    const [whole, label, address, title] = found
+    const key = labelKey(label)
+    if (!this.definitions.has(key)) {
+      this.definitions.set(key, {
+        href: unescape(address.replace(/^<([\s\S]*)>$/, '$1')),
+        title: title && unescape(title.slice(1, -1)),
+      })
+    }
+    return whole.replace(/\n$/, '').split('\n').length
   }
 
   /** Whether an unmarked line carries on the paragraph that `before` ends with. */
   private continues(line: string, before: string[]): boolean {
     const last = before[before.length - 1]
     if (last === undefined || isBlank(line) || isBlank(last) || interrupts(line)) return false
+    if (this.rich && HTML_BLOCKS.some(([start]) => start.test(line))) return false
     return !readHeading(last) && !isRule(last) && !openFence(last) && indentOf(last) < 4
   }
 
-  private paragraph(lines: string[], from: number, out: Block[]): number {
+  private paragraph(lines: string[], from: number, out: Block[], depth: number): number {
     const text = [lines[from].trimStart()]
     let i = from + 1
     for (; i < lines.length; i++) {
@@ -777,10 +995,12 @@ class Reader {
       const underline = indentOf(line) < 4 && /^ *(=+|-+) *$/.exec(line)
       if (underline) {
         const level = underline[1][0] === '=' ? 1 : 2
-        out.push({ kind: 'heading', level, spans: this.inline(text.join('\n')) })
+        const at = this.rich && !depth ? { line: from } : {}
+        out.push({ kind: 'heading', level, spans: this.inline(text.join('\n')), ...at })
         return i + 1
       }
       if (interrupts(line) || readTableHead(line, lines[i + 1])) break
+      if (this.rich && HTML_BLOCKS.some(([start]) => start.test(line))) break
       text.push(line.trimStart())
     }
     out.push({ kind: 'paragraph', spans: this.inline(text.join('\n')) })
@@ -831,6 +1051,7 @@ class Reader {
       const task = /^\[([ xX])\][ \t]+(?=\S)/.exec(inner[0])
       if (task) inner[0] = inner[0].slice(task[0].length)
       const children = this.blocks(inner, depth + 1)
+      if (this.rich && this.spread) tight = false
       items.push(task ? { checked: task[1] !== ' ', children } : { children })
       // a gap between two paragraphs of an item loosens the list; one before a
       // nested list or a code block does not
@@ -855,12 +1076,10 @@ class Reader {
   }
 }
 
-export function parseMarkdown(source: string): Block[] {
-  const reader = new Reader()
-  const lines = source
-    .replace(/^\uFEFF/, '')
-    .split(/\r\n?|\n/)
-    .map(expandTabs)
+export function parseMarkdown(source: string, rich?: Rich): Block[] {
+  const reader = new Reader(rich)
+  const split = source.replace(/^\uFEFF/, '').split(/\r\n?|\n/)
+  const lines = (rich ? keepTabs(split) : split).map(expandTabs)
   const blocks = reader.blocks(lines, 0)
   reader.finish()
   return blocks
