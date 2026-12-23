@@ -52,10 +52,15 @@ export function DataPreview({
           {help}
         </>
       ) : children && sources.length ? (
-        <div className={cn(busy && 'opacity-60')} aria-busy={busy}>
+        // out of date until the next one is here, so it cannot be copied either
+        <div className={cn(busy && 'opacity-60')} aria-busy={busy} inert={busy}>
           {children}
           {notes.length > 0 && (
-            <p role="status" className="mt-2 font-sans text-[12px] text-egress">
+            <p
+              role="status"
+              // about the last result and not the one being made
+              className={cn('mt-2 font-sans text-[12px] text-egress', busy && 'invisible')}
+            >
               {notes.join(' ')}
             </p>
           )}

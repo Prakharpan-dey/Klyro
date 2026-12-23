@@ -56,7 +56,8 @@ export const SECTION_INFO: SectionInfo[] = [
     id: 'dev',
     label: 'Developer',
     term: 'Developer tools',
-    blurb: 'Formatters, encoders and everyday helpers.',
+    blurb: 'Encode, format, test and generate, without sending anything.',
+    groupOrder: ['Encode', 'Format', 'Test', 'Web', 'Make', 'System'],
   },
   { id: 'text', label: 'Text', term: 'Text tools', blurb: 'Count, clean, sort and reshape text.' },
   {

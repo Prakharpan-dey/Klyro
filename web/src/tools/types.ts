@@ -58,6 +58,14 @@ export interface ToolMeta {
 export const PDF_ACCEPT = ['application/pdf']
 /** For tools that work on bytes, not formats: hashing, zipping, encrypting. */
 export const ANY_ACCEPT = ['*/*']
+/** Any text at all; systems rarely have a type for the ones spelled out. */
+export const TEXT_ACCEPT = [
+  'text/*',
+  'application/json',
+  'application/xml',
+  ...['.txt', '.log', '.md', '.sql', '.xml', '.yaml', '.yml', '.json', '.csv', '.html', '.css'],
+  ...['.js', '.ts', '.jsx', '.tsx', '.py', '.sh', '.env', '.ini', '.conf'],
+]
 export const VIDEO_ACCEPT = [
   'video/mp4',
   'video/webm',

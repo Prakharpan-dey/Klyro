@@ -10,9 +10,10 @@ const PAUSE_MS = 250
  * until the next is ready, and one that is out of date before it is done is
  * stopped. `input` must keep its identity between renders while it is the same.
  */
-function usePreview<I, R>(
+export function usePreview<I, R>(
   make: (input: I, signal: AbortSignal) => Promise<R>,
   input: I | undefined,
+  pauseMs = PAUSE_MS,
 ): { value?: R; error?: string; busy: boolean } {
   const [made, setMade] = useState<{ input: I; value?: R; error?: string }>()
 
@@ -31,7 +32,7 @@ function usePreview<I, R>(
             error: err instanceof Error ? err.message : String(err),
           })),
       )
-    }, PAUSE_MS)
+    }, pauseMs)
     return () => {
       clearTimeout(timer)
       control.abort()
