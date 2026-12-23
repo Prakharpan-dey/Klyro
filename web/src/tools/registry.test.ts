@@ -17,7 +17,7 @@ describe('tool registry', () => {
   })
 
   it('shows each heading once on the home page, with nothing lost', () => {
-    const borrowed = homeGroups.map((g) => g.group).filter((name) => name.startsWith('From '))
+    const borrowed = homeGroups.map((g) => g.group).filter((name) => name.startsWith('Also in '))
     expect(new Set(borrowed).size).toBe(borrowed.length)
     expect(new Set(homeGroups.flatMap((g) => g.tools))).toEqual(new Set(tools))
     for (const g of homeGroups) expect(new Set(g.tools).size).toBe(g.tools.length)

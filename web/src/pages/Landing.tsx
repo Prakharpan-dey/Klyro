@@ -210,7 +210,12 @@ export function Landing() {
             {homeGroups.map(({ section, group, tools: list }) => (
               <div key={`${section.id}/${group}`} className="bg-panel p-5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="label text-[10px] text-foreground">{group}</h3>
+                  <h3 className="label text-[10px] text-foreground">
+                    {/* Convert and Make are in more than one section */}
+                    {group === section.label || group.startsWith('Also in ')
+                      ? group
+                      : `${section.label} · ${group}`}
+                  </h3>
                   <span className="readout text-[10px] text-primary">{list.length}</span>
                 </div>
                 <ul className="mt-2 -mx-2">

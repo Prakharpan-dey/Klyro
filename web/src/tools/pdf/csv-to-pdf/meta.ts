@@ -6,6 +6,7 @@ export const meta: ToolMeta = {
   title: 'CSV → PDF',
   summary: 'Print a CSV export as a ruled table.',
   category: 'pdf',
+  alsoIn: ['data'],
   group: 'Convert',
   accept: CSV_ACCEPT,
   multiple: true,

@@ -31,11 +31,11 @@ function inSection(tool: ToolMeta, id: ToolCategory): boolean {
 /** Sections that have at least one tool, each with its groups filled in. */
 export const sections: Section[] = SECTION_INFO.map((info) => {
   const members = tools.filter((t) => inSection(t, info.id))
-  // a tool listed here from another section sits under "From <its section>"
+  // a tool listed here from another section sits under "Also in <its section>"
   const groupOf = (t: ToolMeta) =>
     t.category === info.id
       ? t.group
-      : `From ${SECTION_INFO.find((s) => s.id === t.category)?.label ?? t.category}`
+      : `Also in ${SECTION_INFO.find((s) => s.id === t.category)?.label ?? t.category}`
   const names = [...(info.groupOrder ?? [])]
   for (const t of members) if (!names.includes(groupOf(t))) names.push(groupOf(t))
   const groups = names
@@ -59,12 +59,12 @@ export const toolGroups: { section: Section; group: ToolGroup; tools: ToolMeta[]
 
 /**
  * The same headings for one flat grid, where sections are not named. There,
- * two sections' "From Video" groups would read as a repeat, so groups sharing a
- * "From ..." heading become one, placed where the last of them was. The section
+ * two sections' "Also in Video" groups would read as a repeat, so groups sharing a
+ * "Also in ..." heading become one, placed where the last of them was. The section
  * is the tools' own, so "more" leads to where they live.
  */
 export const homeGroups: typeof toolGroups = toolGroups.flatMap((entry, i) => {
-  if (!entry.group.startsWith('From ')) return [entry]
+  if (!entry.group.startsWith('Also in ')) return [entry]
   const same = toolGroups.filter((g) => g.group === entry.group)
   if (toolGroups.findLastIndex((g) => g.group === entry.group) !== i) return []
   const merged = [...new Set(same.flatMap((g) => g.tools))]

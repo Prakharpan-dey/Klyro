@@ -6,6 +6,7 @@ export const meta: ToolMeta = {
   title: 'Excel → PDF',
   summary: 'Print a workbook to a clean table.',
   category: 'pdf',
+  alsoIn: ['data'],
   group: 'Convert',
   accept: SHEET_ACCEPT,
   multiple: true,
