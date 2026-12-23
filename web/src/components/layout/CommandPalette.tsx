@@ -9,25 +9,14 @@ import {
   CommandList,
   CommandShortcut,
 } from '@/components/ui/command'
-import { scoreSearch, searchTool } from '@/lib/toolSearch'
-import { categoryLabel, sections, toolGroups, tools } from '@/tools/registry'
-import type { ToolMeta } from '@/tools/types'
+import { usePins } from '@/hooks/usePins'
+import { rankTools } from '@/lib/toolMenu'
+import { scoreSearch } from '@/lib/toolSearch'
+import { categoryLabel, sections, tools } from '@/tools/registry'
 
 interface CommandPaletteProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-}
-
-/** Every tool once (cross-listed ones under their own section), best match first. */
-function rank(query: string): ToolMeta[] {
-  return tools
-    .map((t) => ({
-      t,
-      score: searchTool(t, categoryLabel[t.category], query),
-    }))
-    .filter((r) => r.score > 0)
-    .sort((a, b) => b.score - a.score || a.t.code.localeCompare(b.t.code))
-    .map((r) => r.t)
 }
 
 const PAGES = [
@@ -41,6 +30,7 @@ const PAGES = [
 
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const navigate = useNavigate()
+  const { pinned } = usePins()
   const restoreTo = useRef<HTMLElement | null>(null)
   const navigated = useRef(false)
   // cmdk's own filter and sort are off: they ranked by fuzzy letters and kept
@@ -48,7 +38,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   // the top result is selected so Enter always opens the best match.
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState('')
-  const results = useMemo(() => (query.trim() ? rank(query) : []), [query])
+  const results = useMemo(() => (query.trim() ? rankTools(query) : []), [query])
   const pages = useMemo(
     () =>
       query.trim()
@@ -65,7 +55,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   )
   const search = (value: string) => {
     setQuery(value)
-    const top = value.trim() ? (rank(value)[0]?.slug ?? '') : ''
+    const top = value.trim() ? (rankTools(value)[0]?.slug ?? '') : ''
     setSelected(top ? `tool:${top}` : '')
   }
 
@@ -82,7 +72,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
   const go = (to: string) => {
     navigated.current = true
-    onOpenChange(false)
+    onOpenChangeAndReset(false)
     navigate(to)
   }
 
@@ -154,32 +144,26 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
             ))}
           </CommandGroup>
         )}
-        {/* same sections as the rail, so the two ways in agree on one taxonomy */}
-        {query.trim() === '' &&
-          toolGroups.map(({ section, group, tools: list }) => (
-            <CommandGroup
-              key={`${section.id}/${group}`}
-              heading={`${group === section.label ? group : `${section.label} · ${group}`} · ${list.length}`}
-            >
-              {list.map((t) => (
-                <CommandItem
-                  key={t.slug}
-                  // the section id keeps a cross-listed tool's two rows apart
-                  value={`${t.slug}@${section.id}`}
-                  onSelect={() => go(`/tools/${t.slug}`)}
-                >
-                  <span className="shrink-0 font-sans text-[13px] text-foreground sm:w-[10.5rem]">
-                    {t.title}
-                  </span>
-                  {/* min-w-0 is what lets a long summary ellipsise instead of shoving the code off */}
-                  <span className="hidden min-w-0 flex-1 truncate text-faint sm:block">
-                    {t.summary}
-                  </span>
-                  <CommandShortcut className="shrink-0 whitespace-nowrap">{t.code}</CommandShortcut>
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          ))}
+        {/* before anything is typed: the few tools kept at hand, and the way to all of them */}
+        {query.trim() === '' && pinned.length > 0 && (
+          <CommandGroup heading="Pinned">
+            {pinned.map((t) => (
+              <CommandItem
+                key={t.slug}
+                value={`pin:${t.slug}`}
+                onSelect={() => go(`/tools/${t.slug}`)}
+              >
+                <span className="shrink-0 font-sans text-[13px] text-foreground sm:w-[10.5rem]">
+                  {t.title}
+                </span>
+                <span className="hidden min-w-0 flex-1 truncate text-faint sm:block">
+                  {categoryLabel[t.category]} · {t.summary}
+                </span>
+                <CommandShortcut className="shrink-0 whitespace-nowrap">{t.code}</CommandShortcut>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
         {query.trim() === '' && (
           <CommandGroup heading="Go to">
             <CommandItem value="page:/console" onSelect={() => go('/console')}>

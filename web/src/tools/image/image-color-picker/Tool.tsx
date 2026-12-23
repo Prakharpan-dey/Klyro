@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { Link } from 'react-router'
 import { Dropzone } from '@/components/console/Dropzone'
 import { Panel } from '@/components/console/Panel'
+import { ToolHeader } from '@/components/tool/ToolHeader'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -197,23 +197,7 @@ export default function ColorPickerTool() {
 
   return (
     <div className="flex flex-col gap-3.5">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2 border-l border-line pl-5">
-        <Link to="/console" className="readout text-[10px] text-dim hover:text-foreground">
-          ← All tools
-        </Link>
-        <span className="bg-primary px-[7px] py-1 text-[10px] leading-none font-semibold text-primary-foreground">
-          {meta.code}
-        </span>
-        <h1 className="font-sans text-[26px] leading-tight font-medium tracking-[-0.025em] text-foreground">
-          {meta.title}
-        </h1>
-        <p className="w-full font-sans text-sm text-soft">{meta.summary}</p>
-        {about && (
-          <p className="w-full max-w-[62ch] font-sans text-[12.5px] leading-relaxed text-faint">
-            {about}
-          </p>
-        )}
-      </div>
+      <ToolHeader meta={meta} about={about} />
 
       <div className="grid grid-cols-1 items-start gap-3.5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Panel

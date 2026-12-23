@@ -186,12 +186,10 @@
   .readout {
     @apply font-mono text-[11px] tracking-[0.08em] uppercase;
   }
-  /* scrolls, but without the bar: for lists whose own frame already says so */
-  .no-scrollbar {
-    scrollbar-width: none;
-  }
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
+  /* a bar thin enough for a narrow list, and there to show that it goes on */
+  .thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
   }
   .stripes {
     background: repeating-linear-gradient(

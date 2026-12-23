@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router'
 import { CoffeeIcon } from '@phosphor-icons/react'
 import { SUPPORT_URL } from '@/lib/links'
+import { onlyFirstClick } from '@/lib/singleClick'
 import { cn } from '@/lib/utils'
 
 export function Logo({ to = '/console' }: { to?: string }) {
@@ -26,17 +27,31 @@ const hit = 'inline-flex items-center px-1.5 py-[7px]'
 const navClass = ({ isActive }: { isActive: boolean }) =>
   cn(hit, 'text-faint hover:text-foreground', isActive && 'text-foreground')
 
-export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
+export function TopBar({
+  onOpenTools,
+  onOpenPalette,
+}: {
+  onOpenTools: () => void
+  onOpenPalette: () => void
+}) {
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
   return (
-    <header className="sticky top-0 z-20 flex h-11 shrink-0 items-center justify-between border-b border-line bg-card px-[18px]">
+    <header
+      // the second click of a double one on the panel's x lands here, meant for nothing
+      onClickCapture={onlyFirstClick}
+      className="sticky top-0 z-20 flex h-11 shrink-0 items-center justify-between border-b border-line bg-card px-[18px]"
+    >
       <Logo />
       <nav className="flex items-center gap-2.5 text-[11px] leading-none tracking-[0.1em]">
         {/* on a phone there is no rail and no Ctrl-K, so this is the way in */}
         <button
           type="button"
-          onClick={onOpenPalette}
-          className={cn(hit, 'text-faint hover:text-foreground')}
+          data-open-tools
+          onClick={onOpenTools}
+          className={cn(
+            hit,
+            'min-h-11 text-faint hover:text-foreground sm:px-2.5 lg:min-h-0 lg:px-1.5',
+          )}
         >
           TOOLS
         </button>
@@ -60,7 +75,8 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
         <button
           type="button"
           onClick={onOpenPalette}
-          className="inline-flex items-center border border-line-strong px-[7px] py-[6px] text-primary-hover transition-colors hover:border-primary"
+          // a phone has no Ctrl key, and TOOLS is right there
+          className="hidden items-center border border-line-strong px-[7px] py-[6px] text-primary-hover transition-colors hover:border-primary sm:inline-flex"
           aria-label="Open command palette"
         >
           {isMac ? '⌘K' : 'CTRL K'}
