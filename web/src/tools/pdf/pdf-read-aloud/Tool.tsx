@@ -1,35 +1,47 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Field } from '@/components/console/Field'
 import { Panel } from '@/components/console/Panel'
 import { ToolLayout } from '@/components/tool/ToolLayout'
+import { VoiceFields } from '@/components/tool/VoiceFields'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { Button } from '@/components/ui/button'
-import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/hooks/useFileJob'
+import { useSpeech } from '@/hooks/useSpeech'
 import { extractText } from '@/ops/pdf/core/text'
+import { speechParts } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 import { meta } from './meta'
+
+const NO_PAGES: string[] = []
 
 export default function ReadAloudTool() {
   const files = useToolFiles(meta.accept, meta.multiple)
   const job = useFileJob()
   const [pages, setPages] = useState<{ file?: File; text: string[] }>({ text: [] })
-  const [spoken, setCurrent] = useState<{ file?: File; index: number }>({ index: 0 })
-  const [rate, setRate] = useState(1)
-  const [speaking, setSpeaking] = useState(false)
-  const utterance = useRef<SpeechSynthesisUtterance | null>(null)
+  const [reached, setReached] = useState<{ file?: File; page: number }>({ page: 0 })
   const file = files.list[0]
+  const text = pages.file === file ? pages.text : NO_PAGES
 
-  const supported = typeof window !== 'undefined' && 'speechSynthesis' in window
-  const text = pages.file === file ? pages.text : []
+  // every page in pieces, and where each page starts among them
+  const { parts, starts } = useMemo(() => {
+    const parts: string[] = []
+    const starts = text.map((page) => {
+      const start = parts.length
+      parts.push(...speechParts(page))
+      return start
+    })
+    return { parts, starts }
+  }, [text])
+  const speech = useSpeech(text.join(' ').slice(0, 2000))
+  const { at, stop } = speech
+  const speaking = at !== undefined
+  const pageAt = (part: number) => starts.findLastIndex((start) => start <= part)
+  const hasWords = (page: number) => (starts[page + 1] ?? parts.length) > starts[page]
   // playback position belongs to the file it started on
-  const current = spoken.file === file ? spoken.index : 0
+  const current = speaking ? pageAt(at) : reached.file === file ? reached.page : 0
 
-  // stop speaking when the tool is closed or the file changes
-  useEffect(() => () => window.speechSynthesis?.cancel(), [])
-  useEffect(() => {
-    window.speechSynthesis?.cancel()
-  }, [file])
+  // the voice belongs to the file it was started for
+  useEffect(() => stop(), [file]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const load = () =>
     job.run(async (progress) => {
@@ -47,28 +59,9 @@ export default function ReadAloudTool() {
       ]
     })
 
-  const speak = (index: number) => {
-    if (!supported || !text[index]) return
-    window.speechSynthesis.cancel()
-    const next = new SpeechSynthesisUtterance(text[index])
-    next.rate = rate
-    next.onend = () => {
-      if (index + 1 < text.length) {
-        setCurrent({ file, index: index + 1 })
-        speak(index + 1)
-      } else {
-        setSpeaking(false)
-      }
-    }
-    utterance.current = next
-    window.speechSynthesis.speak(next)
-    setSpeaking(true)
-    setCurrent({ file, index })
-  }
-
-  const stop = () => {
-    window.speechSynthesis?.cancel()
-    setSpeaking(false)
+  const play = (page: number) => {
+    setReached({ file, page })
+    speech.read(parts, starts[page])
   }
 
   const workbench = text.length ? (
@@ -82,18 +75,14 @@ export default function ReadAloudTool() {
       }
     >
       <div className="mt-3.5 flex flex-wrap gap-2">
-        {!supported && (
-          <p className="font-sans text-[12.5px] text-egress">
-            This browser has no speech synthesis, so only the text export works.
-          </p>
-        )}
         {text.map((page, index) => (
           <button
             key={index}
             type="button"
-            disabled={!supported || !page}
-            onClick={() => speak(index)}
+            disabled={!speech.voice || !hasWords(index)}
+            onClick={() => play(index)}
             title={page.slice(0, 120) || 'No text on this page'}
+            aria-label={`Read page ${index + 1}`}
             className={cn(
               'h-10 w-10 border text-[11px] transition-colors disabled:opacity-40',
               index === current && speaking
@@ -121,37 +110,33 @@ export default function ReadAloudTool() {
       runLabel="READ THE FILE"
       onRun={load}
       canRun={Boolean(file)}
-      footnote="The voice runs inside your browser; nothing is streamed anywhere"
+      footnote="Read by a voice on this device · online voices are never used"
       settings={
         <>
-          <Field label="Speed" aside={`${rate.toFixed(1)}x`}>
-            <Slider
-              min={0.5}
-              max={2}
-              step={0.1}
-              value={[rate]}
-              onValueChange={([v]) => setRate(v)}
-              aria-label="Speech rate"
-            />
-          </Field>
+          <VoiceFields speech={speech} />
 
-          <div className="flex gap-2">
-            <Button
-              onClick={() => speak(current)}
-              disabled={!supported || !text.length || speaking}
-              className="flex-1 tracking-[0.1em]"
-            >
-              PLAY
-            </Button>
-            <Button
-              variant="outline"
-              onClick={stop}
-              disabled={!speaking}
-              className="tracking-[0.1em]"
-            >
-              STOP
-            </Button>
-          </div>
+          <Field label="Reading">
+            <div className="flex gap-2">
+              <Button
+                onClick={() => play(current)}
+                disabled={!speech.voice || !parts.length || speaking}
+                className="flex-1 tracking-[0.1em]"
+              >
+                PLAY
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setReached({ file, page: current })
+                  stop()
+                }}
+                disabled={!speaking}
+                className="tracking-[0.1em]"
+              >
+                STOP
+              </Button>
+            </div>
+          </Field>
 
           <p className="font-sans text-[12.5px] leading-relaxed text-soft">
             Press "read the file" to pull the text out, then play. Click any page number to jump
