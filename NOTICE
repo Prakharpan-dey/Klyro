@@ -28,6 +28,8 @@ Klyro bundles or builds on the following, under their own licences:
   mediabunny              MPL-2.0
   node-forge              BSD-3-Clause
   JSZip                   MIT
+  yaml                    ISC
+  @cfworker/json-schema   MIT
   React, Vite, Tailwind CSS, cmdk, Radix UI, Sonner    MIT
 
 mediabunny is used unmodified and its source carries no "Incompatible With
