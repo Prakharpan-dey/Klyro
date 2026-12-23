@@ -8,6 +8,7 @@ export const meta: ToolMeta = {
   category: 'data',
   group: 'Convert',
   words: 'types interface ts',
+  alsoIn: ['dev'],
   accept: JSON_ACCEPT,
   multiple: true,
 }

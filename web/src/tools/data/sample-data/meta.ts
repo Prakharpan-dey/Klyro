@@ -8,6 +8,7 @@ export const meta: ToolMeta = {
   category: 'data',
   group: 'Make',
   words: 'generate generate data fake mock dummy test random generator csv json',
+  alsoIn: ['dev'],
   input: 'none',
   accept: [],
   multiple: false,

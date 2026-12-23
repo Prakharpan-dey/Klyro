@@ -8,6 +8,7 @@ export const meta: ToolMeta = {
   category: 'data',
   group: 'JSON',
   words: 'browse explore jsonl',
+  alsoIn: ['dev'],
   accept: JSON_ACCEPT,
   multiple: false,
 }

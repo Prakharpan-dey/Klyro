@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'MD5, SHA and CRC32 of any file, and a match check.',
   category: 'files',
   group: 'Files',
+  alsoIn: ['dev'],
   accept: ANY_ACCEPT,
   multiple: true,
 }

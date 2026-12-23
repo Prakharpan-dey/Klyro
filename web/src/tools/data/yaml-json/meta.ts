@@ -8,6 +8,7 @@ export const meta: ToolMeta = {
   category: 'data',
   group: 'Convert',
   words: 'yml convert config',
+  alsoIn: ['dev'],
   accept: YAML_JSON_ACCEPT,
   multiple: true,
 }

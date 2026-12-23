@@ -18,7 +18,8 @@ describe('command palette ranking', () => {
     expect(best('meme')[0]).toBe('meme-maker')
     expect(best('favicon')[0]).toBe('favicon-generator')
     expect(best('blur')[0]).toBe('image-blur')
-    expect(best('base64')[0]).toBe('image-base64')
+    expect(best('base64')[0]).toBe('base64')
+    expect(best('image to base64')[0]).toBe('image-base64')
     expect(best('dpi')[0]).toBe('image-dpi')
     expect(best('gif').slice(0, 2).sort()).toEqual(['gif-frames', 'gif-maker'])
     expect(best('compress pdf')[0]).toBe('pdf-compress')
@@ -35,6 +36,24 @@ describe('command palette ranking', () => {
   })
 
   it.each([
+    ['diff', 'diff-checker'],
+    ['compare text', 'diff-checker'],
+    ['url decoder', 'url-encode'],
+    ['hex to decimal', 'number-base'],
+    ['binary to text', 'text-to-binary'],
+    ['minify css', 'css-formatter'],
+    ['sql beautifier', 'sql-formatter'],
+    ['decode jwt', 'jwt-decoder'],
+    ['curl to python', 'curl-converter'],
+    ['404', 'http-status'],
+    ['guid', 'uuid-generator'],
+    ['sha256', 'text-hash'],
+    ['ssh key', 'key-generator'],
+    ['api key', 'random-string'],
+    ['epoch', 'timestamp-converter'],
+    ['cidr', 'subnet-calculator'],
+    ['file hash', 'file-hash'],
+    ['encrypt file', 'file-encrypt'],
     ['yaml to json', 'yaml-json'],
     ['json to yaml', 'yaml-json'],
     ['csv to json', 'csv-to-json'],

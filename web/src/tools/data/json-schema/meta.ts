@@ -8,6 +8,7 @@ export const meta: ToolMeta = {
   category: 'data',
   group: 'JSON',
   words: 'validate schema validator generate draft',
+  alsoIn: ['dev'],
   accept: JSON_ACCEPT,
   multiple: true,
 }

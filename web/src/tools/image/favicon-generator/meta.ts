@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'One logo in, favicon.ico, app icons and a web manifest out.',
   category: 'image',
   group: 'Make',
+  alsoIn: ['dev'],
   accept: [...IMAGE_ACCEPT, ...SVG_ACCEPT],
   multiple: false,
 }

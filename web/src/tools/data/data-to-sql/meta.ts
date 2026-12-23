@@ -8,6 +8,7 @@ export const meta: ToolMeta = {
   category: 'data',
   group: 'Convert',
   words: 'insert database postgres mysql sqlite tsv',
+  alsoIn: ['dev'],
   accept: ROWS_ACCEPT,
   multiple: true,
 }

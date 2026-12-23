@@ -44,7 +44,7 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   '/console': {
     title: 'All Tools — free PDF, image, video and audio tools | Klyro',
     description:
-      'Every Klyro tool in one place: PDFs, images, video, audio, data and files, all handled in your browser. Nothing is uploaded, nothing is sent.',
+      'Every Klyro tool in one place: PDFs, images, video, audio, data, code and files, all handled in your browser. Nothing is uploaded, nothing is sent.',
     path: '/console',
   },
   '/privacy': {

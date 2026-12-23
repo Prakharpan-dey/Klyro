@@ -11,6 +11,7 @@ export const meta: ToolMeta = {
   category: 'data',
   group: 'JSON',
   words: 'unescape stringify string',
+  alsoIn: ['dev'],
   accept: ['text/*', 'text/plain', 'text/csv', 'text/html', 'application/json', ...ENDINGS],
   multiple: true,
 }

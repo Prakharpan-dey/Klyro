@@ -9,6 +9,7 @@ export const meta: ToolMeta = {
   group: 'JSON',
   words:
     'pretty print validate json check json pretty beautify minify validate validator lint sort',
+  alsoIn: ['dev'],
   accept: JSON_ACCEPT,
   multiple: true,
 }

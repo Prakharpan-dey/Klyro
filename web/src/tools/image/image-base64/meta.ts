@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Turn a picture into a data URI, or paste base64 to get the picture back.',
   category: 'image',
   group: 'Make',
+  alsoIn: ['dev'],
   accept: [...IMAGE_ACCEPT, ...SVG_ACCEPT, 'image/x-icon', 'image/vnd.microsoft.icon'],
   multiple: false,
 }
