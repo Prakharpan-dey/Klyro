@@ -43,7 +43,7 @@ None of that work needs a server. Browsers can already do all of it. Klyro does 
 | **PDF · Inspect** (13) | Compare two PDFs by text and by pixel, view and edit metadata, remove annotations, flatten, fill forms, read aloud, in-page viewer, edit bookmarks, save, add and remove attachments, list and remove links, export form answers, see the fonts, images and space inside a file |
 | **PDF · Secure** (7) | Redact, privacy check that removes what it finds and then proves it, AES-256 encrypt, decrypt a file you have the password for, sign with a certificate, check an existing signature, see and change permissions |
 
-Every tool is one click away in the left rail, where each section folds away and a filter narrows all 204 down to a handful as you type, or `Ctrl`/`⌘ K` for the command palette. The *All tools* page lists them by section, and each section has a page of its own (`/tools/section/audio`); drop files on it first and it shows only the tools that can take them, with the files already loaded.
+The menu on the left shows one section at a time with its groups folded, so it stays short however many tools there are. Its search goes through all 204, best match first, and up to 8 tools can be pinned to the top. On a phone the same menu opens from TOOLS. `Ctrl`/`⌘ K` opens the command palette. The *All tools* page lists them by section, and each section has a page of its own (`/tools/section/audio`); drop files on it first and it shows only the tools that can take them, with the files already loaded.
 
 Two behaviours worth knowing because most tools get them wrong:
 
@@ -78,7 +78,7 @@ That is the whole app; there is no backend to run.
 Useful commands:
 
 ```bash
-npm test               # 1606 tests
+npm test               # 1634 tests
 npm run lint           # oxlint
 npm run typecheck      # tsc -b
 npm run build
@@ -106,7 +106,7 @@ web/                     the app; everything that touches a file lives here
   src/components/
     console/             the design system: Panel, Field, Segmented, Dropzone…
     tool/                ToolLayout and the intake/settings/output shell
-    layout/              app shell, left rail, command palette
+    layout/              app shell, the tool menu (rail and phone panel), command palette
     ui/                  buttons, inputs, sliders and other small parts
   src/hooks/             React hooks that more than one place uses
   src/workspace/         the files you have added, kept while you move between tools
@@ -140,7 +140,7 @@ export const meta: ToolMeta = {
   slug: 'pdf-example',
   code: 'PDF-80',            // unique; a test fails if it is not
   title: 'Example',
-  summary: 'One sentence, shown in the rail and the palette.',
+  summary: 'One sentence, shown in the menu and the palette.',
   category: 'pdf',           // the section: pdf, image, video, audio, files, …
   group: 'Pages',            // a heading inside the section
   accept: PDF_ACCEPT,
@@ -181,6 +181,8 @@ The frontend is a static site: any host will serve it, but it **must** send the 
 
 On AWS Amplify, connect the repository as a monorepo app with app root `web`. Then paste `amplify-rules.json` into **Hosting → Rewrites and redirects**; Amplify does not read that file by itself, so a change to it has to be pasted again.
 
+The first rule is for addresses under `/tools/` that end in a slash. When a rewrite points to a page that is not there, Amplify adds a slash and tries again; without this rule a mistyped tool, or `/tools/pdf-merge/`, goes round for ever. `src/lib/hosting.test.ts` plays the rules through for every page.
+
 The last rule answers any file type it does not list with the home page. A type the build ships but the rule leaves out breaks silently: the request succeeds, and the tool gets HTML instead of its engine. After changing the rules, redeploy to clear the old answers from the CDN and check that the engines arrive:
 
 ```bash
@@ -200,7 +202,7 @@ Running costs are bandwidth and nothing else, because nothing is processed serve
 ## Testing
 
 ```bash
-cd web && npm test        # 1606 tests
+cd web && npm test        # 1634 tests
 ```
 
 Tests run in Node, so anything needing a canvas, a worker or WebCodecs is verified by hand in the browser instead. Two of the unit tests exist to catch failures that would otherwise be silent: that every tool reaches the index, and that the third-party engines still export what the code calls.

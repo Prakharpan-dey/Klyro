@@ -8,8 +8,8 @@ const points = [
     body: 'Images and PDFs are read, processed and written inside your browser using Web Workers and canvas. There is no upload endpoint in this app.',
   },
   {
-    title: 'Nothing is stored',
-    body: 'Staged files live in memory for this tab only. Close the tab and they are gone. Output is only written when you press save.',
+    title: 'Your files are not stored',
+    body: 'Staged files live in memory for this tab only. Close the tab and they are gone. Output is only written when you press save. The one thing kept in your browser is the list of tools you pin, and only if you pin any.',
   },
   {
     title: 'Metadata is stripped',
@@ -20,8 +20,8 @@ const points = [
     body: 'The page makes no request beyond loading this site’s own files. The security policy forbids connecting anywhere else, so not even a file’s name or size can leave.',
   },
   {
-    title: 'The camera, only when you ask',
-    body: 'The Scan tool can use your camera, and nothing else here can. It starts when you press start, stops when you leave the page, and the frames go straight into a PDF in this tab. Nothing is recorded.',
+    title: 'Camera and microphone, only when you ask',
+    body: 'The Scan tool can use your camera and the audio recorder your microphone; nothing else here can. They start when you press start and stop when you leave the page. What they pick up stays in this tab until you save it.',
   },
   {
     title: 'No tracking',
