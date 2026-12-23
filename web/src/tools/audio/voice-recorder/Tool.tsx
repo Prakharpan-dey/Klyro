@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router'
 import { MicrophoneIcon, StopIcon } from '@phosphor-icons/react'
 import { Field } from '@/components/console/Field'
 import { Panel, ReadoutRow } from '@/components/console/Panel'
 import { ResultList } from '@/components/tool/ResultList'
+import { ToolHeader } from '@/components/tool/ToolHeader'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
@@ -14,6 +14,7 @@ import { slice } from '@/ops/audio/edit'
 import { saveTake } from '@/ops/audio/ops'
 import { meterFraction, micErrorMessage, pickRecordingType, rmsDb } from '@/ops/audio/recorder'
 import { durationOf, formatStamp, type Pcm } from '@/ops/audio/types'
+import { captureFor } from '@/lib/capture'
 import { cn } from '@/lib/utils'
 import { OutputFields } from '../_shared/OutputFields'
 import { useOutputChoice } from '../_shared/useOutputChoice'
@@ -42,6 +43,7 @@ interface Live {
 export default function VoiceRecorderTool() {
   const about = useToolSeo(meta)?.about
   const job = useFileJob()
+  const [capture] = useState(() => captureFor((wanted) => navigator.mediaDevices.getUserMedia(wanted)))
   const output = useOutputChoice('wav')
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState<string>()
@@ -67,6 +69,7 @@ export default function VoiceRecorderTool() {
   // leaving the page mid-take must not leave the microphone light on
   useEffect(
     () => () => {
+      capture.leave()
       const current = live.current
       if (current && current.recorder.state !== 'inactive') {
         current.recorder.onstop = null
@@ -74,7 +77,7 @@ export default function VoiceRecorderTool() {
       }
       release()
     },
-    [release],
+    [release, capture],
   )
 
   const stop = useCallback(() => {
@@ -91,9 +94,9 @@ export default function VoiceRecorderTool() {
       return
     }
     setStatus('asking')
-    let stream: MediaStream
+    let stream: MediaStream | undefined
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
+      stream = await capture.open({
         audio: { echoCancellation: true, noiseSuppression: true },
       })
     } catch (err) {
@@ -101,6 +104,7 @@ export default function VoiceRecorderTool() {
       setError(micErrorMessage(err))
       return
     }
+    if (!stream) return
 
     const type = pickRecordingType((t) => MediaRecorder.isTypeSupported(t))
     const recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined)
@@ -183,18 +187,7 @@ export default function VoiceRecorderTool() {
 
   return (
     <div className="flex flex-col gap-3.5">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2 border-l border-line pl-5">
-        <Link to="/console" className="readout text-[10px] text-dim hover:text-foreground">
-          ← All tools
-        </Link>
-        <span className="bg-primary px-[7px] py-1 text-[10px] leading-none font-semibold text-primary-foreground">
-          {meta.code}
-        </span>
-        <h1 className="font-sans text-[26px] leading-tight font-medium tracking-[-0.025em] text-foreground">
-          {meta.title}
-        </h1>
-        <p className="w-full font-sans text-sm text-soft">{meta.summary}</p>
-      </div>
+      <ToolHeader meta={meta} />
 
       <div className="grid grid-cols-1 items-start gap-3.5 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Panel

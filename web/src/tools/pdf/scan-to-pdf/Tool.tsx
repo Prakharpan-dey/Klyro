@@ -7,6 +7,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { Button } from '@/components/ui/button'
 import { useFileJob } from '@/hooks/useFileJob'
+import { captureFor } from '@/lib/capture'
 import { imagesToPdf, type PageSize } from '@/ops/pdf/convert/fromImages'
 import { meta } from './meta'
 
@@ -14,6 +15,9 @@ export default function ScanToPdfTool() {
   const files = useToolFiles(meta.accept, meta.multiple)
   const video = useRef<HTMLVideoElement>(null)
   const stream = useRef<MediaStream | null>(null)
+  const [camera] = useState(() =>
+    captureFor((wanted) => navigator.mediaDevices.getUserMedia(wanted)),
+  )
   const job = useFileJob()
   const [live, setLive] = useState(false)
   const [error, setError] = useState<string>()
@@ -25,15 +29,23 @@ export default function ScanToPdfTool() {
     setLive(false)
   }
 
-  useEffect(() => stop, [])
+  useEffect(
+    () => () => {
+      camera.leave()
+      stop()
+    },
+    [camera],
+  )
 
   const start = async () => {
     setError(undefined)
     try {
-      const media = await navigator.mediaDevices.getUserMedia({
+      const media = await camera.open({
         video: { facingMode: 'environment', width: { ideal: 2560 }, height: { ideal: 1440 } },
         audio: false,
       })
+      if (!media) return
+      stop()
       stream.current = media
       if (video.current) {
         video.current.srcObject = media
@@ -41,6 +53,8 @@ export default function ScanToPdfTool() {
       }
       setLive(true)
     } catch (err) {
+      // it can also fail once the camera is on, when the picture will not play
+      stop()
       const name = err instanceof Error ? err.name : ''
       setError(
         name === 'NotAllowedError'
