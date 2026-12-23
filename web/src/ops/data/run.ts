@@ -1,41 +1,22 @@
+import { inWorker } from '../inWorker'
 import type { JobInput, JobName, JobResult, TextJob, TextStart } from './jobs'
 import type { DataRequest } from '@/workers/data.worker'
 
 const startWorker = () =>
   new Worker(new URL('../../workers/data.worker.ts', import.meta.url), { type: 'module' })
 
-/**
- * Work over a whole file, off the page. Each run gets a worker of its own:
- * ending the worker is the only way to stop work in the middle, and it hands
- * back all the memory a large file took.
- */
-async function inWorker<T>(request: DataRequest, signal?: AbortSignal): Promise<T> {
-  signal?.throwIfAborted()
-  if (typeof Worker === 'undefined') {
-    const { jobs, startOf } = await import('./jobs')
-    const { job, input, start } = request
-    return (await (start ? startOf(job as TextJob, input) : jobs[job](input as never))) as T
-  }
-
-  const worker = startWorker()
-  let stop = () => {}
-  try {
-    return await new Promise<T>((resolve, reject) => {
-      stop = () => reject(signal?.reason)
-      signal?.addEventListener('abort', stop, { once: true })
-      worker.onmessage = ({ data }) =>
-        data.error === undefined ? resolve(data.result) : reject(new Error(data.error))
-      // what a job throws comes back as a message; this is the worker itself failing
-      worker.onerror = (event) => {
-        event.preventDefault()
-        reject(new Error('The work stopped before it was done. The file may be too large here'))
-      }
-      worker.postMessage(request)
+/** Work over a whole file, off the page; see ops/inWorker.ts. */
+async function run<T>(request: DataRequest, signal?: AbortSignal): Promise<T> {
+  if (typeof Worker !== 'undefined') {
+    return inWorker<T>(startWorker, request, {
+      signal,
+      failed: 'The work stopped before it was done. The file may be too large here',
     })
-  } finally {
-    signal?.removeEventListener('abort', stop)
-    worker.terminate()
   }
+  signal?.throwIfAborted()
+  const { jobs, startOf } = await import('./jobs')
+  const { job, input, start } = request
+  return (await (start ? startOf(job as TextJob, input) : jobs[job](input as never))) as T
 }
 
 export function runData<N extends JobName>(
@@ -43,7 +24,7 @@ export function runData<N extends JobName>(
   input: JobInput<N>,
   signal?: AbortSignal,
 ): Promise<JobResult<N>> {
-  return inWorker({ job, input }, signal)
+  return run({ job, input }, signal)
 }
 
 /** The start of the text a job would write, made by really doing it. */
@@ -52,7 +33,7 @@ export function runStart<N extends TextJob>(
   input: JobInput<N>,
   signal?: AbortSignal,
 ): Promise<TextStart> {
-  return inWorker({ job, input, start: true }, signal)
+  return run({ job, input, start: true }, signal)
 }
 
 /**
