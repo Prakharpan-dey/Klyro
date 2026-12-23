@@ -30,6 +30,12 @@ Klyro bundles or builds on the following, under their own licences:
   JSZip                   MIT
   yaml                    ISC
   @cfworker/json-schema   MIT
+  prettier                MIT
+  sql-formatter           MIT
+    with nearley          MIT
+    and moo               BSD-3-Clause
+  .gitignore templates    CC0-1.0, from github.com/github/gitignore
+  EFF long word list      CC BY 3.0 US, Electronic Frontier Foundation, eff.org/dice
   React, Vite, Tailwind CSS, cmdk, Radix UI, Sonner    MIT
 
 mediabunny is used unmodified and its source carries no "Incompatible With
