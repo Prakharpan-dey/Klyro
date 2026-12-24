@@ -1,6 +1,6 @@
 # Klyro
 
-**A privacy-first file toolkit that runs in your browser.** 241 tools for PDFs, images, video, audio, data, code, text, design and everyday files, all of them running inside the browser tab. No upload endpoint, no server, no account, no tracking.
+**A privacy-first file toolkit that runs in your browser.** 253 tools for PDFs, images, video, audio, data, code, text, design and everyday files, all of them running inside the browser tab. No upload endpoint, no server, no account, no tracking.
 
 [![CI](https://github.com/Prakharpan-dey/Klyro/actions/workflows/ci.yml/badge.svg)](https://github.com/Prakharpan-dey/Klyro/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
@@ -22,19 +22,19 @@ None of that work needs a server. Browsers can already do all of it. Klyro does 
 
 | Section · group | Tools |
 |---|---|
-| **Image** (31) | Compress to an exact KB target, resize by px, percent or **cm at a chosen DPI** (the 3.5 × 4.5 cm photo forms ask for), convert between JPG, PNG, WebP and AVIF, crop, rotate and flip, watermark, HEIC to JPG, SVG to PNG, and see and remove what a photo records about you. Adjust colour and light, filters and duotone, sharpen, blur, pixelate, and redact boxes for good. Straighten, borders and shadows, round corners and circles, fit to square over a blurred fill, remove a flat background colour, and memes. Stitch and split into a grid, compare two pictures pixel by pixel, make and unpick GIFs, favicon packs, colour palettes, a colour picker with a loupe, Base64 both ways, and print DPI set without re-encoding |
-| **Video** (12) | Compress to a target size with a live estimate, trim with a scrubbing preview, crop to a box or an aspect ratio, speed up or slow down, play backwards, rotate, resize, convert between MP4 and WebM, mute or extract the audio, save the sound as MP3, save frames as images, turn a clip into a GIF |
-| **Audio** (11) | Convert between MP3, WAV, M4A and OGG, trim on a waveform, join with an optional crossfade, split by length or at timestamps, change volume or normalise, fade in and out, change speed, reverse, strip silences, draw the waveform as PNG or SVG, and record from the microphone |
-| **Files** (6) | Make and open zip archives, checksums (MD5, SHA-1/256/384/512, CRC32) with a paste-to-compare, encrypt and decrypt any file with a password (AES-256-GCM), split a large file into parts and join them back |
+| **Image** (32) | Compress to an exact KB target, resize by px, percent or **cm at a chosen DPI** (the 3.5 × 4.5 cm photo forms ask for), convert between JPG, PNG, WebP and AVIF, crop, rotate and flip, watermark, HEIC to JPG, SVG to PNG, and see and remove what a photo records about you. Adjust colour and light, filters and duotone, sharpen, blur, pixelate, and redact boxes for good. Straighten, borders and shadows, round corners and circles, fit to square over a blurred fill, remove a flat background colour, and memes. Stitch and split into a grid, compare two pictures pixel by pixel, make and unpick GIFs, favicon packs, colour palettes, a colour picker with a loupe, Base64 both ways, and print DPI set without re-encoding. Many pictures on one sprite sheet with its CSS, or on a contact sheet with their names |
+| **Video** (13) | Compress to a target size with a live estimate, trim with a scrubbing preview, crop to a box or an aspect ratio, speed up or slow down, play backwards, rotate, resize, convert between MP4 and WebM, mute or extract the audio, save the sound as MP3, save frames as images, turn a clip into a GIF, record the screen or the camera |
+| **Audio** (13) | Convert between MP3, WAV, M4A and OGG, trim on a waveform, join with an optional crossfade, split by length or at timestamps, change volume or normalise, fade in and out, change speed and pitch each by itself, reverse, strip silences, draw the waveform or a spectrogram, record from the microphone, make tones, sweeps and noise, and a metronome with tap tempo |
+| **Files** (9) | Make and open zip archives, checksums (MD5, SHA-1/256/384/512, CRC32) with a paste-to-compare, encrypt and decrypt any file with a password (AES-256-GCM), split a large file into parts and join them back, tell what a file really is, find duplicates in a folder, compare two files byte by byte, rename many at once |
 | **Data · Convert** (8) | CSV to JSON and back, CSV to Excel and Excel to CSV with real dates, change the separator, YAML to JSON and back, CSV or JSON to SQL for PostgreSQL, MySQL and SQLite, TypeScript types from JSON |
 | **Data · CSV** (10) | View, sort and filter, clean, remove duplicates, edit columns, merge or join, split, validate with line numbers, column statistics, charts as PNG or SVG, compare two versions |
 | **Data · JSON** (6) | Format and check, browse as a tree, compare, flatten and unflatten, check against a schema or make one, escape and unescape |
 | **Data · Make** (1) | Sample data that is the same every time for the same seed |
 | **Developer · Encode** (6) | Base64 for text and files, URL encoding, HTML entities, text to binary, hex and Base32, number bases 2 to 36 at any length, a Unicode inspector that finds hidden characters |
 | **Developer · Format** (6) | JavaScript and TypeScript, HTML, CSS with a minifier, XML with a checker, SQL for 16 databases, YAML with its comments kept |
-| **Developer · Test** (5) | Regex tester with a time limit, a diff checker that writes patches, JSONPath as in RFC 9535, an HTML viewer in a sealed frame, a hex viewer for files of any size |
+| **Developer · Test** (6) | Regex tester with a time limit, a diff checker that writes patches, JSONPath as in RFC 9535, an HTML viewer in a sealed frame, a hex viewer for files of any size, a JavaScript playground in a sealed frame |
 | **Developer · Web** (8) | Decode, check and sign JWTs, take an address apart and strip its trackers, UTM links in bulk, cURL to fetch, Axios, Python and HTTPie, read a user agent, HTTP status codes, MIME types |
-| **Developer · Make** (8) | UUID v4 and v7, ULID and Nano ID, passwords, passphrases and PINs, random secrets, hashes and HMAC, 2FA codes, RSA, ECDSA and Ed25519 keys for PEM or SSH, locked messages, `.gitignore` files |
+| **Developer · Make** (10) | UUID v4 and v7, ULID and Nano ID, passwords, passphrases and PINs, random secrets, hashes and HMAC, 2FA codes, RSA, ECDSA and Ed25519 keys for PEM or SSH, locked messages, `.gitignore` files, code as a picture, LaTeX formulas as PNG, SVG or MathML |
 | **Developer · System** (7) | Unix timestamps in any time zone, cron in words with its next runs, chmod, IPv4 and IPv6 subnets, semver and npm ranges, an ASCII table, a keyboard tester |
 | **Text · Count** (2) | Words, characters, sentences and reading time, with the room left in a post or a text message; most used words, doubled words, long sentences and reading ease |
 | **Text · Change** (5) | Eleven kinds of case, find and replace many words across many files, clean up text from PDFs and emails, web addresses from titles, wrap and unwrap lines |
@@ -49,11 +49,11 @@ None of that work needs a server. Browsers can already do all of it. Klyro does 
 | **PDF · Pages** (21) | Merge, split, organize by thumbnail, rotate, delete, extract, reverse, insert blanks, alternate and mix, crop, fix page size, N-up, booklet, divide, overlay, split odd and even pages, duplicate pages, add margins, split by bookmarks, split by size, join into one long page |
 | **PDF · Stamps** (9) | Edit PDF (add text, pictures, shapes and whiteout), highlight and note, page numbers, watermark, header and footer, Bates numbering, and a signature you draw, type or photograph, then drag onto the page, a colour or picture background, and a logo |
 | **PDF · Optimise** (7) | Compress to a KB target, rasterize, colour filters, remove blank pages, repair, linearize for fast web view, straighten tilted scans |
-| **PDF · Convert** (22) | Markdown, Word, Excel, CSV, ODT, ODS, EPUB, HTML, RTF, text, images and a ZIP of images to PDF; PDF to Word, Excel, PowerPoint, images and text; images to PowerPoint; extract the images inside a PDF; chunked markdown for an LLM; camera scan; OCR a scan into a searchable PDF |
-| **PDF · Inspect** (13) | Compare two PDFs by text and by pixel, view and edit metadata, remove annotations, flatten, fill forms, read aloud, in-page viewer, edit bookmarks, save, add and remove attachments, list and remove links, export form answers, see the fonts, images and space inside a file |
+| **PDF · Convert** (24) | Markdown, Word, PowerPoint, Excel, CSV, ODT, ODS, EPUB, HTML, RTF, text, images and a ZIP of images to PDF; PDF to Word, Excel, PowerPoint, HTML, images and text; images to PowerPoint; extract the images inside a PDF; chunked markdown for an LLM; camera scan; OCR a scan into a searchable PDF |
+| **PDF · Inspect** (13) | Compare two PDFs by text and by pixel, view and edit metadata, remove annotations, flatten, fill forms, read aloud, in-page viewer with a full screen for presenting, edit bookmarks, save, add and remove attachments, list and remove links, export form answers, see the fonts, images and space inside a file |
 | **PDF · Secure** (7) | Redact, privacy check that removes what it finds and then proves it, AES-256 encrypt, decrypt a file you have the password for, sign with a certificate, check an existing signature, see and change permissions |
 
-The menu on the left shows one section at a time with its groups folded, so it stays short however many tools there are. Its search goes through all 241, best match first, and up to 8 tools can be pinned to the top. On a phone the same menu opens from TOOLS. `Ctrl`/`⌘ K` opens the command palette. The *All tools* page lists them by section, and each section has a page of its own (`/tools/section/audio`); drop files on it first and it shows only the tools that can take them, with the files already loaded.
+The menu on the left shows one section at a time with its groups folded, so it stays short however many tools there are. Its search goes through all 253, best match first, and up to 8 tools can be pinned to the top. On a phone the same menu opens from TOOLS. `Ctrl`/`⌘ K` opens the command palette. The *All tools* page lists them by section, and each section has a page of its own (`/tools/section/audio`); drop files on it first and it shows only the tools that can take them, with the files already loaded.
 
 Two behaviours worth knowing because most tools get them wrong:
 
@@ -88,7 +88,7 @@ That is the whole app; there is no backend to run.
 Useful commands:
 
 ```bash
-npm test               # 2129 tests
+npm test               # 2256 tests
 npm run lint           # oxlint
 npm run typecheck      # tsc -b
 npm run build
@@ -106,13 +106,13 @@ web/                     the app; everything that touches a file lives here
       core/              loading, saving, text, stamping: what the rest is built on
       pages/ stamps/ optimise/ convert/ inspect/ secure/
     image/               engine/ (canvas + Web Worker pool), edit/ and formats/
-    office/              .docx, .xlsx, .pptx, Markdown and friends, built on jszip
+    office/              .docx, .xlsx, .pptx, Markdown and friends, built on jszip; slides/ draws PowerPoint
     video/ audio/        WebCodecs via mediabunny
     data/                table/, json/, convert/ and chart/; jobs.ts is what the worker runs
-    dev/                 encode/, format/, test/, web/, make/ and system/, with a jobs.ts of its own
+    dev/                 encode/, format/, test/, web/, make/, system/, play/ and code/, with a jobs.ts of its own
     design/              colour/, css/, files/ and make/
     text/                count/, change/, lines/, find/, html/, markdown/ and make/, likewise
-    files/               zip, hashing, encryption, splitting
+    files/               zip, hashing, encryption, splitting, file types, renaming
   src/tools/<section>/<slug>/   one folder per tool: meta.ts + seo.ts + Tool.tsx
   src/tools/<section>/_shared/  parts that several tools of a section use
   src/components/
@@ -124,7 +124,7 @@ web/                     the app; everything that touches a file lives here
   src/workspace/         the files you have added, kept while you move between tools
   src/lib/               plain helpers: formatting, page ranges, search
   src/pages/             home, console, tool and privacy pages
-  src/workers/           the image, data, developer, text and design workers
+  src/workers/           the image, data, developer, text, design and slides workers
   scripts/               the OCR engine's files, search pages, the new-tool starter
 infra/budget.yaml        an optional AWS spending alarm
 customHttp.yml           the production CSP and security headers
@@ -214,7 +214,7 @@ Running costs are bandwidth and nothing else, because nothing is processed serve
 ## Testing
 
 ```bash
-cd web && npm test        # 2129 tests
+cd web && npm test        # 2256 tests
 ```
 
 Tests run in Node, so anything needing a canvas, a worker or WebCodecs is verified by hand in the browser instead. Two of the unit tests exist to catch failures that would otherwise be silent: that every tool reaches the index, and that the third-party engines still export what the code calls.
@@ -283,7 +283,7 @@ By taking part you agree to the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Built with
 
-[pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) · [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0) · [qpdf](https://github.com/qpdf/qpdf) via [@neslinesli93/qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm) (ISC) · [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0) · [mediabunny](https://mediabunny.dev) (MPL-2.0) · [node-forge](https://github.com/digitalbazaar/forge) (BSD-3-Clause) · [JSZip](https://stuk.github.io/jszip/) (MIT) · React, Vite, Tailwind CSS, shadcn/ui, cmdk.
+[pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) · [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0) · [qpdf](https://github.com/qpdf/qpdf) via [@neslinesli93/qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm) (ISC) · [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0) · [mediabunny](https://mediabunny.dev) (MPL-2.0) · [node-forge](https://github.com/digitalbazaar/forge) (BSD-3-Clause) · [JSZip](https://stuk.github.io/jszip/) (MIT) · [KaTeX](https://katex.org) (MIT) · React, Vite, Tailwind CSS, shadcn/ui, cmdk.
 
 Every one of these is compatible with the AGPL: the permissive ones by definition, and mediabunny because its source carries no "Incompatible With Secondary Licenses" notice, which is what MPL-2.0 section 3.3 requires. See [NOTICE](NOTICE) for the full list.
 
