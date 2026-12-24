@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Read a file without leaving the browser.',
   category: 'pdf',
   group: 'Inspect',
+  words: 'present presentation full screen fullscreen slideshow reader open',
   accept: PDF_ACCEPT,
   multiple: false,
 }

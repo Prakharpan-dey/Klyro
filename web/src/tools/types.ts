@@ -109,6 +109,9 @@ export const XLSX_ACCEPT = ['application/vnd.openxmlformats-officedocument.sprea
 export const DOCX_ACCEPT = [
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ]
+export const PPTX_ACCEPT = [
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+]
 export const ODT_ACCEPT = ['application/vnd.oasis.opendocument.text']
 export const ODS_ACCEPT = ['application/vnd.oasis.opendocument.spreadsheet']
 export const EPUB_ACCEPT = ['application/epub+zip']

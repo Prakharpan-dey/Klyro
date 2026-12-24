@@ -52,6 +52,8 @@ export interface TextPiece {
   width: number
   /** cap height of the run, for callers that need to draw over it */
   height: number
+  /** which way it runs on the page, in radians against the clock; left out when it lies level */
+  angle?: number
 }
 
 /** Positioned text runs of one page, for callers that need the layout back. */
@@ -68,6 +70,9 @@ export async function extractPageItems(doc: PDFDocumentProxy, index: number): Pr
       y: item.transform?.[5] ?? 0,
       width: item.width ?? 0,
       height: item.height || Math.abs(item.transform?.[3] ?? 0) || 10,
+      ...(Math.abs(item.transform?.[1] ?? 0) > 0.01 && {
+        angle: Math.atan2(item.transform![1], item.transform![0]),
+      }),
     })
   }
 

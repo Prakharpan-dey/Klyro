@@ -38,6 +38,7 @@ export function kindOf(file: File): FileKind {
  */
 const EXTENSIONS: Record<string, RegExp> = {
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': /\.docx$/i,
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': /\.pptx$/i,
   'application/vnd.oasis.opendocument.text': /\.odt$/i,
   'application/vnd.oasis.opendocument.spreadsheet': /\.ods$/i,
   'application/epub+zip': /\.epub$/i,
