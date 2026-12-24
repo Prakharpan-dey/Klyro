@@ -1,6 +1,6 @@
 # Klyro
 
-**A privacy-first file toolkit that runs in your browser.** 231 tools for PDFs, images, video, audio, data, code, text and everyday files, all of them running inside the browser tab. No upload endpoint, no server, no account, no tracking.
+**A privacy-first file toolkit that runs in your browser.** 241 tools for PDFs, images, video, audio, data, code, text, design and everyday files, all of them running inside the browser tab. No upload endpoint, no server, no account, no tracking.
 
 [![CI](https://github.com/Prakharpan-dey/Klyro/actions/workflows/ci.yml/badge.svg)](https://github.com/Prakharpan-dey/Klyro/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
@@ -42,6 +42,10 @@ None of that work needs a server. Browsers can already do all of it. Klyro does 
 | **Text · Find** (3) | Extract emails, links, phone numbers and dates; redact names and numbers for good; the plain text of a web page |
 | **Text · Markdown** (6) | An editor with a live page beside it, Markdown to HTML and back, tables from a spreadsheet, a table of contents with GitHub's links, a formatter |
 | **Text · Make** (6) | Filler text in Latin, English and Hindi, fancy letters, repeated text, Morse code with sound, classic ciphers, and reading aloud with voices on the device only |
+| **Design · Colour** (2) | Any colour in every notation, even steps from light to dark and palettes as CSS or Tailwind; contrast by the WCAG rules with the nearest colour that passes, and colours or a picture as colour-blind people see them |
+| **Design · CSS** (3) | Gradients and seamless patterns as CSS, SVG or PNG; shadows, corners, blobs, frosted glass and buttons; rem, `clamp()`, scales and columns |
+| **Design · Files** (3) | Smaller SVG files, drawn before and after and compared; a font file in your own words with every sign it has; a screenshot in a browser, phone, tablet or laptop |
+| **Design · Make** (2) | EAN, UPC, Code 128, Code 39 and ITF-14 barcodes at their true size, up to 500 at once; words and pictures as text art |
 | **PDF · Pages** (21) | Merge, split, organize by thumbnail, rotate, delete, extract, reverse, insert blanks, alternate and mix, crop, fix page size, N-up, booklet, divide, overlay, split odd and even pages, duplicate pages, add margins, split by bookmarks, split by size, join into one long page |
 | **PDF · Stamps** (9) | Edit PDF (add text, pictures, shapes and whiteout), highlight and note, page numbers, watermark, header and footer, Bates numbering, and a signature you draw, type or photograph, then drag onto the page, a colour or picture background, and a logo |
 | **PDF · Optimise** (7) | Compress to a KB target, rasterize, colour filters, remove blank pages, repair, linearize for fast web view, straighten tilted scans |
@@ -49,7 +53,7 @@ None of that work needs a server. Browsers can already do all of it. Klyro does 
 | **PDF · Inspect** (13) | Compare two PDFs by text and by pixel, view and edit metadata, remove annotations, flatten, fill forms, read aloud, in-page viewer, edit bookmarks, save, add and remove attachments, list and remove links, export form answers, see the fonts, images and space inside a file |
 | **PDF · Secure** (7) | Redact, privacy check that removes what it finds and then proves it, AES-256 encrypt, decrypt a file you have the password for, sign with a certificate, check an existing signature, see and change permissions |
 
-The menu on the left shows one section at a time with its groups folded, so it stays short however many tools there are. Its search goes through all 231, best match first, and up to 8 tools can be pinned to the top. On a phone the same menu opens from TOOLS. `Ctrl`/`⌘ K` opens the command palette. The *All tools* page lists them by section, and each section has a page of its own (`/tools/section/audio`); drop files on it first and it shows only the tools that can take them, with the files already loaded.
+The menu on the left shows one section at a time with its groups folded, so it stays short however many tools there are. Its search goes through all 241, best match first, and up to 8 tools can be pinned to the top. On a phone the same menu opens from TOOLS. `Ctrl`/`⌘ K` opens the command palette. The *All tools* page lists them by section, and each section has a page of its own (`/tools/section/audio`); drop files on it first and it shows only the tools that can take them, with the files already loaded.
 
 Two behaviours worth knowing because most tools get them wrong:
 
@@ -84,7 +88,7 @@ That is the whole app; there is no backend to run.
 Useful commands:
 
 ```bash
-npm test               # 1998 tests
+npm test               # 2129 tests
 npm run lint           # oxlint
 npm run typecheck      # tsc -b
 npm run build
@@ -106,6 +110,7 @@ web/                     the app; everything that touches a file lives here
     video/ audio/        WebCodecs via mediabunny
     data/                table/, json/, convert/ and chart/; jobs.ts is what the worker runs
     dev/                 encode/, format/, test/, web/, make/ and system/, with a jobs.ts of its own
+    design/              colour/, css/, files/ and make/
     text/                count/, change/, lines/, find/, html/, markdown/ and make/, likewise
     files/               zip, hashing, encryption, splitting
   src/tools/<section>/<slug>/   one folder per tool: meta.ts + seo.ts + Tool.tsx
@@ -119,7 +124,7 @@ web/                     the app; everything that touches a file lives here
   src/workspace/         the files you have added, kept while you move between tools
   src/lib/               plain helpers: formatting, page ranges, search
   src/pages/             home, console, tool and privacy pages
-  src/workers/           the image, data, developer and text workers
+  src/workers/           the image, data, developer, text and design workers
   scripts/               the OCR engine's files, search pages, the new-tool starter
 infra/budget.yaml        an optional AWS spending alarm
 customHttp.yml           the production CSP and security headers
@@ -209,7 +214,7 @@ Running costs are bandwidth and nothing else, because nothing is processed serve
 ## Testing
 
 ```bash
-cd web && npm test        # 1998 tests
+cd web && npm test        # 2129 tests
 ```
 
 Tests run in Node, so anything needing a canvas, a worker or WebCodecs is verified by hand in the browser instead. Two of the unit tests exist to catch failures that would otherwise be silent: that every tool reaches the index, and that the third-party engines still export what the code calls.
