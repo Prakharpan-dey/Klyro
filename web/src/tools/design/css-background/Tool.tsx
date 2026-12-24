@@ -20,9 +20,9 @@ import {
 } from '@/ops/design/css/pattern'
 import { encodeImage } from '@/ops/image/engine/raster'
 import { CssResult } from '../_shared/CssResult'
-import { SavePicture } from '../_shared/SavePicture'
-import { SliderField } from '../_shared/SliderField'
-import { svgToPng } from '../_shared/svgPicture'
+import { SavePicture } from '@/components/tool/SavePicture'
+import { SliderField } from '@/components/tool/SliderField'
+import { svgToPng } from '@/lib/svgPicture'
 import { meta } from './meta'
 
 const MOST = 8

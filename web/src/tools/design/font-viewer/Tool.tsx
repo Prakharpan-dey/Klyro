@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { formatBytes } from '@/lib/format'
 import { count } from '@/ops/dev/made'
 import { lacking, readFont, scriptsOf, weightName, type FontFacts } from '@/ops/design/files/font'
-import { SliderField } from '../_shared/SliderField'
+import { SliderField } from '@/components/tool/SliderField'
 import { meta } from './meta'
 
 const ENDINGS = ['.ttf', '.otf', '.ttc', '.woff', '.woff2', 'font/*']

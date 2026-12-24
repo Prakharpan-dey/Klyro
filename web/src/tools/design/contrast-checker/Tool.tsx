@@ -16,7 +16,7 @@ import { hexOf, readColour, type Rgb } from '@/ops/design/colour/space'
 import type { Raster } from '@/ops/image/engine/pixels'
 import { decodeImage } from '@/ops/image/engine/raster'
 import { IMAGE_ACCEPT } from '@/tools/types'
-import { ColourField } from '../_shared/ColourField'
+import { ColourField } from '@/components/tool/ColourField'
 import { meta } from './meta'
 
 /** Pictures are looked at this large; more could not be told apart on a screen. */

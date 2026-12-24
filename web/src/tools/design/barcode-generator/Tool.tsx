@@ -13,9 +13,9 @@ import { contrast } from '@/ops/design/colour/contrast'
 import { readColour } from '@/ops/design/colour/space'
 import { BARCODES, barcodeSvg, makeBarcode, type BarcodeKind } from '@/ops/design/make/barcode'
 import { setDpi } from '@/ops/image/formats/dpi'
-import { SavePicture } from '../_shared/SavePicture'
-import { SliderField } from '../_shared/SliderField'
-import { svgToPng } from '../_shared/svgPicture'
+import { SavePicture } from '@/components/tool/SavePicture'
+import { SliderField } from '@/components/tool/SliderField'
+import { svgToPng } from '@/lib/svgPicture'
 import { meta } from './meta'
 
 const MOST = 500

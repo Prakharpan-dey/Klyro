@@ -20,8 +20,8 @@ import type { SvgOptions } from '@/ops/design/files/svg'
 import { svgOutput, type DesignInput, type DesignResult } from '@/ops/design/jobs'
 import { runDesign } from '@/ops/design/run'
 import { decodeImage } from '@/ops/image/engine/raster'
-import { SliderField } from '../_shared/SliderField'
-import { svgToPng } from '../_shared/svgPicture'
+import { SliderField } from '@/components/tool/SliderField'
+import { svgToPng } from '@/lib/svgPicture'
 import { meta } from './meta'
 
 const SIDE = 600

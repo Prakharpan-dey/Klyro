@@ -25,9 +25,9 @@ import {
   type Glass,
   type Shadow,
 } from '@/ops/design/css/effects'
-import { ColourField } from '../_shared/ColourField'
+import { ColourField } from '@/components/tool/ColourField'
 import { CssResult } from '../_shared/CssResult'
-import { SliderField } from '../_shared/SliderField'
+import { SliderField } from '@/components/tool/SliderField'
 import { meta } from './meta'
 
 type Part = 'shadow' | 'corners' | 'glass' | 'button'

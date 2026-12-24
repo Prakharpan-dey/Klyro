@@ -32,8 +32,8 @@ import {
   rgbToOklch,
 } from '@/ops/design/colour/space'
 import { pick } from '@/ops/dev/make/chance'
-import { ColourField } from '../_shared/ColourField'
-import { SliderField } from '../_shared/SliderField'
+import { ColourField } from '@/components/tool/ColourField'
+import { SliderField } from '@/components/tool/SliderField'
 import { meta } from './meta'
 
 const inkOn = (hex: string) => (rgbToOklch(readColour(hex)!.rgb).l > 0.65 ? '#000000' : '#ffffff')

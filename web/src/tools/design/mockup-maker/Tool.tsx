@@ -20,8 +20,8 @@ import {
 import { createCanvas, toBlob, type Context } from '@/ops/image/engine/pipeline'
 import { toDecodable } from '@/ops/image/formats/heic'
 import { IMAGE_ACCEPT } from '@/tools/types'
-import { SavePicture } from '../_shared/SavePicture'
-import { SliderField } from '../_shared/SliderField'
+import { SavePicture } from '@/components/tool/SavePicture'
+import { SliderField } from '@/components/tool/SliderField'
 import { meta } from './meta'
 
 const PREVIEW = 1100

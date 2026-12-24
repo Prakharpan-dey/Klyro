@@ -16,7 +16,7 @@ import { createCanvas, type Context } from '@/ops/image/engine/pipeline'
 import type { Raster } from '@/ops/image/engine/pixels'
 import { decodeImage } from '@/ops/image/engine/raster'
 import { IMAGE_ACCEPT } from '@/tools/types'
-import { SliderField } from '../_shared/SliderField'
+import { SliderField } from '@/components/tool/SliderField'
 import { meta } from './meta'
 
 const FONTS = {
