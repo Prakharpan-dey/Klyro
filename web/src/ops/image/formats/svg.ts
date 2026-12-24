@@ -61,8 +61,9 @@ export function svgSize(text: string): Size {
   const width = svgLength(attribute(tag, 'width'))
   const height = svgLength(attribute(tag, 'height'))
   const box = attribute(tag, 'viewBox')
-    ?.split(/[\s,]+/)
-    .map(Number)
+    // 0 0 24 24, and also -12-12 24 24
+    ?.match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi)
+    ?.map(Number)
   const viewBox =
     box && box.length === 4 && box[2] > 0 && box[3] > 0
       ? { width: box[2], height: box[3] }
