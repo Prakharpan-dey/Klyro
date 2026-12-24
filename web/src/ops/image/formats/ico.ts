@@ -122,6 +122,24 @@ export const FAVICON_PNGS: FaviconPng[] = [
 
 export const ICO_SIZES = [16, 32, 48]
 
+/**
+ * What the two app shops want. Xcode has made every iPhone size out of the one
+ * large picture since version 14; Android still takes one for each screen.
+ */
+export const APP_ICONS: {
+  name: string
+  size: number
+  /** see-through parts are refused */ solid: boolean
+}[] = [
+  { name: 'ios/AppIcon-1024.png', size: 1024, solid: true },
+  { name: 'android/mipmap-mdpi/ic_launcher.png', size: 48, solid: false },
+  { name: 'android/mipmap-hdpi/ic_launcher.png', size: 72, solid: false },
+  { name: 'android/mipmap-xhdpi/ic_launcher.png', size: 96, solid: false },
+  { name: 'android/mipmap-xxhdpi/ic_launcher.png', size: 144, solid: false },
+  { name: 'android/mipmap-xxxhdpi/ic_launcher.png', size: 192, solid: false },
+  { name: 'android/play-store-512.png', size: 512, solid: false },
+]
+
 export interface ManifestInput {
   name: string
   shortName: string

@@ -6,10 +6,20 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { useFileJob } from '@/hooks/useFileJob'
+import { useStaleReset } from '@/hooks/useStaleReset'
 import { linkSnippet, type SquareMode } from '@/ops/image/formats/ico'
 import { CopyButton } from '@/components/tool/CopyButton'
+import { SwitchRow } from '@/components/tool/SwitchRow'
 import { meta } from './meta'
-import { buildFaviconZip, loadSource, renderSizes, type Source } from './render'
+import {
+  buildFaviconZip,
+  drawLetters,
+  loadSource,
+  renderAppIcons,
+  renderSizes,
+  type Letters,
+  type Source,
+} from './render'
 
 type Backdrop = 'transparent' | 'colour'
 
@@ -52,7 +62,7 @@ function Tile({
   const px = shown ?? side
   return (
     <figure className="flex flex-col items-start gap-1.5">
-      <div className="flex gap-px border border-line-soft bg-line-soft">
+      <div className="flex max-w-full flex-wrap gap-px border border-line-soft bg-line-soft">
         {['bg-white', 'bg-[#1b1b1b]'].map((bg) => (
           <div
             key={bg}
@@ -73,7 +83,30 @@ function Tile({
 export default function FaviconGeneratorTool() {
   const files = useToolFiles(meta.accept, meta.multiple)
   const job = useFileJob()
-  const file = files.list[0]
+  const [from, setFrom] = useState<'picture' | 'letters'>('picture')
+  const [letters, setLetters] = useState<Letters>({
+    text: 'K',
+    ink: '#ffffff',
+    ground: '#3b6ef6',
+    shape: 'rounded',
+  })
+  const [drawn, setDrawn] = useState<{ of: Letters; file: File }>()
+  const [apps, setApps] = useState(false)
+  const typed = from === 'letters'
+  // a picture of the letters before the last key is not what was asked for
+  const file = typed ? (drawn?.of === letters ? drawn.file : undefined) : files.list[0]
+
+  useEffect(() => {
+    if (!typed) return
+    let live = true
+    if (!letters.text.trim()) return
+    void drawLetters({ ...letters, text: letters.text.trim() }).then(
+      (made) => live && setDrawn({ of: letters, file: made }),
+    )
+    return () => {
+      live = false
+    }
+  }, [typed, letters])
 
   const [mode, setMode] = useState<SquareMode>('pad')
   const [backdrop, setBackdrop] = useState<Backdrop>('transparent')
@@ -117,13 +150,14 @@ export default function FaviconGeneratorTool() {
   const source = file && loaded?.file === file ? loaded.source : undefined
   const loadError = file && loaded?.file === file ? loaded.error : undefined
   const background = backdrop === 'colour' ? padColour : undefined
+  const behind = typed ? letters.ground : undefined
 
   // redraw the previews a moment after the settings settle
   useEffect(() => {
     if (!source) return
     let live = true
     const timer = setTimeout(async () => {
-      const sizes = await renderSizes(source, { mode, background })
+      const sizes = await renderSizes(source, { mode, background, behind })
       if (!live) return
       const next = new Map<number, string>()
       for (const [side, blob] of sizes) next.set(side, URL.createObjectURL(blob))
@@ -135,7 +169,7 @@ export default function FaviconGeneratorTool() {
       live = false
       clearTimeout(timer)
     }
-  }, [source, mode, background])
+  }, [source, mode, background, behind])
 
   useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), [])
 
@@ -144,27 +178,47 @@ export default function FaviconGeneratorTool() {
 
   const run = () =>
     job.run(async (progress) => {
-      if (!source) throw new Error('The picture is still being read')
+      if (!file) throw new Error('The picture is still being read')
+      // its own copy, as the one on the page is given back when a setting changes
+      const own = await loadSource(file)
       progress(0, 2, 'Drawing every size')
-      const sizes = await renderSizes(source, { mode, background })
+      const set = { mode, background, behind }
+      const sizes = await renderSizes(own, set)
+      const more = apps ? await renderAppIcons(own, set) : []
+      own.release()
       progress(1, 2, 'Packing favicon.zip')
-      const { zip, files: inside } = await buildFaviconZip(sizes, {
-        name,
-        shortName,
-        themeColor,
-        backgroundColor: pageColor,
-      })
+      const { zip, files: inside } = await buildFaviconZip(
+        sizes,
+        {
+          name,
+          shortName,
+          themeColor,
+          backgroundColor: pageColor,
+        },
+        more,
+      )
       progress(2, 2, 'Done')
       return [
         {
           file: zip,
-          sourceName: file.name,
-          sourceSize: file.size,
+          sourceName: file!.name,
+          sourceSize: file!.size,
           note: `${inside.length} files: ${inside.map((f) => f.name).join(', ')}`,
         },
       ]
     })
 
+  useStaleReset(job, [
+    from,
+    letters,
+    mode,
+    background,
+    name,
+    shortName,
+    themeColor,
+    pageColor,
+    apps,
+  ])
   const siteName = name.trim() || 'My site'
 
   const workbench = file ? (
@@ -192,7 +246,7 @@ export default function FaviconGeneratorTool() {
             ].map((t) => (
               <div key={t.bg} className={`flex items-end px-2 pt-2 ${t.bg}`}>
                 <div
-                  className={`flex h-8 w-56 items-center gap-2 rounded-t-lg px-3 font-sans text-[12px] ${t.tab}`}
+                  className={`flex h-8 w-56 max-w-full items-center gap-2 rounded-t-lg px-3 font-sans text-[12px] ${t.tab}`}
                 >
                   {shown.get(16) && <img src={shown.get(16)} alt="" width={16} height={16} />}
                   <span className="truncate">{siteName}</span>
@@ -241,11 +295,62 @@ export default function FaviconGeneratorTool() {
       workbench={workbench}
       runLabel="MAKE FAVICON.ZIP"
       onRun={run}
-      canRun={Boolean(source)}
+      needsFiles={!typed}
+      canRun={Boolean(source) && (!typed || Boolean(letters.text.trim()))}
       intakeHint="One logo or picture. SVG gives the sharpest result."
       footnote="Drawn in this tab. Nothing is uploaded."
       settings={
         <>
+          <Field label="Start from">
+            <Segmented
+              label="Start from"
+              value={from}
+              onChange={setFrom}
+              options={[
+                { value: 'picture', label: 'A picture' },
+                { value: 'letters', label: 'Letters' },
+              ]}
+            />
+          </Field>
+          {typed && (
+            <>
+              <Field label="A letter or two, or an emoji" htmlFor="fav-letters">
+                <Input
+                  id="fav-letters"
+                  value={letters.text}
+                  onChange={(e) => setLetters({ ...letters, text: e.target.value })}
+                  maxLength={12}
+                  className="h-10 text-sm"
+                />
+              </Field>
+              <Field label="On a">
+                <Segmented
+                  label="On a"
+                  value={letters.shape}
+                  onChange={(shape) => setLetters({ ...letters, shape })}
+                  options={[
+                    { value: 'square', label: 'Square' },
+                    { value: 'rounded', label: 'Rounded' },
+                    { value: 'circle', label: 'Circle' },
+                  ]}
+                />
+              </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <ColourInput
+                  id="fav-ink"
+                  label="Letters"
+                  value={letters.ink}
+                  onChange={(ink) => setLetters({ ...letters, ink })}
+                />
+                <ColourInput
+                  id="fav-ground"
+                  label="Behind them"
+                  value={letters.ground}
+                  onChange={(ground) => setLetters({ ...letters, ground })}
+                />
+              </div>
+            </>
+          )}
           <Field label="Make it square">
             <Segmented
               label="Make it square"
@@ -279,7 +384,8 @@ export default function FaviconGeneratorTool() {
           )}
           {backdrop === 'transparent' && (
             <p className="-mt-2 font-sans text-[12px] leading-relaxed text-faint">
-              The Apple touch icon still gets white behind it: iPhones fill transparency with black.
+              The Apple touch icon still gets {typed ? 'the colour behind the letters' : 'white'}{' '}
+              behind it: iPhones fill transparency with black.
             </p>
           )}
 
@@ -318,6 +424,12 @@ export default function FaviconGeneratorTool() {
               onChange={setPageColor}
             />
           </div>
+          <SwitchRow
+            id="fav-apps"
+            label="Icons for iPhone and Android apps too"
+            checked={apps}
+            onChange={setApps}
+          />
         </>
       }
     />

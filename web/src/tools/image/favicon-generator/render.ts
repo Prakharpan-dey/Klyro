@@ -1,5 +1,6 @@
 import { toDecodable } from '@/ops/image/formats/heic'
 import {
+  APP_ICONS,
   FAVICON_PNGS,
   ICO_SIZES,
   squarePlacement,
@@ -27,7 +28,7 @@ export interface Source {
 /** SVGs are drawn this big first, so the 512 px icon is still sharp. */
 const SVG_SIDE = 1024
 /** every size is resampled from a square master this big */
-const MASTER = 512
+const MASTER = 1024
 
 async function loadSvg(file: File): Promise<Source> {
   const text = await file.text()
@@ -81,10 +82,13 @@ export interface FaviconOptions {
   mode: SquareMode
   /** fills the square behind the picture; undefined keeps it transparent */
   background?: string
+  /** behind icons that may not be see-through; white when it is left out */
+  behind?: string
 }
 
-function context(canvas: AnyCanvas): Context {
-  const ctx = canvas.getContext('2d') as Context | null
+/** `solid` makes a picture without any see-through part, which the App Store asks for. */
+function context(canvas: AnyCanvas, solid = false): Context {
+  const ctx = canvas.getContext('2d', { alpha: !solid }) as Context | null
   if (!ctx) throw new Error('Canvas is not available')
   ctx.imageSmoothingEnabled = true
   ctx.imageSmoothingQuality = 'high'
@@ -104,7 +108,7 @@ function master(source: Source, options: FaviconOptions): AnyCanvas {
 }
 
 /** Halve until close, then one last step: a single 512 → 16 jump would alias badly. */
-function downscale(from: AnyCanvas, side: number, fill?: string): AnyCanvas {
+function downscale(from: AnyCanvas, side: number, fill?: string, solid = false): AnyCanvas {
   let current = from
   while (current.width / 2 >= side) {
     const half = createCanvas(current.width / 2, current.height / 2)
@@ -112,7 +116,7 @@ function downscale(from: AnyCanvas, side: number, fill?: string): AnyCanvas {
     current = half
   }
   const out = createCanvas(side, side)
-  const ctx = context(out)
+  const ctx = context(out, solid)
   if (fill) {
     ctx.fillStyle = fill
     ctx.fillRect(0, 0, side, side)
@@ -132,7 +136,7 @@ export async function renderSizes(
   // browser, and one after another they add up
   const canvases = sides.map((side) => {
     // iOS paints a transparent touch icon on black, so it always gets a background
-    const fill = side === 180 && !options.background ? '#ffffff' : undefined
+    const fill = side === 180 && !options.background ? (options.behind ?? '#ffffff') : undefined
     return side === MASTER && !fill ? big : downscale(big, side, fill)
   })
   const blobs = await Promise.all(canvases.map((c) => toBlob(c, 'image/png')))
@@ -141,9 +145,65 @@ export async function renderSizes(
   return out
 }
 
+/** Icons for the app shops, from the same picture. */
+export async function renderAppIcons(source: Source, options: FaviconOptions): Promise<File[]> {
+  const big = master(source, options)
+  return Promise.all(
+    APP_ICONS.map(async ({ name, size, solid }) => {
+      const icon = downscale(
+        big,
+        size,
+        solid ? (options.background ?? options.behind ?? '#ffffff') : undefined,
+        solid,
+      )
+      return new File([await toBlob(icon, 'image/png')], name, { type: 'image/png' })
+    }),
+  )
+}
+
+export interface Letters {
+  text: string
+  ink: string
+  ground: string
+  shape: 'square' | 'rounded' | 'circle'
+}
+
+/** A letter or two, or an emoji, in a coloured square. */
+export async function drawLetters({ text, ink, ground, shape }: Letters): Promise<File> {
+  const canvas = createCanvas(MASTER, MASTER)
+  const ctx = context(canvas)
+  ctx.fillStyle = ground
+  ctx.beginPath()
+  ctx.roundRect(
+    0,
+    0,
+    MASTER,
+    MASTER,
+    { square: 0, rounded: MASTER * 0.22, circle: MASTER / 2 }[shape],
+  )
+  ctx.fill()
+  ctx.fillStyle = ink
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'alphabetic'
+  const font = (size: number) => `700 ${size}px Arial, "Nirmala UI", system-ui, sans-serif`
+  ctx.font = font(1000)
+  // by the ink and not by the line, or letters would sit too high
+  const at = ctx.measureText(text)
+  const wide = at.actualBoundingBoxLeft + at.actualBoundingBoxRight
+  const high = at.actualBoundingBoxAscent + at.actualBoundingBoxDescent
+  const room = MASTER * (shape === 'circle' ? 0.6 : 0.68)
+  const scale = Math.min(room / (wide || 1), room / (high || 1))
+  ctx.font = font(1000 * scale)
+  const x = MASTER / 2 + ((at.actualBoundingBoxLeft - at.actualBoundingBoxRight) / 2) * scale
+  const y = MASTER / 2 + ((at.actualBoundingBoxAscent - at.actualBoundingBoxDescent) / 2) * scale
+  ctx.fillText(text, x, y)
+  return new File([await toBlob(canvas, 'image/png')], 'letters.png', { type: 'image/png' })
+}
+
 export async function buildFaviconZip(
   sizes: Map<number, Blob>,
   manifest: ManifestInput,
+  more: File[] = [],
 ): Promise<{ zip: File; files: File[] }> {
   const bytes = async (side: number) => new Uint8Array(await sizes.get(side)!.arrayBuffer())
   const ico = writeIco(
@@ -153,6 +213,7 @@ export async function buildFaviconZip(
     new File([ico as Uint8Array<ArrayBuffer>], 'favicon.ico', { type: 'image/x-icon' }),
     ...FAVICON_PNGS.map((p) => new File([sizes.get(p.size)!], p.name, { type: 'image/png' })),
     new File([webManifest(manifest)], 'site.webmanifest', { type: 'application/manifest+json' }),
+    ...more,
   ]
   const { default: JSZip } = await import('jszip')
   const zip = new JSZip()
