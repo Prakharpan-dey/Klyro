@@ -1,7 +1,7 @@
 import { useState } from 'react'
+import { Choices } from '@/components/tool/Choices'
 import { SwitchRow } from '@/components/tool/SwitchRow'
 import { EXTRACT_KINDS, type ExtractKind } from '@/ops/text/find/extract'
-import { Choices } from '../_shared/Choices'
 import { TextJobLayout } from '../_shared/TextJobLayout'
 import { meta } from './meta'
 

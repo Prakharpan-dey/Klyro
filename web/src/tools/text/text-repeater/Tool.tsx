@@ -6,12 +6,12 @@ import { NumberField } from '@/components/tool/NumberField'
 import { SelectBox } from '@/components/tool/SelectBox'
 import { SourceBox } from '@/components/tool/SourceBox'
 import { SwitchRow } from '@/components/tool/SwitchRow'
+import { TextField } from '@/components/tool/TextField'
 import { attempt } from '@/lib/attempt'
 import { numberIn } from '@/lib/numberIn'
 import { count } from '@/ops/dev/made'
 import { unescapeBreaks } from '@/ops/text/change/replace'
 import { repeatText } from '@/ops/text/make/repeat'
-import { TextField } from '../_shared/TextField'
 import { meta } from './meta'
 
 const BETWEEN = { line: '\n', gap: '\n\n', space: ' ', comma: ', ', none: '', own: '' }

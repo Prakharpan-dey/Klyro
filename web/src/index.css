@@ -184,7 +184,11 @@
     @apply font-mono text-[10px] leading-none font-semibold tracking-[0.18em] text-dim uppercase;
   }
   .readout {
-    @apply font-mono text-[11px] tracking-[0.08em] uppercase;
+    @apply font-mono text-[11px] tracking-[0.08em];
+  }
+  /* without weight, so that normal-case beside it wins */
+  :where(.readout) {
+    text-transform: uppercase;
   }
   /* a bar thin enough for a narrow list, and there to show that it goes on */
   .thin-scrollbar {

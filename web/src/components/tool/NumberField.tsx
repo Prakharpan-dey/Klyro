@@ -40,7 +40,7 @@ export function NumberField({
       />
       {wrong && (
         <p id={`${id}-wrong`} className="font-sans text-[12px] text-destructive">
-          From {low.toLocaleString('en')} to {high.toLocaleString('en')}
+          A whole number from {low.toLocaleString('en')} to {high.toLocaleString('en')}
         </p>
       )}
     </Field>

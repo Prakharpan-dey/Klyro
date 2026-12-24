@@ -1,7 +1,7 @@
 import { useState } from 'react'
+import { Choices } from '@/components/tool/Choices'
 import { SwitchRow } from '@/components/tool/SwitchRow'
 import { CASE_STYLES, type CaseStyle } from '@/ops/text/change/case'
-import { Choices } from '../_shared/Choices'
 import { TextJobLayout } from '../_shared/TextJobLayout'
 import { meta } from './meta'
 

@@ -70,7 +70,8 @@ export const SECTION_INFO: SectionInfo[] = [
     id: 'design',
     label: 'Design',
     term: 'Design tools',
-    blurb: 'Colours, gradients and small design helpers.',
+    blurb: 'Colours, CSS, fonts, SVG and barcodes, for screens and for print.',
+    groupOrder: ['Colour', 'CSS', 'Files', 'Make'],
   },
   {
     id: 'calc',
