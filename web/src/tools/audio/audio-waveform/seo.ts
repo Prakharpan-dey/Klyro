@@ -1,9 +1,9 @@
 import type { ToolSeo } from '@/tools/types'
 
 export const seo: ToolSeo = {
-  title: 'Audio waveform image generator: PNG or SVG | Klyro',
+  title: 'Audio waveform and spectrogram image maker | Klyro',
   description:
-    'Turn an MP3 or WAV into a waveform picture for a podcast cover, a video or a website. Bars or an outline, your colours and size, saved as PNG or SVG.',
+    'Turn an MP3 or WAV into a waveform picture for a podcast cover or a video, or into a spectrogram that shows its frequencies. Saved as PNG or SVG.',
   about:
-    'Make a picture of a sound: for a podcast episode card, an audiogram, a music player mock-up or a print. Choose bars or a filled outline, the colours, a transparent background if you need one, and the exact size in pixels. SVG stays sharp at any size; PNG drops into anything. The file is drawn inside this tab and never uploaded.',
+    'Make a picture of a sound. A waveform shows how loud it is, for an episode card, an audiogram or a print: choose bars or an outline, colours and the exact size. A spectrogram shows which frequencies are in it, for bird calls, speech, or finding a hum in a recording. SVG stays sharp at any size; PNG drops into anything. The file is drawn inside this tab and never uploaded.',
 }

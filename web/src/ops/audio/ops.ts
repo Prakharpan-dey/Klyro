@@ -3,7 +3,6 @@ import { baseName } from '../names'
 import type { OutputFile, Progress } from '../types'
 import { decodeAudio } from './decode'
 import {
-  changeRate,
   concat,
   cut,
   detectSilence,
@@ -16,7 +15,10 @@ import {
   slice,
   type SilenceOptions,
 } from './edit'
+import { encodeImage } from '../image/engine/raster'
 import { encodeAudio, FORMATS, formatOfName, type AudioFormat } from './encode'
+import { playFaster } from './resample'
+import { changeTempo } from './tempo'
 import { partsOf } from './time'
 import {
   AudioError,
@@ -26,6 +28,7 @@ import {
   MAX_AUDIO_SECONDS,
   type Pcm,
 } from './types'
+import { drawSpectrum, topOf, type SpectrumImage } from './spectrum'
 import { bucketsFor, fitPeaks, waveformPng, waveformSvg, type WaveformImage } from './waveform'
 
 /**
@@ -117,6 +120,12 @@ async function write(
   }
 }
 
+interface Edited {
+  pcm: Pcm
+  note?: string
+  warning?: string
+}
+
 /** The common shape: each file decoded, changed the same way, and saved. */
 async function each(
   files: File[],
@@ -124,14 +133,14 @@ async function each(
   suffix: string,
   progress: Progress | undefined,
   signal: AbortSignal | undefined,
-  edit: (pcm: Pcm, file: File) => { pcm: Pcm; note?: string; warning?: string },
+  edit: (pcm: Pcm, file: File) => Edited | Promise<Edited>,
 ): Promise<OutputFile[]> {
   const results = await eachFile(
     files,
     async (file, index) => {
       const step = { index, total: files.length, progress, signal }
       const pcm = await read(file, step)
-      const done = edit(pcm, file)
+      const done = await edit(pcm, file)
       aborted(signal)
       const name = suffix ? `${baseName(file.name)}-${suffix}` : baseName(file.name)
       return write(done.pcm, file, name, choice, step, done)
@@ -341,18 +350,44 @@ export function fadeAudio(
   }))
 }
 
+export interface SpeedParams {
+  factor: number
+  /** semitones up or down, by itself; undefined lets the pitch follow the speed */
+  pitch?: number
+}
+
 export function speedAudio(
   files: File[],
-  factor: number,
+  { factor, pitch }: SpeedParams,
   choice: EncodeChoice,
   progress?: Progress,
   signal?: AbortSignal,
 ) {
   const label = `${Number(factor.toFixed(2))}x`
-  return each(files, choice, label, progress, signal, (pcm) => ({
-    pcm: changeRate(pcm, factor),
-    note: `${label} speed`,
-  }))
+  const turned = pitch ? `${pitch > 0 ? 'up' : 'down'} ${Math.abs(pitch)}` : ''
+  const suffix = [factor !== 1 || !turned ? label : '', turned.replace(' ', '')]
+    .filter(Boolean)
+    .join('-')
+  return each(files, choice, suffix, progress, signal, async (pcm, file) => {
+    const how = {
+      signal,
+      onFraction: (f: number) =>
+        progress?.(
+          files.indexOf(file) + 0.15 + f * 0.1,
+          files.length,
+          `Working on ${file.name} · ${Math.round(f * 100)}%`,
+        ),
+    }
+    return {
+      pcm:
+        pitch === undefined
+          ? await playFaster(pcm, factor, how)
+          : await changeTempo(pcm, factor, pitch, how),
+      note: [factor !== 1 ? `${label} speed` : '', turned && `${turned} semitones`]
+        .filter(Boolean)
+        .join(', '),
+    }
+  })
 }
 
 export function reverseAudio(
@@ -385,6 +420,32 @@ export function silenceAudio(
         : 'No silence that long was found, so the file is unchanged. Lower the minimum length or raise the threshold.',
     }
   })
+}
+
+export async function spectrumImage(
+  file: File,
+  image: SpectrumImage,
+  progress?: Progress,
+  signal?: AbortSignal,
+): Promise<OutputFile[]> {
+  progress?.(0, 1, `Reading ${file.name}`)
+  const pcm = await decodeAudio(file)
+  const raster = await drawSpectrum(pcm, image, {
+    signal,
+    onFraction: (f) => progress?.(0.1 + f * 0.85, 1, 'Drawing'),
+  })
+  const blob = await encodeImage(raster, 'image/png')
+  progress?.(1, 1, 'Done')
+  return [
+    {
+      file: new File([blob], `${baseName(file.name)}-spectrogram.png`, { type: 'image/png' }),
+      sourceName: file.name,
+      sourceSize: file.size,
+      width: raster.width,
+      height: raster.height,
+      note: `up to ${(topOf(pcm, image) / 1000).toFixed(1)} kHz`,
+    },
+  ]
 }
 
 export async function waveformImage(

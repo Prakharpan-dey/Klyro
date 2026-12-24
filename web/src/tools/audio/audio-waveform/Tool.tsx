@@ -9,7 +9,7 @@ import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { useFileJob } from '@/hooks/useFileJob'
 import { peaks } from '@/ops/audio/edit'
-import { waveformImage } from '@/ops/audio/ops'
+import { spectrumImage, waveformImage } from '@/ops/audio/ops'
 import {
   bucketsFor,
   fitPeaks,
@@ -17,6 +17,21 @@ import {
   type WaveformImage,
   type WaveStyle,
 } from '@/ops/audio/waveform'
+import { Choices } from '@/components/tool/Choices'
+import { SelectBox } from '@/components/tool/SelectBox'
+import { SliderField } from '@/components/tool/SliderField'
+import { SwitchRow } from '@/components/tool/SwitchRow'
+import { usePreview } from '@/hooks/useJobPreview'
+import { useRasterUrl } from '@/hooks/useRasterUrl'
+import { useStaleReset } from '@/hooks/useStaleReset'
+import {
+  drawSpectrum,
+  LOWEST,
+  topOf,
+  type SpectrumColours,
+  type SpectrumImage,
+} from '@/ops/audio/spectrum'
+import { durationOf, formatStamp } from '@/ops/audio/types'
 import { AudioPreview } from '../_shared/AudioPreview'
 import { useDecodedAudio } from '../_shared/useDecodedAudio'
 import { meta } from './meta'
@@ -59,6 +74,11 @@ export default function AudioWaveformTool() {
   const file = files.list[0]
   const state = useDecodedAudio(file)
 
+  const [show, setShow] = useState<'wave' | 'spectrum'>('wave')
+  const [log, setLog] = useState(true)
+  const [top, setTop] = useState('0')
+  const [range, setRange] = useState(80)
+  const [colours, setColours] = useState<SpectrumColours>('fire')
   const [style, setStyle] = useState<WaveStyle>('bars')
   const [format, setFormat] = useState<'png' | 'svg'>('png')
   const [width, setWidth] = useState('1200')
@@ -98,7 +118,37 @@ export default function AudioWaveformTool() {
     }
   }, [url])
 
-  const run = () => job.run((progress) => waveformImage(file, image, format, progress))
+  const waves = show === 'wave'
+  const spectrum = useMemo<SpectrumImage>(
+    () => ({ width: image.width, height: image.height, log, top: Number(top), range, colours }),
+    [image.width, image.height, log, top, range, colours],
+  )
+  // the preview is drawn smaller, as a large one takes a while
+  const wanted = useMemo(() => {
+    if (waves || !state.pcm) return undefined
+    const scale = Math.min(1, 900 / Math.max(spectrum.width, spectrum.height))
+    return {
+      pcm: state.pcm,
+      image: {
+        ...spectrum,
+        width: Math.max(1, Math.round(spectrum.width * scale)),
+        height: Math.max(1, Math.round(spectrum.height * scale)),
+      },
+    }
+  }, [waves, state.pcm, spectrum])
+  const drawn = usePreview((each, signal) => drawSpectrum(each.pcm, each.image, { signal }), wanted)
+  const spectrumUrl = useRasterUrl(waves ? undefined : drawn.value)
+  const shown = waves ? url : spectrumUrl
+  const highest = state.pcm ? topOf(state.pcm, spectrum) : 0
+  const kind = waves ? format : 'png'
+  useStaleReset(job, [show, image, spectrum, format])
+
+  const run = () =>
+    job.run((progress, signal) =>
+      waves
+        ? waveformImage(file, image, format, progress)
+        : spectrumImage(file, spectrum, progress, signal),
+    )
 
   return (
     <ToolLayout
@@ -106,11 +156,12 @@ export default function AudioWaveformTool() {
       files={files}
       job={job}
       compareSizes={false}
-      runLabel={`SAVE ${format.toUpperCase()}`}
+      runLabel={`SAVE ${kind.toUpperCase()}`}
+      cancellable={!waves}
       onRun={run}
       canRun={Boolean(state.pcm)}
       intakeHint="One sound file: MP3, WAV, M4A, OGG or FLAC."
-      footnote={`${image.width}×${image.height} px · ${format.toUpperCase()}`}
+      footnote={`${image.width}×${image.height} px · ${kind.toUpperCase()}`}
       outputLabel="E · Output"
       workbench={
         <>
@@ -124,10 +175,14 @@ export default function AudioWaveformTool() {
                 backgroundSize: '16px 16px',
               }}
             >
-              {url ? (
+              {shown ? (
                 <img
-                  src={url}
-                  alt="Waveform picture as it will be saved"
+                  src={shown}
+                  alt={
+                    waves
+                      ? 'Waveform picture as it will be saved'
+                      : 'Frequencies over time, low ones at the bottom'
+                  }
                   className="max-h-[360px] max-w-full"
                 />
               ) : (
@@ -136,45 +191,111 @@ export default function AudioWaveformTool() {
                 </p>
               )}
             </div>
+            {!waves && shown && (
+              <p className="mt-2 font-sans text-[12px] text-faint">
+                From left to right it is {formatStamp(durationOf(state.pcm!))} of time, from the
+                bottom to the top {log ? LOWEST : 0} to {Math.round(highest).toLocaleString('en')}{' '}
+                Hz{log && ', with the same height for each octave'}.
+              </p>
+            )}
           </Panel>
         </>
       }
       settings={
         <>
-          <Field label="Style">
+          <Field label="Picture of">
             <Segmented
-              label="Waveform style"
-              value={style}
-              onChange={setStyle}
+              label="Picture of"
+              value={show}
+              onChange={setShow}
               options={[
-                { value: 'bars', label: 'Bars' },
-                { value: 'line', label: 'Line' },
+                { value: 'wave', label: 'Loudness' },
+                { value: 'spectrum', label: 'Frequencies' },
               ]}
             />
           </Field>
-          {style === 'bars' && (
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Bar" aside={`${bar} px`}>
-                <Slider
-                  min={1}
-                  max={20}
-                  step={1}
-                  value={[bar]}
-                  onValueChange={([v]) => setBar(v)}
-                  aria-label="Bar width"
+          {!waves && (
+            <>
+              <Choices
+                label="Colours"
+                one
+                options={[
+                  { value: 'fire', label: 'Fire' },
+                  { value: 'ice', label: 'Ice' },
+                  { value: 'grey', label: 'Grey' },
+                  { value: 'print', label: 'For paper' },
+                ]}
+                picked={[colours]}
+                onChange={([next]) => setColours(next)}
+              />
+              <Field label="Up to" htmlFor="wave-top">
+                <SelectBox
+                  id="wave-top"
+                  value={top}
+                  onChange={setTop}
+                  options={[
+                    { value: '0', label: 'All there is' },
+                    { value: '4000', label: '4,000 Hz, for speech' },
+                    { value: '8000', label: '8,000 Hz' },
+                    { value: '16000', label: '16,000 Hz' },
+                  ]}
                 />
               </Field>
-              <Field label="Gap" aside={`${gap} px`}>
-                <Slider
-                  min={0}
-                  max={12}
-                  step={1}
-                  value={[gap]}
-                  onValueChange={([v]) => setGap(v)}
-                  aria-label="Gap between bars"
+              <SliderField
+                label="Quiet sounds down to"
+                value={range}
+                onChange={setRange}
+                min={30}
+                max={120}
+                step={5}
+                shown={`${range} dB below the loudest`}
+              />
+              <SwitchRow
+                id="wave-log"
+                label="Same height for each octave"
+                checked={log}
+                onChange={setLog}
+              />
+            </>
+          )}
+          {waves && (
+            <>
+              <Field label="Style">
+                <Segmented
+                  label="Waveform style"
+                  value={style}
+                  onChange={setStyle}
+                  options={[
+                    { value: 'bars', label: 'Bars' },
+                    { value: 'line', label: 'Line' },
+                  ]}
                 />
               </Field>
-            </div>
+              {style === 'bars' && (
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Bar" aside={`${bar} px`}>
+                    <Slider
+                      min={1}
+                      max={20}
+                      step={1}
+                      value={[bar]}
+                      onValueChange={([v]) => setBar(v)}
+                      aria-label="Bar width"
+                    />
+                  </Field>
+                  <Field label="Gap" aside={`${gap} px`}>
+                    <Slider
+                      min={0}
+                      max={12}
+                      step={1}
+                      value={[gap]}
+                      onValueChange={([v]) => setGap(v)}
+                      aria-label="Gap between bars"
+                    />
+                  </Field>
+                </div>
+              )}
+            </>
           )}
           <div className="grid grid-cols-2 gap-3">
             <Field label="Width" htmlFor="wave-w" aside="px">
@@ -200,36 +321,45 @@ export default function AudioWaveformTool() {
               />
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <ColorField id="wave-color" label="Wave" value={color} onChange={setColor} />
-            <ColorField
-              id="wave-bg"
-              label="Background"
-              value={background}
-              onChange={setBackground}
-              disabled={transparent}
-            />
-          </div>
-          <label className="flex items-center justify-between gap-3 font-sans text-[12.5px] text-soft">
-            Transparent background
-            <Switch checked={transparent} onCheckedChange={setTransparent} />
-          </label>
-          <Field label="File">
-            <Segmented
-              label="Image format"
-              value={format}
-              onChange={setFormat}
-              options={[
-                { value: 'png', label: 'PNG' },
-                { value: 'svg', label: 'SVG' },
-              ]}
-            />
-            <p className="readout text-[10px] text-faint">
-              {format === 'svg'
-                ? 'Sharp at any size; for websites and print'
-                : 'A plain picture that opens anywhere'}
+          {(Number(width) !== image.width || Number(height) !== image.height) && (
+            <p role="status" className="-mt-2 font-sans text-[12px] text-egress">
+              From 16 to 8,000 pixels each. {image.width} × {image.height} is used.
             </p>
-          </Field>
+          )}
+          {waves && (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <ColorField id="wave-color" label="Wave" value={color} onChange={setColor} />
+                <ColorField
+                  id="wave-bg"
+                  label="Background"
+                  value={background}
+                  onChange={setBackground}
+                  disabled={transparent}
+                />
+              </div>
+              <label className="flex items-center justify-between gap-3 font-sans text-[12.5px] text-soft">
+                Transparent background
+                <Switch checked={transparent} onCheckedChange={setTransparent} />
+              </label>
+              <Field label="File">
+                <Segmented
+                  label="Image format"
+                  value={format}
+                  onChange={setFormat}
+                  options={[
+                    { value: 'png', label: 'PNG' },
+                    { value: 'svg', label: 'SVG' },
+                  ]}
+                />
+                <p className="readout text-[10px] text-faint">
+                  {format === 'svg'
+                    ? 'Sharp at any size; for websites and print'
+                    : 'A plain picture that opens anywhere'}
+                </p>
+              </Field>
+            </>
+          )}
         </>
       }
     />

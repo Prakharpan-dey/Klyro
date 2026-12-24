@@ -31,19 +31,19 @@ export const SECTION_INFO: SectionInfo[] = [
     id: 'video',
     label: 'Video',
     term: 'Video tools',
-    blurb: 'Trim, compress, convert and resize clips.',
+    blurb: 'Trim, compress, convert and record clips.',
   },
   {
     id: 'audio',
     label: 'Audio',
     term: 'Audio tools',
-    blurb: 'Convert, cut, join and tidy up sound files.',
+    blurb: 'Convert, cut, join, record and make sound.',
   },
   {
     id: 'files',
     label: 'Files',
     term: 'File tools',
-    blurb: 'Zip, hash, encrypt and split any file.',
+    blurb: 'Zip, compare, rename, encrypt and split any file.',
   },
   {
     id: 'data',
