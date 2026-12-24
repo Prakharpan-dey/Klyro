@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Point at any pixel and get its HEX, RGB, HSL and CMYK.',
   category: 'image',
   group: 'Make',
+  alsoIn: ['design'],
   accept: IMAGE_ACCEPT,
   multiple: false,
 }

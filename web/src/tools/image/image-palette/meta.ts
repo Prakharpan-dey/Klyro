@@ -7,6 +7,7 @@ export const meta: ToolMeta = {
   summary: 'Pull the main colours out of a picture, ready to copy.',
   category: 'image',
   group: 'Make',
+  alsoIn: ['design'],
   accept: IMAGE_ACCEPT,
   multiple: false,
 }

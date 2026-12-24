@@ -8,6 +8,7 @@ export const meta: ToolMeta = {
   category: 'dev',
   group: 'Test',
   words: 'html preview render live view online run html code editor viewer email template',
+  alsoIn: ['design'],
   input: 'none',
   accept: [],
   multiple: false,

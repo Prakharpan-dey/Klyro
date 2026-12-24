@@ -8,6 +8,7 @@ export const meta: ToolMeta = {
   category: 'dev',
   group: 'Format',
   words: 'css beautifier beautify minify css minifier compress scss sass less pretty print',
+  alsoIn: ['design'],
   accept: ['.css', '.scss', '.less', 'text/css', 'text/plain'],
   multiple: true,
 }
