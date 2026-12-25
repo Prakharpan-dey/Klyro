@@ -1,9 +1,10 @@
-import type { PDFFont } from 'pdf-lib'
 import type { OutputFile, Progress } from '../types'
 import { baseName } from '../names'
 import { pdfLib, savePdf } from '../pdf/core/load'
 import { sheetSize } from '../pdf/core/geometry'
-import { mmToPt, stripNonLatin, type FontFamily } from '../pdf/core/stamp'
+import { openFaces, type Face } from '../pdf/core/shape/faces'
+import { fits, keepDrawable, leftOut } from '../pdf/core/shape/letters'
+import { mmToPt, UnsupportedTextError, type FontFamily } from '../pdf/core/stamp'
 
 /**
  * One renderer for every document format that reduces to a run of paragraphs.
@@ -79,9 +80,14 @@ const STYLES: Record<ParagraphStyle, StyleRule> = {
 
 /**
  * Greedy word wrap. A word longer than the line — a URL, usually — is split at
- * whatever character still fits rather than being allowed to run off the page.
+ * whatever letter still fits rather than being allowed to run off the page.
  */
-export function wrapText(text: string, font: PDFFont, size: number, max: number): string[] {
+export function wrapText(
+  text: string,
+  font: Pick<Face, 'widthOfTextAtSize'>,
+  size: number,
+  max: number,
+): string[] {
   if (!text) return []
   const lines: string[] = []
   let line = ''
@@ -105,8 +111,7 @@ export function wrapText(text: string, font: PDFFont, size: number, max: number)
     // a single unbreakable run: cut it at the last character that fits
     let rest = word
     while (font.widthOfTextAtSize(rest, size) > max) {
-      let cut = rest.length - 1
-      while (cut > 1 && font.widthOfTextAtSize(rest.slice(0, cut), size) > max) cut--
+      const cut = fits(rest, (part) => font.widthOfTextAtSize(part, size), max)
       lines.push(rest.slice(0, cut))
       rest = rest.slice(cut)
     }
@@ -151,16 +156,28 @@ export async function paragraphsToPdf(
     ],
   } as const
 
+  const isBold = (para: Paragraph) => (STYLES[para.style] ?? STYLES.body).bold || para.bold === true
+  let lost = ''
+  const texts = paragraphs.map((para) =>
+    para.style === 'break' ? '' : keepDrawable(para.text, (signs) => (lost += signs)),
+  )
+  if (leftOut(lost) && !texts.some((text) => text.trim())) throw new UnsupportedTextError(lost)
+  const textOf = (heavy: boolean) =>
+    texts.filter((_, i) => isBold(paragraphs[i]) === heavy).join('\n')
+  const drawnWith = await openFaces(doc, { regular: textOf(false), bold: textOf(true) })
+
   const [regular, bold, italic, boldItalic] = await Promise.all(
-    faces[params.family].map((name) => doc.embedFont(name)),
+    faces[params.family].map(async (name, i) =>
+      drawnWith.of(await doc.embedFont(name), i % 2 === 1),
+    ),
   )
   const [mono, monoBold] = await Promise.all([
-    doc.embedFont(StandardFonts.Courier),
-    doc.embedFont(StandardFonts.CourierBold),
+    doc.embedFont(StandardFonts.Courier).then((font) => drawnWith.of(font)),
+    doc.embedFont(StandardFonts.CourierBold).then((font) => drawnWith.of(font, true)),
   ])
 
   const pick = (rule: StyleRule, para: Paragraph) => {
-    const wantBold = rule.bold || para.bold === true
+    const wantBold = isBold(para)
     if (rule.mono) return wantBold ? monoBold : mono
     const wantItalic = rule.italic || para.italic === true
     if (wantBold && wantItalic) return boldItalic
@@ -177,7 +194,6 @@ export async function paragraphsToPdf(
   let page = doc.addPage([pageWidth, pageHeight])
   let pageCount = 1
   let y = pageHeight - margin
-  let dropped = 0
 
   const newPage = () => {
     page = doc.addPage([pageWidth, pageHeight])
@@ -198,9 +214,7 @@ export async function paragraphsToPdf(
       return
     }
 
-    const text = stripNonLatin(para.text, (count) => {
-      dropped += count
-    })
+    const text = texts[index]
     if (!text.trim()) {
       y -= lineHeight * 0.5
       return
@@ -217,19 +231,14 @@ export async function paragraphsToPdf(
 
     for (const line of lines) {
       if (y - lineHeight < margin) newPage()
-      page.drawText(line, {
-        x: margin + rule.indent,
-        y: y - size,
-        size,
-        font,
-        color: ink,
-      })
+      font.draw(page, line, { x: margin + rule.indent, y: y - size, size, color: ink })
       y -= lineHeight
     }
 
     y -= lineHeight * rule.after
   })
 
+  drawnWith.finish()
   onProgress?.(total, total, 'Writing the PDF')
 
   return {
@@ -238,8 +247,6 @@ export async function paragraphsToPdf(
     sourceSize: source.size,
     pageCount,
     note: `${pageCount} pp`,
-    warning: dropped
-      ? 'Some characters were dropped: the built-in PDF fonts only cover Latin text.'
-      : undefined,
+    warning: leftOut(lost),
   }
 }

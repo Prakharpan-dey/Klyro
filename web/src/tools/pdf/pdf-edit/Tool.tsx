@@ -481,8 +481,8 @@ export default function EditPdfTool() {
 
           <p className="font-sans text-[12px] leading-relaxed text-faint">
             This adds to a PDF; it does not change the words already in it. To fix a typo, cover it
-            with whiteout and type the right word on top. Text uses the standard PDF fonts, which
-            only cover Latin script.
+            with whiteout and type the right word on top. It writes Latin and Hindi letters and the
+            ₹ sign; other scripts are left out.
           </p>
 
           {previewFailed && (

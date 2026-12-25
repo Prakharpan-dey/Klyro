@@ -49,7 +49,7 @@ None of that work needs a server. Browsers can already do all of it. Klyro does 
 | **PDF · Pages** (21) | Merge, split, organize by thumbnail, rotate, delete, extract, reverse, insert blanks, alternate and mix, crop, fix page size, N-up, booklet, divide, overlay, split odd and even pages, duplicate pages, add margins, split by bookmarks, split by size, join into one long page |
 | **PDF · Stamps** (9) | Edit PDF (add text, pictures, shapes and whiteout), highlight and note, page numbers, watermark, header and footer, Bates numbering, and a signature you draw, type or photograph, then drag onto the page, a colour or picture background, and a logo |
 | **PDF · Optimise** (7) | Compress to a KB target, rasterize, colour filters, remove blank pages, repair, linearize for fast web view, straighten tilted scans |
-| **PDF · Convert** (24) | Markdown, Word, PowerPoint, Excel, CSV, ODT, ODS, EPUB, HTML, RTF, text, images and a ZIP of images to PDF; PDF to Word, Excel, PowerPoint, HTML, images and text; images to PowerPoint; extract the images inside a PDF; chunked markdown for an LLM; camera scan; OCR a scan into a searchable PDF |
+| **PDF · Convert** (24) | Markdown, Word, PowerPoint, Excel, CSV, ODT, ODS, EPUB, HTML, RTF, text, images and a ZIP of images to PDF; PDF to Word, Excel, PowerPoint, HTML, images and text; images to PowerPoint; extract the images inside a PDF; chunked markdown for an LLM; camera scan; OCR a scan into a searchable PDF. Documents in Hindi, Marathi and Nepali are written with a font packed into the PDF |
 | **PDF · Inspect** (13) | Compare two PDFs by text and by pixel, view and edit metadata, remove annotations, flatten, fill forms, read aloud, in-page viewer with a full screen for presenting, edit bookmarks, save, add and remove attachments, list and remove links, export form answers, see the fonts, images and space inside a file |
 | **PDF · Secure** (7) | Redact, privacy check that removes what it finds and then proves it, AES-256 encrypt, decrypt a file you have the password for, sign with a certificate, check an existing signature, see and change permissions |
 
@@ -103,7 +103,7 @@ npm run preview        # serves the production build under the real CSP
 web/                     the app; everything that touches a file lives here
   src/ops/               pure operations, no React
     pdf/                 pdf-lib, pdf.js, qpdf (WASM), tesseract, node-forge
-      core/              loading, saving, text, stamping: what the rest is built on
+      core/              loading, saving, text, stamping: what the rest is built on; shape/ writes Hindi
       pages/ stamps/ optimise/ convert/ inspect/ secure/
     image/               engine/ (canvas + Web Worker pool), edit/ and formats/
     office/              .docx, .xlsx, .pptx, Markdown and friends, built on jszip; slides/ draws PowerPoint
@@ -233,6 +233,7 @@ Collected while building; useful before touching the same areas.
 
 - **Taking a page out of a PDF does not take it out.** Copying a page copies everything it points at, so one link from a contents page carried the "deleted" page along, unseen. `pagePicker` answers for every page left behind before it copies, and the tests search the output for that page's words and form answers.
 - **Deleting a key from a PDF does not delete anything.** pdf-lib writes out every object it was ever told about, so an "erased" attachment stays in the file. qpdf — already in the bundle — rebuilds from what is reachable, which drops the rest.
+- **A PDF does not know how to write Hindi.** Its built-in fonts stop at Latin, and Hindi letters join and change places, so a font alone is not enough. HarfBuzz says what goes where, and each syllable is then packed in as one sign that stands for its letters as typed. Searching and copying find them in the right order, and a page of text adds a few kilobytes.
 - **Text in a PDF is usually not the text you typed.** Document information is stored as UTF-16BE hex with a byte-order mark, so a plain search for an author's name finds nothing whether or not the name is there.
 - **A fixed step is the wrong way to hit a size target.** Shrinking by 15% ten times left a PNG both smaller on screen *and* larger on disk. File size follows pixel count, so scaling by the square root of the overshoot lands on target in two passes.
 - **A signed PDF signs itself around a hole.** The signature dictionary reserves space, the byte range covers everything except that hole, and the blob is written into it afterwards.
@@ -283,7 +284,7 @@ By taking part you agree to the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Built with
 
-[pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) · [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0) · [qpdf](https://github.com/qpdf/qpdf) via [@neslinesli93/qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm) (ISC) · [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0) · [mediabunny](https://mediabunny.dev) (MPL-2.0) · [node-forge](https://github.com/digitalbazaar/forge) (BSD-3-Clause) · [JSZip](https://stuk.github.io/jszip/) (MIT) · [KaTeX](https://katex.org) (MIT) · React, Vite, Tailwind CSS, shadcn/ui, cmdk.
+[pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) · [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0) · [qpdf](https://github.com/qpdf/qpdf) via [@neslinesli93/qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm) (ISC) · [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0) · [mediabunny](https://mediabunny.dev) (MPL-2.0) · [node-forge](https://github.com/digitalbazaar/forge) (BSD-3-Clause) · [JSZip](https://stuk.github.io/jszip/) (MIT) · [KaTeX](https://katex.org) (MIT) · [HarfBuzz](https://github.com/harfbuzz/harfbuzzjs) (MIT) · [Noto Sans Devanagari](https://github.com/notofonts/devanagari) (OFL-1.1) · React, Vite, Tailwind CSS, shadcn/ui, cmdk.
 
 Every one of these is compatible with the AGPL: the permissive ones by definition, and mediabunny because its source carries no "Incompatible With Secondary Licenses" notice, which is what MPL-2.0 section 3.3 requires. See [NOTICE](NOTICE) for the full list.
 

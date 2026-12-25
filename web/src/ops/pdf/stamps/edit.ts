@@ -1,14 +1,10 @@
-import type { PDFFont, PDFImage, PDFPage } from 'pdf-lib'
+import type { PDFImage, PDFPage } from 'pdf-lib'
 import type { OutputFile } from '@/ops/types'
 import { baseName } from '@/ops/names'
 import { loadPdf, pdfLib, savePdf } from '../core/load'
-import {
-  embedFont,
-  placeImage,
-  stripNonLatin,
-  type FontFamily,
-  type PlacedBox,
-} from '../core/stamp'
+import { openFaces, type Face } from '../core/shape/faces'
+import { fits, keepDrawable, leftOut } from '../core/shape/letters'
+import { embedFont, placeImage, type FontFamily, type PlacedBox } from '../core/stamp'
 
 /**
  * New content on top of a PDF: text, pictures, shapes and whiteout.
@@ -154,8 +150,7 @@ export function wrapLines(
       }
       // a single word wider than the box is broken where it has to be
       while (line.length > 1 && measure(line.trimEnd()) > maxWidth) {
-        let cut = line.length - 1
-        while (cut > 1 && measure(line.slice(0, cut)) > maxWidth) cut--
+        const cut = fits(line, measure, maxWidth)
         lines.push(line.slice(0, cut))
         line = line.slice(cut)
       }
@@ -173,10 +168,25 @@ export async function editPdf(file: File, items: EditItem[]): Promise<OutputFile
   const doc = await loadPdf(file)
   const pages = doc.getPages()
 
-  const fonts = new Map<string, PDFFont>()
+  let lost = ''
+  const texts = new Map<EditItem, string>()
+  for (const item of items) {
+    if (item.kind === 'text' && pages[item.page])
+      texts.set(
+        item,
+        keepDrawable(item.text, (signs) => (lost += signs)),
+      )
+  }
+  const textOf = (bold: boolean) =>
+    [...texts]
+      .flatMap(([item, text]) => ('bold' in item && item.bold === bold ? text : []))
+      .join('\n')
+  const faces = await openFaces(doc, { regular: textOf(false), bold: textOf(true) })
+
+  const fonts = new Map<string, Face>()
   const font = async (family: FontFamily, bold: boolean) => {
     const key = `${family}-${bold}`
-    if (!fonts.has(key)) fonts.set(key, await embedFont(doc, family, bold))
+    if (!fonts.has(key)) fonts.set(key, faces.of(await embedFont(doc, family, bold), bold))
     return fonts.get(key)!
   }
   const images = new Map<ArrayBuffer, PDFImage>()
@@ -194,7 +204,6 @@ export async function editPdf(file: File, items: EditItem[]): Promise<OutputFile
     return rgb(r, g, b)
   }
 
-  let dropped = 0
   let placed = 0
 
   for (const item of items) {
@@ -260,18 +269,17 @@ export async function editPdf(file: File, items: EditItem[]): Promise<OutputFile
       })
     } else if (item.kind === 'text') {
       const face = await font(item.font, item.bold)
-      const text = stripNonLatin(item.text, (n) => (dropped += n))
+      const text = texts.get(item) ?? ''
       const lines = wrapLines(text, (line) => face.widthOfTextAtSize(line, item.size), spot.width)
       // the first baseline sits one ascent below the top of the box
       const ascent = face.heightAtSize(item.size, { descender: false })
       lines.forEach((line, i) => {
         if (!line) return
         const at = boxPoint(spot, 0, spot.height - ascent - i * item.size * LINE_HEIGHT)
-        page.drawText(line, {
+        face.draw(page, line, {
           x: at.x,
           y: at.y,
           size: item.size,
-          font: face,
           color: colour(item.colour),
           rotate,
         })
@@ -279,13 +287,12 @@ export async function editPdf(file: File, items: EditItem[]): Promise<OutputFile
     }
   }
 
+  faces.finish()
   return {
     file: await savePdf(doc, `${baseName(file.name)}-edited.pdf`),
     sourceName: file.name,
     sourceSize: file.size,
     note: `${placed} item${placed === 1 ? '' : 's'} added`,
-    warning: dropped
-      ? `${dropped} character${dropped === 1 ? ' was' : 's were'} left out; the standard PDF fonts only cover Latin script`
-      : undefined,
+    warning: leftOut(lost),
   }
 }

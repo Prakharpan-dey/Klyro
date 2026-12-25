@@ -61,11 +61,11 @@ describe('paragraph layout', () => {
 
   it('warns rather than failing when a glyph has no standard font', async () => {
     const out = await paragraphsToPdf(
-      [body('Hello नमस्ते world')],
+      [body('Hello வணக்கம் world')],
       { name: 'mixed.docx', size: 1 },
       LAYOUT_DEFAULTS,
     )
-    expect(out.warning).toContain('Latin')
+    expect(out.warning).toContain('Tamil')
     expect(out.pageCount).toBe(1)
   })
 

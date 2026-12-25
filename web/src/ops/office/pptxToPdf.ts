@@ -1,10 +1,20 @@
+import type { PDFImage, PDFPage } from 'pdf-lib'
 import type { OutputFile, Progress } from '../types'
 import { baseName } from '../names'
 import { createCanvas, toBlob, type Context } from '../image/engine/pipeline'
 import { pdfLib, savePdf } from '../pdf/core/load'
-import { stripNonLatin } from '../pdf/core/stamp'
+import { openFaces } from '../pdf/core/shape/faces'
+import { hasHindi, keepDrawable, leftOut } from '../pdf/core/shape/letters'
 import { openZip } from './ooxml'
 import { SlideReader, type Picture } from './slides/draw'
+
+interface Word {
+  text: string
+  x: number
+  y: number
+  size: number
+  width: number
+}
 
 export interface PptxToPdfParams {
   /** pixels along the longer side of a page */
@@ -93,29 +103,45 @@ export async function pptxToPdf(
     throw new Error('Every slide in it is hidden. Switch on hidden slides to have them drawn.')
   const lib = await pdfLib()
   const doc = await lib.PDFDocument.create()
-  const font = await doc.embedFont(lib.StandardFonts.Helvetica)
-  let unsearchable = false
+  let lost = ''
+  const drawn: { page: PDFPage; picture: PDFImage; words: Word[] }[] = []
   for (const [i, index] of wanted.entries()) {
     onProgress?.(i, wanted.length, `Slide ${index + 1} of ${deck.slides.length}`)
     const { canvas, placed, scale } = await drawSlide(opened, index, params.side)
     const page = doc.addPage([deck.width, deck.height])
-    page.pushOperators(lib.setTextRenderingMode(lib.TextRenderingMode.Invisible))
-    for (const { text, x, y, size } of placed) {
-      const latin = stripNonLatin(text, () => (unsearchable = true)).trimEnd()
-      if (latin.trim())
-        page.drawText(latin, {
-          x: x / scale,
-          y: deck.height - y / scale,
-          size: Math.max(1, size),
-          font,
-        })
-    }
-    page.pushOperators(lib.setTextRenderingMode(lib.TextRenderingMode.Fill))
+    const words = placed.flatMap(({ text, x, y, size, width }) => {
+      const kept = keepDrawable(text, (signs) => (lost += signs))
+      return kept.trim()
+        ? { text: kept, x: x / scale, y: deck.height - y / scale, size: Math.max(1, size), width }
+        : []
+    })
     const picture = await doc.embedJpg(
       await (await toBlob(canvas, 'image/jpeg', 0.92)).arrayBuffer(),
     )
+    drawn.push({ page, picture, words })
+  }
+
+  // unseen words below each picture, for searching and copying
+  const written = drawn.flatMap(({ words }) => words.map(({ text }) => text)).join('\n')
+  // the slides themselves are drawn by now, and do not need this font
+  const faces = await openFaces(doc, { regular: written }).catch(() => undefined)
+  const latin = await doc.embedFont(lib.StandardFonts.Helvetica)
+  const face = (faces ?? (await openFaces(doc, {}))).of(latin)
+  for (const { page, picture, words } of drawn) {
+    page.pushOperators(lib.setTextRenderingMode(lib.TextRenderingMode.Invisible))
+    for (const { text, width, ...look } of words) {
+      if (!faces && hasHindi(text)) continue
+      // as wide as what is seen, so that marking or redacting it covers all of it
+      const share = width / (face.widthOfTextAtSize(text.trimEnd(), look.size) || 1)
+      const squeeze = Math.round(Math.min(5, Math.max(0.2, share)) * 1000) / 10
+      page.pushOperators(lib.setCharacterSqueeze(squeeze))
+      face.draw(page, text, look)
+    }
+    page.pushOperators(lib.setCharacterSqueeze(100))
+    page.pushOperators(lib.setTextRenderingMode(lib.TextRenderingMode.Fill))
     page.drawImage(picture, { x: 0, y: 0, width: deck.width, height: deck.height })
   }
+  faces?.finish()
   onProgress?.(wanted.length, wanted.length, 'Done')
   const left = deck.slides.length - wanted.length
   return {
@@ -131,7 +157,11 @@ export async function pptxToPdf(
     warning:
       [
         missingNote(reader.missing),
-        unsearchable ? 'Text that is not in Latin letters is drawn, but cannot be searched.' : '',
+        leftOut(lost) || (!faces && hasHindi(written))
+          ? faces
+            ? 'Text that is not in Latin or Hindi letters is drawn, but cannot be searched.'
+            : 'The font for Hindi could not be loaded, so Hindi is drawn but cannot be searched.'
+          : '',
       ]
         .filter(Boolean)
         .join(' ') || undefined,

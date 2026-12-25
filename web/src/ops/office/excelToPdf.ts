@@ -1,8 +1,9 @@
-import type { PDFFont } from 'pdf-lib'
 import type { OutputFile, Progress } from '../types'
 import { baseName } from '../names'
 import { pdfLib, savePdf } from '../pdf/core/load'
-import { embedFont, mmToPt, stripNonLatin, type FontFamily } from '../pdf/core/stamp'
+import { openFaces, type Face } from '../pdf/core/shape/faces'
+import { groups, hasHindi, keepDrawable, leftOut } from '../pdf/core/shape/letters'
+import { embedFont, mmToPt, type FontFamily } from '../pdf/core/stamp'
 import { parseCsv, type Delimiter } from './csv'
 import { LegacyExcelError, readWorkbook, type CellValue, type Sheet } from './xlsx'
 
@@ -36,7 +37,7 @@ export function cellToText(value: CellValue): string {
 /** Column widths from the widest cell in each column, then squeezed to fit the page. */
 export function columnWidths(
   rows: string[][],
-  font: PDFFont,
+  font: Pick<Face, 'widthOfTextAtSize'>,
   size: number,
   available: number,
   padding: number,
@@ -74,12 +75,24 @@ export function columnWidths(
 }
 
 /** Cuts text to what fits, ending in an ellipsis when something was dropped. */
-export function clip(text: string, font: PDFFont, size: number, max: number): string {
+export function clip(
+  text: string,
+  font: Pick<Face, 'widthOfTextAtSize'>,
+  size: number,
+  max: number,
+): string {
   // a column sized to its text, less its padding, comes back a hair under the
   // text's own width in floating point; without the allowance every such cell
   // lost its last character to an ellipsis
   max += 0.01
   if (!text || font.widthOfTextAtSize(text, size) <= max) return text
+  if (hasHindi(text)) {
+    // never through the middle of a syllable
+    const parts = groups(text)
+    do parts.pop()
+    while (parts.length > 1 && font.widthOfTextAtSize(`${parts.join('')}…`, size) > max)
+    return `${parts.join('')}…`
+  }
   let cut = text
   while (cut.length > 1 && font.widthOfTextAtSize(`${cut}…`, size) > max) {
     cut = cut.slice(0, -1)
@@ -151,8 +164,6 @@ export async function sheetsToPdf(
 ): Promise<OutputFile> {
   const { PDFDocument, rgb } = await pdfLib()
   const doc = await PDFDocument.create()
-  const font = await embedFont(doc, params.family, false)
-  const bold = await embedFont(doc, params.family, true)
 
   const [shortSide, longSide] = SIZES[params.pageSize]
   const pageSize: [number, number] = params.landscape
@@ -165,23 +176,37 @@ export async function sheetsToPdf(
   const ink = rgb(0.1, 0.1, 0.1)
   const rule = rgb(0.75, 0.75, 0.75)
 
-  let dropped = 0
+  let lost = ''
+  const keep = (text: string) => keepDrawable(text, (signs) => (lost += signs))
   // a cell is drawn on one line, and the PDF fonts cannot encode a line break
   // or a tab, so a multi-line note or address reads with spaces instead
   const clean = (value: CellValue) =>
-    stripNonLatin(
+    keep(
       cellToText(value)
         .replace(/\s*[\r\n\t]+\s*/g, ' ')
         .trim(),
-      (count) => {
-        dropped += count
-      },
     )
+  const tables = sheets.map((sheet) => ({
+    title: keep(sheet.name),
+    rows: sheet.rows.map((row) => row.map(clean)),
+  }))
+  const all = (rows: string[][]) => rows.map((row) => row.join('\n')).join('\n')
+  const heads = params.headerRow ? 1 : 0
+  const faces = await openFaces(doc, {
+    regular: tables.map(({ rows }) => all(rows.slice(heads))).join('\n'),
+    // with a header the columns are measured in bold, whatever is in them
+    bold: tables.map(({ title, rows }) => `${title}\n${heads ? all(rows) : ''}`).join('\n'),
+  })
+  // Hindi has signs below the letters, which the line under a row would cut through
+  const lift = tables.some(({ rows }) => rows.some((row) => row.some(hasHindi)))
+    ? params.size * 0.14
+    : 0
+  const font = faces.of(await embedFont(doc, params.family, false))
+  const bold = faces.of(await embedFont(doc, params.family, true), true)
 
   let pageCount = 0
 
-  const drawSheet = (sheet: Sheet) => {
-    const rows = sheet.rows.map((row) => row.map(clean))
+  const drawSheet = ({ title, rows }: { title: string; rows: string[][] }) => {
     if (!rows.length) rows.push([''])
     // measured in the bold face when there is a header: it is the wider of the
     // two, and measuring in the regular one clips every heading by a character
@@ -204,11 +229,11 @@ export async function sheetsToPdf(
       cells.forEach((cell, i) => {
         const width = widths[i] ?? 0
         if (cell) {
-          page.drawText(clip(cell, useBold ? bold : font, params.size, width - padding * 2), {
+          const face = useBold ? bold : font
+          face.draw(page, clip(cell, face, params.size, width - padding * 2), {
             x: x + padding,
-            y: y - params.size,
+            y: y - params.size + lift,
             size: params.size,
-            font: useBold ? bold : font,
             color: ink,
           })
         }
@@ -240,13 +265,11 @@ export async function sheetsToPdf(
       y -= lineHeight
     }
 
-    const title = stripNonLatin(sheet.name)
     if (title) {
-      page.drawText(clip(title, bold, params.size + 2, available), {
+      bold.draw(page, clip(title, bold, params.size + 2, available), {
         x: margin,
         y: y - params.size - 2,
         size: params.size + 2,
-        font: bold,
         color: ink,
       })
       y -= lineHeight * 1.6
@@ -266,16 +289,15 @@ export async function sheetsToPdf(
 
   sheets.forEach((sheet, index) => {
     onProgress?.(index, sheets.length, `Drawing ${sheet.name}`)
-    drawSheet(sheet)
+    drawSheet(tables[index])
   })
+  faces.finish()
 
   return {
     file: await savePdf(doc, `${baseName(source.name)}.pdf`),
     sourceName: source.name,
     sourceSize: source.size,
     note: `${sheets.length} sheet${sheets.length === 1 ? '' : 's'} · ${pageCount} pp`,
-    warning: dropped
-      ? 'Some characters were dropped: the built-in PDF fonts only cover Latin text.'
-      : undefined,
+    warning: leftOut(lost),
   }
 }

@@ -1,3 +1,5 @@
+import regularUrl from '@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-400-normal.woff?url'
+import boldUrl from '@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-700-normal.woff?url'
 import {
   useEffect,
   useId,
@@ -76,10 +78,25 @@ const DEFAULT_SIZE: Record<AddKind, { w: number; h: number }> = {
   whiteout: { w: 0.3, h: 0.04 },
 }
 
+// the first is what Hindi and the rupee sign are written with in the PDF
 const FAMILIES = {
-  helvetica: 'Helvetica, Arial, sans-serif',
-  times: '"Times New Roman", Times, serif',
-  courier: '"Courier New", Courier, monospace',
+  helvetica: '"PDF Hindi", Helvetica, Arial, sans-serif',
+  times: '"PDF Hindi", "Times New Roman", Times, serif',
+  courier: '"PDF Hindi", "Courier New", Courier, monospace',
+}
+
+/** Tells the browser about it, which loads it only once such a letter is on the page. */
+let named = false
+function nameHindiFont() {
+  if (named) return
+  named = true
+  for (const [url, weight] of [
+    [regularUrl, '400'],
+    [boldUrl, '700'],
+  ]) {
+    const unicodeRange = 'U+900-97F, U+1CD0-1CF9, U+200C-200D, U+20B9, U+A8E0-A8FF'
+    document.fonts.add(new FontFace('PDF Hindi', `url(${url})`, { weight, unicodeRange }))
+  }
 }
 
 export function PageEditor({
@@ -370,6 +387,8 @@ export function PageEditor({
         return {}
     }
   }
+
+  useEffect(nameHindiFont, [])
 
   return (
     <Panel

@@ -152,7 +152,7 @@ export default function MarkdownToPdfTool() {
           </Field>
 
           <p className="font-sans text-[12px] leading-relaxed text-faint">
-            Latin letters only. HTML is printed as text, and pictures as their description.
+            Latin and Hindi letters. HTML is printed as text, and pictures as their description.
           </p>
         </>
       }

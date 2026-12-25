@@ -185,7 +185,7 @@ describe('excelToPdf', () => {
   })
 
   it('warns when characters fall outside the built-in fonts', async () => {
-    const workbook = await writeWorkbook([{ name: 'Hindi', rows: [['नमस्ते']] }])
+    const workbook = await writeWorkbook([{ name: 'Tamil', rows: [['வணக்கம்']] }])
     const out = await excelToPdf(asFile(workbook, 'hi.xlsx'), {
       pageSize: 'a4',
       landscape: true,
@@ -195,7 +195,7 @@ describe('excelToPdf', () => {
       headerRow: false,
       gridLines: false,
     })
-    expect(out.warning).toMatch(/Latin/)
+    expect(out.warning).toMatch(/Tamil/)
   })
 })
 

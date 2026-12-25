@@ -210,10 +210,10 @@ describe('textToPdf', () => {
     expect(Number.parseInt(long.note!, 10)).toBeGreaterThan(3)
   })
 
-  it('refuses non-Latin text rather than writing a broken file', async () => {
+  it('refuses text of which nothing can be drawn rather than writing a broken file', async () => {
     await expect(
       textToPdf({
-        text: 'नमस्ते',
+        text: 'வணக்கம்',
         pageSize: 'a4',
         family: 'helvetica',
         size: 11,

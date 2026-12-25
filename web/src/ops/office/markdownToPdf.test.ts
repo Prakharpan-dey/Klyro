@@ -157,8 +157,8 @@ let a = 1
   })
 
   it('counts what the fonts cannot draw, and says when pictures were left out', async () => {
-    const { out, pages } = await make('Hi 😀 नमस्ते\n\n![A cat](https://x.org/c.png) “ok” – €5')
-    expect(out.warning).toMatch(/^7 characters were left out/)
+    const { out, pages } = await make('Hi 😀 வணக்கம்\n\n![A cat](https://x.org/c.png) “ok” – €5')
+    expect(out.warning).toMatch(/^8 characters were left out.*Tamil/)
     expect(out.warning).toMatch(/Pictures are not fetched/)
     expect(pages[0].text).toBe('Hi A cat “ok” – €5')
   })
@@ -174,7 +174,7 @@ let a = 1
   })
 
   it('refuses text it could only draw as blank pages', async () => {
-    await expect(make('# नमस्ते')).rejects.toThrow(/only cover Latin/)
+    await expect(make('# வணக்கம்')).rejects.toThrow(/only Latin and Hindi/)
   })
 
   it('manages an empty quote, an empty item and an empty table cell', async () => {

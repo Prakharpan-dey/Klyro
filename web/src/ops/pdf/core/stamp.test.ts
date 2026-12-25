@@ -2,7 +2,7 @@ import { PDFDocument, degrees } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
 import {
   anchorPosition,
-  assertLatin,
+  assertDrawable,
   fillTemplate,
   keepShape,
   mmToPt,
@@ -57,14 +57,16 @@ describe('fillTemplate', () => {
   })
 })
 
-describe('assertLatin', () => {
-  it('accepts Latin text and rejects other scripts', () => {
-    expect(() => assertLatin('Marksheet 2026 - Page 1')).not.toThrow()
-    expect(() => assertLatin('नमस्ते')).toThrow(UnsupportedTextError)
+describe('assertDrawable', () => {
+  it('accepts Latin and Hindi and names what it cannot draw', () => {
+    expect(() => assertDrawable('Marksheet 2026 - Page 1')).not.toThrow()
+    expect(() => assertDrawable('नमस्ते ₹500')).not.toThrow()
+    expect(() => assertDrawable('வணக்கம்')).toThrow(UnsupportedTextError)
+    expect(() => assertDrawable('வணக்கம்')).toThrow(/Tamil/)
   })
 
   it('accepts the punctuation a word processor puts in by itself', () => {
-    expect(() => assertLatin('“Draft” — €120 … ‘ok’ • Brand™')).not.toThrow()
+    expect(() => assertDrawable('“Draft” — €120 … ‘ok’ • Brand™')).not.toThrow()
   })
 })
 
@@ -133,7 +135,7 @@ describe('stampText', () => {
     const source = await makePdf(1)
     await expect(
       stampText(source, {
-        textFor: () => 'नमस्ते',
+        textFor: () => 'வணக்கம்',
         anchor: 'center',
         family: 'helvetica',
         size: 20,

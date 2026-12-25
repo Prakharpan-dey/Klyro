@@ -1,8 +1,10 @@
-import type { PDFFont, PDFPage } from 'pdf-lib'
+import type { PDFPage } from 'pdf-lib'
 import { sheetSize } from '../pdf/core/geometry'
 import { baseName } from '../names'
 import { pdfLib, savePdf } from '../pdf/core/load'
-import { mmToPt, stripNonLatin, type FontFamily } from '../pdf/core/stamp'
+import { openFaces, type Face } from '../pdf/core/shape/faces'
+import { fits, groups, hasHindi, keepDrawable, leftOut } from '../pdf/core/shape/letters'
+import { mmToPt, type FontFamily } from '../pdf/core/stamp'
 import type { OutputFile, Progress } from '../types'
 import { parseMarkdown, spansText, type Align, type Block, type Span } from './markdown'
 
@@ -21,19 +23,8 @@ const CODE_SCALE = 0.88
 const TABLE_SCALE = 0.92
 const HEADING_SCALE = { 1: 1.9, 2: 1.5, 3: 1.25, 4: 1.1, 5: 1, 6: 0.92 } as const
 
-/** Lookalikes for a few characters the built-in fonts lack but text is full of. */
-const SWAPS: [RegExp, string][] = [
-  [/[\u2010\u2011\u2212]/g, '-'],
-  [/[\u2000-\u200a\u202f\u205f\u3000]/g, ' '],
-  // invisible joiners and direction marks take nothing with them when they go
-  [/\u00ad|[\u200b-\u200f]|\u2060|\ufe0e|\ufe0f|\ufeff/g, ''],
-  // control characters, which the fonts have no shape for either
-  // oxlint-disable-next-line no-control-regex
-  [/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, ''],
-]
-
 interface Style {
-  font: PDFFont
+  font: Face
   size: number
   colour: 'ink' | 'soft' | 'link'
   strike: boolean
@@ -77,8 +68,14 @@ export async function markdownToPdf(
     times: ['TimesRoman', 'TimesRomanBold', 'TimesRomanItalic', 'TimesRomanBoldItalic'],
     courier: ['Courier', 'CourierBold', 'CourierOblique', 'CourierBoldOblique'],
   } as const
+  const written = JSON.stringify(blocks)
+  const drawnWith = await openFaces(doc, { regular: written, bold: written })
   const load = (family: FontFamily) =>
-    Promise.all(faces[family].map((name) => doc.embedFont(StandardFonts[name])))
+    Promise.all(
+      faces[family].map(async (name, i) =>
+        drawnWith.of(await doc.embedFont(StandardFonts[name]), i % 2 === 1),
+      ),
+    )
   const text = await load(params.family)
   const mono = params.family === 'courier' ? text : await load('courier')
 
@@ -92,21 +89,15 @@ export async function markdownToPdf(
 
   // ------------------------------------------------------------ measuring
 
-  let dropped = 0
+  let lost = ''
   let pictures = 0
   let drawn = 0
-  const clean = (value: string) => {
-    let out = value.normalize('NFC')
-    for (const [from, to] of SWAPS) out = out.replace(from, to)
-    // counted as the person would count them: an emoji is one, not two halves
-    const kept = stripNonLatin(out)
-    if (kept.length !== out.length) dropped += [...out].length - [...kept].length
-    return kept
-  }
+  const clean = (value: string) => keepDrawable(value, (signs) => (lost += signs))
 
   // text is drawn without kerning, so a run is exactly as wide as its letters
-  const letters = new Map<PDFFont, Map<string, number>>()
-  const widthOf = (value: string, font: PDFFont, size: number) => {
+  const letters = new Map<Face, Map<string, number>>()
+  const widthOf = (value: string, font: Face, size: number) => {
+    if (hasHindi(value)) return font.widthOfTextAtSize(value, size)
     let known = letters.get(font)
     if (!known) letters.set(font, (known = new Map()))
     let total = 0
@@ -172,7 +163,7 @@ export async function markdownToPdf(
             add(run.text, run.style, run.width)
             continue
           }
-          for (const char of run.text) {
+          for (const char of groups(run.text)) {
             const width = widthOf(char, run.style.font, run.style.size)
             if (line.runs.length && line.width + width > max) flush()
             add(char, run.style, width)
@@ -263,11 +254,10 @@ export async function markdownToPdf(
     for (const { text: value, width, style } of line.runs) {
       if (style.code) rect(at - 1, base - size * 0.25, width + 2, size * 1.15, 'shade')
       if (value.trim()) drawn++
-      page.drawText(value, {
+      style.font.draw(page, value, {
         x: at,
         y: base,
         size: style.size,
-        font: style.font,
         color: colours[style.colour],
       })
       const ruled = (offset: number) =>
@@ -326,6 +316,10 @@ export async function markdownToPdf(
   const headingGap = (level: keyof typeof HEADING_SCALE) => headingSize(level) * 0.55
 
   const codeLines = new Map<Block, string[]>()
+  const fitting = (line: string, max: number) => {
+    const measure = (part: string) => widthOf(part, mono[0], codeSize)
+    return measure(line) <= max ? line.length : fits(line, measure, max)
+  }
   const codeOf = (block: Block & { kind: 'code' }, frame: Frame) => {
     let lines = codeLines.get(block)
     if (!lines) {
@@ -334,7 +328,15 @@ export async function markdownToPdf(
       lines = block.text.split('\n').flatMap((raw) => {
         const line = clean(raw.replace(/\t/g, '    ')).trimEnd()
         const parts: string[] = []
-        for (let i = 0; i < line.length; i += across) parts.push(line.slice(i, i + across))
+        for (let i = 0; i < line.length;) {
+          const rest = line.slice(i)
+          // Hindi letters are not all as wide as each other, as the others here are
+          const cut = hasHindi(rest)
+            ? fitting(rest, frame.width - CODE_PAD * 2)
+            : Math.min(across, rest.length)
+          parts.push(rest.slice(0, cut))
+          i += cut
+        }
         return parts.length ? parts : ['']
       })
       codeLines.set(block, lines)
@@ -358,7 +360,7 @@ export async function markdownToPdf(
 
     const wide = new Array<number>(columns).fill(0)
     const least = new Array<number>(columns).fill(0)
-    const before = [dropped, pictures] as const
+    const before = [lost, pictures] as const
     const measure = (cells: Span[][], bold: boolean) =>
       cells.forEach((cell, c) => {
         const [line] = wrap(cell, Infinity, cellSize, { bold })
@@ -373,7 +375,7 @@ export async function markdownToPdf(
     measure(block.head, true)
     for (const row of block.rows) measure(row, false)
     // the cells are wrapped again below, where the count is kept
-    ;[dropped, pictures] = before
+    ;[lost, pictures] = before
 
     const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
     // one very long word must not starve the other columns
@@ -466,11 +468,10 @@ export async function markdownToPdf(
       part.forEach((value, k) => {
         if (!value.trim()) return
         drawn++
-        page.drawText(value, {
+        mono[0].draw(page, value, {
           x: frame.x + CODE_PAD,
           y: y - CODE_PAD - codeLine * k - codeLine / 2 - codeSize * 0.32,
           size: codeSize,
-          font: mono[0],
           color: colours.ink,
         })
       })
@@ -577,11 +578,10 @@ export async function markdownToPdf(
       if (inner !== frame) {
         if (item.checked !== undefined) drawBox(edge - size * 0.72, item.checked)
         else {
-          page.drawText(label, {
+          text[0].draw(page, label, {
             x: edge - widthOf(label, text[0], size),
             y: y - lineHeight / 2 - size * 0.32,
             size,
-            font: text[0],
             color: colours[frame.soft ? 'soft' : 'ink'],
           })
         }
@@ -656,18 +656,17 @@ export async function markdownToPdf(
 
   // ------------------------------------------------------------ result
 
-  if (dropped && !drawn) {
-    throw new Error(
-      'None of this text can be drawn: the built-in PDF fonts only cover Latin letters.',
-    )
+  const missing = leftOut(lost)
+  if (missing && !drawn) {
+    throw new Error('None of this text can be drawn: only Latin and Hindi letters can.')
   }
+  drawnWith.finish()
   const title = blocks.find((b) => b.kind === 'heading')
   if (title) doc.setTitle(clean(spansText(title.spans)))
   onProgress?.(blocks.length, blocks.length, 'Writing the PDF')
 
   const warnings = [
-    dropped &&
-      `${dropped} character${dropped === 1 ? ' was' : 's were'} left out: the built-in PDF fonts only cover Latin text.`,
+    missing,
     pictures && 'Pictures are not fetched, so their descriptions are printed instead.',
   ].filter(Boolean)
   return {

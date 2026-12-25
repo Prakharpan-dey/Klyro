@@ -1,7 +1,9 @@
-import type { PDFDocument, PDFFont, PDFPage } from 'pdf-lib'
+import type { PDFDocument, PDFPage } from 'pdf-lib'
 import type { OutputFile } from '@/ops/types'
 import { baseName } from '@/ops/names'
 import { loadPdf, pdfLib, savePdf } from './load'
+import { openFaces, type Face, type Look } from './shape/faces'
+import { hasHindi, keepDrawable, kindsOf } from './shape/letters'
 
 export type Anchor =
   | 'top-left'
@@ -17,41 +19,22 @@ export type FontFamily = 'helvetica' | 'times' | 'courier'
 export const MM_PER_PT = 25.4 / 72
 export const mmToPt = (mm: number) => mm / MM_PER_PT
 
-/** pdf-lib's standard fonts only encode Latin-1; anything else needs an embedded font. */
+/** For a stamp, where a gap in the text would be worse than no stamp at all. */
 export class UnsupportedTextError extends Error {
-  constructor() {
+  constructor(lost = '') {
+    const kinds = kindsOf(lost)
     super(
-      'Standard PDF fonts only cover Latin letters and common punctuation. Characters from other scripts cannot be drawn yet.',
+      `Only Latin and Hindi letters can be written here${kinds ? `, and this has others: ${kinds.names}. Take them out and try again` : ''}`,
     )
   }
 }
 
-export function assertLatin(text: string) {
-  // the same set stripNonLatin keeps, so a smart quote or a euro pasted from a
-  // word processor is drawn rather than refused
-  if (new RegExp(NON_LATIN.source).test(text)) throw new UnsupportedTextError()
-}
-
-// WinAnsi covers Latin-1 plus the punctuation word processors insert on their
-// own: smart quotes, dashes, the ellipsis, the bullet, daggers and the euro.
-// Everything past that has no glyph in a standard font. Keeping the bullet in
-// this set matters more than it looks: every converted list is marked with one.
-// oxlint-disable-next-line no-control-regex -- the range starts at character 0
-const NON_LATIN = /[^\x00-ÿ‘’‚“”„–—†‡•…‰‹›€ƒˆ˜™ŠŒŽšœžŸ]/g
-
-/**
- * Drops what a standard font cannot draw, reporting how much went.
- *
- * The alternative is `assertLatin`, which refuses the whole job. For a stamp
- * that is right — a signature line with characters missing is worse than an
- * error. For a document conversion it is not: losing a stray glyph from forty
- * pages should not cost the other thirty-nine, so the caller warns instead.
- */
-export function stripNonLatin(text: string, onDrop?: (count: number) => void): string {
-  return text.replace(NON_LATIN, (match) => {
-    onDrop?.(match.length)
-    return ''
-  })
+/** The text as it will be drawn, or an error when some of it cannot be. */
+export function assertDrawable(text: string): string {
+  let lost = ''
+  const kept = keepDrawable(text, (signs) => (lost += signs))
+  if (kindsOf(lost)) throw new UnsupportedTextError(lost)
+  return kept
 }
 
 export async function embedFont(doc: PDFDocument, family: FontFamily, bold: boolean) {
@@ -113,20 +96,25 @@ export interface TextStampOptions {
 export async function stampText(file: File, options: TextStampOptions): Promise<OutputFile> {
   const doc = await loadPdf(file)
   const { degrees, rgb } = await pdfLib()
-  const font = await embedFont(doc, options.family, options.bold ?? false)
   const pages = doc.getPages()
   const only = options.pages ? new Set(options.pages) : null
   const margin = mmToPt(options.marginMm)
   const color = options.color ?? { r: 0, g: 0, b: 0 }
+  const texts = pages.map((_, index) =>
+    only && !only.has(index) ? '' : assertDrawable(options.textFor(index, pages.length)),
+  )
+  const bold = options.bold ?? false
+  const faces = await openFaces(doc, {
+    [bold ? 'bold' : 'regular']: texts.join('\n'),
+    together: true,
+  })
+  const font = faces.of(await embedFont(doc, options.family, bold), bold)
 
   pages.forEach((page, index) => {
-    if (only && !only.has(index)) return
-    const text = options.textFor(index, pages.length)
+    const text = texts[index]
     if (!text) return
-    assertLatin(text)
 
     const common = {
-      font,
       size: options.size,
       color: rgb(color.r, color.g, color.b),
       opacity: options.opacity ?? 1,
@@ -154,8 +142,9 @@ export async function stampText(file: File, options: TextStampOptions): Promise<
     const x = centreX - ((width / 2) * cos - (height / 2) * sin)
     const y = centreY - ((width / 2) * sin + (height / 2) * cos)
 
-    page.drawText(text, { ...common, x, y })
+    font.draw(page, text, { ...common, x, y })
   })
+  faces.finish()
 
   return {
     file: await savePdf(doc, `${baseName(file.name)}${options.suffix}.pdf`),
@@ -168,19 +157,26 @@ export async function stampText(file: File, options: TextStampOptions): Promise<
 function drawTiled(
   page: PDFPage,
   text: string,
-  font: PDFFont,
+  font: Face,
   size: number,
-  common: Parameters<PDFPage['drawText']>[1],
+  common: Omit<Look, 'x' | 'y'>,
 ) {
   const { width, height } = page.getSize()
   const textWidth = font.widthOfTextAtSize(text, size)
   const stepX = textWidth + size * 4
   const stepY = size * 6
+  const places: { x: number; y: number }[] = []
   for (let y = 0; y < height + stepY; y += stepY) {
-    for (let x = -textWidth; x < width + stepX; x += stepX) {
-      page.drawText(text, { ...common, x, y })
-    }
+    for (let x = -textWidth; x < width + stepX; x += stepX) places.push({ x, y })
   }
+  if (hasHindi(text)) {
+    // one drawing used many times, which some readers give up on for its text
+    // once they meet it outside the page, so those places come last
+    const outside = ({ x, y }: { x: number; y: number }) =>
+      Number(x < 0 || x > width || y < 0 || y > height)
+    places.sort((a, b) => outside(a) - outside(b))
+  }
+  for (const place of places) font.draw(page, text, { ...common, ...place })
 }
 
 export interface ImageStampOptions {

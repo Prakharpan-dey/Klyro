@@ -3,7 +3,9 @@ import { baseName } from '@/ops/names'
 import { loadPdf, pdfLib, savePdf } from '../core/load'
 import { pageFrame, type PageFrame } from '../core/margins'
 import type { FractionBox } from '../secure/redact'
-import { anchorPosition, embedFont, mmToPt, stripNonLatin, type Anchor } from '../core/stamp'
+import { openFaces } from '../core/shape/faces'
+import { keepDrawable, leftOut } from '../core/shape/letters'
+import { anchorPosition, embedFont, mmToPt, UnsupportedTextError, type Anchor } from '../core/stamp'
 
 /**
  * Marks a document up without changing what it says.
@@ -74,7 +76,9 @@ export async function annotatePdf(
   params: AnnotateParams,
   onProgress?: Progress,
 ): Promise<OutputFile> {
-  const note = stripNonLatin(params.note?.trim() ?? '')
+  let lost = ''
+  const note = keepDrawable(params.note?.trim() ?? '', (signs) => (lost += signs))
+  if (!note && leftOut(lost)) throw new UnsupportedTextError(lost)
   if (!params.highlights.length && !note) throw new NothingToMarkError()
 
   onProgress?.(0, 1, 'Opening the document')
@@ -82,7 +86,8 @@ export async function annotatePdf(
   const lib = await pdfLib()
   const { BlendMode, degrees, rgb } = lib
   const [r, g, b] = COLOURS[params.colour]
-  const font = await embedFont(doc, 'helvetica', false)
+  const faces = await openFaces(doc, { regular: note, together: true })
+  const font = faces.of(await embedFont(doc, 'helvetica', false))
 
   const pages = doc.getPages()
   let marks = 0
@@ -138,17 +143,17 @@ export async function annotatePdf(
         borderColor: rgb(0.2, 0.2, 0.2),
         borderWidth: 0.5,
       })
-      page.drawText(note, {
+      font.draw(page, note, {
         ...at(corner.x + padding, corner.y + padding),
         size: params.noteSize,
         rotate,
-        font,
         color: rgb(0.1, 0.1, 0.1),
       })
       marks++
     }
   }
 
+  faces.finish()
   onProgress?.(1, 1, 'Saving')
 
   return {
@@ -156,5 +161,6 @@ export async function annotatePdf(
     sourceName: file.name,
     sourceSize: file.size,
     note: `${marks} mark${marks === 1 ? '' : 's'}`,
+    warning: leftOut(lost),
   }
 }

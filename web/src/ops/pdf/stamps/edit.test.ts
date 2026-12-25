@@ -152,7 +152,7 @@ describe('editPdf', () => {
     expect(out.warning).toBeUndefined()
   })
 
-  it('says how much text the standard fonts could not draw', async () => {
+  it('says how much text the fonts could not draw, and of what kind', async () => {
     const source = await PDFDocument.create()
     source.addPage()
     const file = new File([(await source.save()) as BlobPart], 'a.pdf')
@@ -162,13 +162,13 @@ describe('editPdf', () => {
         kind: 'text',
         page: 0,
         box: { x: 0, y: 0, w: 0.5, h: 0.1 },
-        text: 'Name: नमस्ते',
+        text: 'Name: வணக்கம்',
         size: 12,
         font: 'times',
         bold: false,
         colour: '#000000',
       },
     ])
-    expect(out.warning).toMatch(/^6 characters were left out/)
+    expect(out.warning).toMatch(/^7 characters were left out.*Tamil/)
   })
 })

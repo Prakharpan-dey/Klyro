@@ -546,6 +546,8 @@ export interface Placed {
   x: number
   y: number
   size: number
+  /** how wide it was drawn, without the space after it */
+  width: number
 }
 
 /** Draws from the top left corner of its box, which is where the canvas has its zero. */
@@ -649,9 +651,17 @@ export function drawBody(
       }
       ctx.textAlign = look.rtl ? 'right' : 'left'
       ctx.fillText(text, look.rtl ? x + covered : x, up)
+      // word by word, so that finding or redacting one lands on it exactly
+      const words = look.rtl ? [text] : (text.match(/\s*\S+\s*/g) ?? [])
+      let before = ''
+      for (const word of words) {
+        const from = before ? ctx.measureText(before).width : 0
+        const width = look.rtl ? covered : ctx.measureText(before + word.trimEnd()).width - from
+        placed?.push({ text: word, ...where(ctx, x + from, up), size: run.look.size, width })
+        before += word
+      }
       ctx.wordSpacing = '0px'
       ctx.textAlign = 'left'
-      placed?.push({ text, ...where(ctx, x, up), size: run.look.size })
       const thick = Math.max(0.5, run.look.size / 16)
       if (run.look.underline) ctx.fillRect(x, up + run.look.size * 0.1, covered, thick)
       if (run.look.strike) ctx.fillRect(x, up - run.look.size * 0.27, covered, thick)
