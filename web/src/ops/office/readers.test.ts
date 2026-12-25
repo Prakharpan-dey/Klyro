@@ -316,3 +316,61 @@ describe('text that stands inside other text', () => {
     ).toBe('日本₹ x')
   })
 })
+
+describe('opendocument styles', () => {
+  const read = (body: string, automatic = '', named = '') =>
+    readOdtParagraphs(
+      `<office:automatic-styles>${automatic}</office:automatic-styles><office:body><office:text>${body}</office:text></office:body>`,
+      named,
+    ).map((para) => (para.style === 'break' ? '---' : para.text))
+  const style = (name: string, attrs: string, inner: string) =>
+    `<style:style style:name="${name}" ${attrs}>${inner}</style:style>`
+  const hides = '<style:text-properties text:display="none"/>'
+
+  it('starts a new page where the document does', () => {
+    const before = style('B', '', '<style:paragraph-properties fo:break-before="page"/>')
+    const after = style('A', '', '<style:paragraph-properties fo:break-after="page"/>')
+    const child = style('C', 'style:parent-style-name="B"', '')
+    const page = style('M', 'style:master-page-name="Landscape"', '')
+    const p = (name: string, text: string) => `<text:p text:style-name="${name}">${text}</text:p>`
+    expect(
+      read(
+        p('B', 'one') +
+          p('', 'two') +
+          p('C', 'three') +
+          p('M', 'four') +
+          p('A', 'five') +
+          p('B', '') +
+          p('', 'six') +
+          p('A', 'end'),
+        before + after + child + page,
+      ),
+    ).toEqual(['one', 'two', '---', 'three', '---', 'four', 'five', '---', 'six', 'end'])
+  })
+
+  it('turns the page for an empty paragraph too, as Word writes it', () => {
+    const before = style('B', '', '<style:paragraph-properties fo:break-before="page"/>')
+    const body = '<text:p>a</text:p><text:p text:style-name="B"/><text:p>b</text:p>'
+    expect(read(body, before)).toEqual(['a', '---', 'b'])
+  })
+
+  it('leaves hidden words, paragraphs and sections out', () => {
+    expect(
+      read(
+        '<text:p>a<text:span text:style-name="H">no<text:span text:style-name="X">no</text:span>no</text:span> <text:span text:style-name="X">b</text:span></text:p>' +
+          '<text:p text:style-name="N">no</text:p>' +
+          '<text:section text:display="none"><text:p>no</text:p></text:section>' +
+          '<text:p><text:hidden-text text:is-hidden="true">no</text:hidden-text>c</text:p>' +
+          '<text:p>no<text:hidden-paragraph text:is-hidden="true"/></text:p><text:section><text:p>d</text:p></text:section>',
+        style('H', '', hides),
+        style('N', '', hides),
+      ),
+    ).toEqual(['a b', 'c', 'd'])
+  })
+
+  it('is not caught by styles that name each other', () => {
+    const loop =
+      style('P', 'style:parent-style-name="Q"', '') + style('Q', 'style:parent-style-name="P"', '')
+    expect(read('<text:p text:style-name="P">x</text:p>', loop)).toEqual(['x'])
+  })
+})

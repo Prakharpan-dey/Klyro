@@ -2,6 +2,7 @@ import type { OutputFile, Progress } from '../types'
 import { EmptyDocumentError } from './docxToPdf'
 import { sheetsToPdf, type ExcelToPdfParams } from './excelToPdf'
 import { paragraphsToPdf, type LayoutParams } from './layout'
+import { unzipParts } from './ooxml'
 import { readOdfContent, readOdsSheets, readOdtParagraphs } from './odf'
 
 /** The two OpenDocument conversions, each handing off to a renderer that already exists. */
@@ -12,8 +13,8 @@ export async function odtToPdf(
   onProgress?: Progress,
 ): Promise<OutputFile> {
   onProgress?.(0, 1, 'Reading the document')
-  const content = await readOdfContent(file)
-  const paragraphs = readOdtParagraphs(content)
+  const parts = await unzipParts(file)
+  const paragraphs = readOdtParagraphs(parts.get('content.xml') ?? '', parts.get('styles.xml'))
   if (!paragraphs.length) throw new EmptyDocumentError('OpenDocument file')
 
   return paragraphsToPdf(paragraphs, file, params, onProgress)

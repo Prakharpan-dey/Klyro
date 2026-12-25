@@ -1,4 +1,4 @@
-import { elements, liftOut, plainText, unzipParts } from './ooxml'
+import { elements, liftOut, plainText, unzipParts, type XmlElement } from './ooxml'
 import type { Paragraph } from './layout'
 import type { CellValue, Sheet } from './xlsx'
 
@@ -34,13 +34,89 @@ function headingStyle(level: string | undefined): Paragraph['style'] {
   return 'h3'
 }
 
-export function readOdtParagraphs(contentXml: string): Paragraph[] {
-  const body = liftOut(elements(contentXml, 'office:text')[0]?.inner ?? contentXml, {
+interface OdtStyle {
+  hidden: boolean
+  /** starts on a new page, or is followed by one */
+  before: boolean
+  after: boolean
+}
+
+/** What styles say beyond how text looks; each takes over what its parent says. */
+function readOdtStyles(...sources: string[]): (name: string | undefined) => OdtStyle {
+  const known = new Map<string, XmlElement>()
+  for (const style of sources.flatMap((xml) => elements(xml, 'style:style'))) {
+    known.set(style.attrs['style:name'] ?? '', style)
+  }
+  const read = new Map<string, OdtStyle>()
+  const styleOf = (name = ''): OdtStyle => {
+    const done = read.get(name)
+    if (done) return done
+    const style = known.get(name)
+    const plain = { hidden: false, before: false, after: false }
+    // set before looking at the parent, so that two that name each other come to an end
+    read.set(name, plain)
+    if (!style) return plain
+    const parent = styleOf(style.attrs['style:parent-style-name'])
+    const says = (attribute: string) =>
+      new RegExp(`\\s${attribute}="([^"]*)"`).exec(style.inner)?.[1]
+    const own = (attribute: string, value: string, inherited: boolean) => {
+      const said = says(attribute)
+      return said === undefined ? inherited : said === value
+    }
+    const result = {
+      hidden: own('text:display', 'none', parent.hidden),
+      // a page of another kind has to begin somewhere too
+      before:
+        own('fo:break-before', 'page', parent.before) ||
+        Boolean(style.attrs['style:master-page-name']),
+      after: own('fo:break-after', 'page', parent.after),
+    }
+    read.set(name, result)
+    return result
+  }
+  return styleOf
+}
+
+/** Takes out the stretches and sections that are set not to be seen. */
+function dropHidden(xml: string, styleOf: (name: string | undefined) => OdtStyle): string {
+  const tags = /<(\/?)(text:span|text:section|text:hidden-text)(\s[^>]*?)?(\/?)>/g
+  const attr = (raw: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(raw)?.[1]
+  const open: boolean[] = []
+  let out = ''
+  let from = 0
+  let depth = 0
+  for (const match of xml.matchAll(tags)) {
+    const [whole, closes, name, raw = '', empty] = match
+    if (empty) continue
+    if (closes) {
+      if (open.pop() && --depth === 0) from = match.index + whole.length
+      continue
+    }
+    const hides =
+      name === 'text:span'
+        ? styleOf(attr(raw, 'text:style-name')).hidden
+        : name === 'text:section'
+          ? attr(raw, 'text:display') === 'none'
+          : attr(raw, 'text:is-hidden') === 'true'
+    if (hides && depth++ === 0) out += xml.slice(from, match.index)
+    open.push(hides)
+  }
+  return depth ? out : out + xml.slice(from)
+}
+
+export function readOdtParagraphs(contentXml: string, stylesXml = ''): Paragraph[] {
+  const styleOf = readOdtStyles(stylesXml, contentXml)
+  const shown = dropHidden(elements(contentXml, 'office:text')[0]?.inner ?? contentXml, styleOf)
+  const body = liftOut(shown, {
     after: ['draw:text-box', 'text:note-body'],
     drop: ['office:annotation', 'text:tracked-changes', 'svg:title', 'svg:desc'],
     paragraph: ['text:p', 'text:h'],
   })
   const out: Paragraph[] = []
+  const turnPage = () => {
+    // none before the first words, and never two in a row
+    if (out.length && out.at(-1)!.style !== 'break') out.push({ text: '', style: 'break' })
+  }
 
   // headings and paragraphs are separate elements, so the body is walked in
   // document order rather than element by element, or the headings would all
@@ -51,7 +127,12 @@ export function readOdtParagraphs(contentXml: string): Paragraph[] {
 
   while ((match = ORDER.exec(body))) {
     const [whole, name, rawAttrs = '', selfClosing] = match
-    if (selfClosing === '/') continue
+    const look = styleOf(/\stext:style-name="([^"]*)"/.exec(rawAttrs)?.[1])
+    if (selfClosing === '/') {
+      // an empty paragraph is often there only to turn the page
+      if (look.before || look.after) turnPage()
+      continue
+    }
     if (name.endsWith('list-item')) {
       bullet = !name.startsWith('/')
       continue
@@ -62,8 +143,14 @@ export function readOdtParagraphs(contentXml: string): Paragraph[] {
     if (to === -1) break
     ORDER.lastIndex = to
 
-    const text = plainText(body.slice(from, to)).trim()
-    if (!text) continue
+    const inner = body.slice(from, to)
+    if (look.hidden || /<text:hidden-paragraph\s[^>]*text:is-hidden="true"/.test(inner)) continue
+    if (look.before) turnPage()
+    const text = plainText(inner).trim()
+    if (!text) {
+      if (look.after) turnPage()
+      continue
+    }
 
     if (name === 'text:h') {
       const level = /text:outline-level="(\d+)"/.exec(rawAttrs)?.[1]
@@ -73,8 +160,10 @@ export function readOdtParagraphs(contentXml: string): Paragraph[] {
     }
     // an item has one bullet, however many paragraphs it holds
     bullet = false
+    if (look.after) turnPage()
   }
 
+  if (out.at(-1)?.style === 'break') out.pop()
   return out
 }
 
