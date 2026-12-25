@@ -203,13 +203,17 @@ export async function pageLetters(
       }
       const width = glyph.width * unit * size * s.scale
       const base = s.y + s.rise
+      // the curls above Hindi letters reach past the width the letter has
+      const curls = /[\u0900-\u0903\u093a-\u094f]/.test(glyph.unicode)
+      const over = curls ? 0.16 * em : 0
+      const top = base + (curls ? Math.max(up, 1.25 * em) : up)
       letters.push({
         text: glyph.unicode,
         rect: bounds([
-          at(m, s.x, base + down),
-          at(m, s.x + width, base + down),
-          at(m, s.x, base + up),
-          at(m, s.x + width, base + up),
+          at(m, s.x - over, base + down - over),
+          at(m, s.x + width + over, base + down - over),
+          at(m, s.x - over, top),
+          at(m, s.x + width + over, top),
         ]),
         start: at(m, s.x, base),
         end: at(m, s.x + width, base),
@@ -540,7 +544,7 @@ function annotationText(a: Record<string, unknown>): string {
     .join('\n')
 }
 
-/** A little more than the letters, so soft edges and overhangs are inside too. */
+/** A little more than the letters, so soft edges and overhangs are inside too; large type gets more. */
 const PAD = 1.5
 
 /** Every place on one page that says one of the terms. */
@@ -558,12 +562,15 @@ export async function findOnPage(
   const unsure = new Set<string>()
 
   const seen = (rects: Rect[]): SeenBox[] =>
-    rects.map(([x0, y0, x1, y1]) => ({
-      x: (x0 - PAD) / view.width,
-      y: (y0 - PAD) / view.height,
-      w: (x1 - x0 + PAD * 2) / view.width,
-      h: (y1 - y0 + PAD * 2) / view.height,
-    }))
+    rects.map(([x0, y0, x1, y1]) => {
+      const pad = Math.max(PAD, Math.min(x1 - x0, y1 - y0) * 0.06)
+      return {
+        x: (x0 - pad) / view.width,
+        y: (y0 - pad) / view.height,
+        w: (x1 - x0 + pad * 2) / view.width,
+        h: (y1 - y0 + pad * 2) / view.height,
+      }
+    })
 
   const copied = content.items.map((item) => ('str' in item ? item.str : '')).join(' ')
 

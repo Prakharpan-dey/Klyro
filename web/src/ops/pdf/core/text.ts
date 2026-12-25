@@ -2,6 +2,7 @@ import type { PDFDocumentProxy } from 'pdfjs-dist'
 import type { OutputFile, Progress } from '@/ops/types'
 import { baseName } from '@/ops/names'
 import { closePdf, openPdf } from './pdfjs'
+import { hasHindi } from './shape/letters'
 
 interface TextItemish {
   str?: string
@@ -17,27 +18,40 @@ export async function extractPageText(doc: PDFDocumentProxy, index: number): Pro
   const page = await doc.getPage(index + 1)
   const content = await page.getTextContent()
   let text = ''
-  let lastY: number | null = null
+  /** where the last piece ended */
+  let end: [number, number] | null = null
 
-  for (const item of content.items as TextItemish[]) {
+  for (const item of content.items as (TextItemish & { width?: number })[]) {
     if (typeof item.str !== 'string') continue
-    const y = item.transform?.[5] ?? null
-    // transform[3] carries the vertical scale, which for ordinary text is the font size
-    const size = Math.abs(item.transform?.[3] ?? 0) || 12
-    const jump = lastY !== null && y !== null ? Math.abs(y - lastY) : 0
+    const [a = 1, b = 0, c = 0, d = 0, x = 0, y = 0] = item.transform ?? []
+    // the vertical scale, which for ordinary text is the font size
+    const size = Math.hypot(c, d) || 12
+    // text can run up or down a page that is turned: along its line, and across it
+    const reach = Math.hypot(a, b) || 1
+    const [cos, sin] = [a / reach, b / reach]
+    const [dx, dy] = end ? [x - end[0], y - end[1]] : [0, 0]
+    const gap = dx * cos + dy * sin
+    const jump = item.transform ? Math.abs(dy * cos - dx * sin) : 0
 
     if (jump > size * 2) {
       // a gap of more than two lines reads as a new paragraph
       if (!text.endsWith('\n\n')) text += text.endsWith('\n') ? '\n' : '\n\n'
     } else if (jump > 2) {
       if (!text.endsWith('\n')) text += '\n'
-    } else if (text && !text.endsWith(' ') && !text.endsWith('\n') && item.str) {
+    } else if (
+      text &&
+      !/\s$/.test(text) &&
+      /^\S/.test(item.str) &&
+      // a change of font in the middle of a word leaves no gap
+      (gap > size * 0.07 || gap < -size)
+    ) {
       text += ' '
     }
 
     text += item.str
     if (item.hasEOL && !text.endsWith('\n')) text += '\n'
-    lastY = y
+    const width = item.width ?? 0
+    end = [x + width * cos, y + width * sin]
   }
 
   page.cleanup()
@@ -61,9 +75,42 @@ export async function extractPageItems(doc: PDFDocumentProxy, index: number): Pr
   const page = await doc.getPage(index + 1)
   const content = await page.getTextContent()
   const pieces: TextPiece[] = []
+  // whether the next piece can carry on from the last
+  let joins = false
+  let spaced = false
 
   for (const item of content.items as (TextItemish & { width?: number; height?: number })[]) {
-    if (typeof item.str !== 'string' || !item.str.trim()) continue
+    if (typeof item.str !== 'string') continue
+    if (!item.str.trim()) {
+      // a gap no wider than a space keeps the words around it together
+      if (item.str && (item.width ?? 0) > (item.height || pieces.at(-1)?.height || 10) * 0.32)
+        joins = false
+      else spaced ||= Boolean(item.str)
+      continue
+    }
+    const last = pieces.at(-1)
+    const level = Math.abs(item.transform?.[1] ?? 0) <= 0.01
+    const height = item.height || Math.abs(item.transform?.[3] ?? 0) || 10
+    const x = item.transform?.[4] ?? 0
+    // Hindi beside Latin is often two fonts in one phrase. Anything else is left
+    // apart, as two cells of a table can stand as close as two words
+    if (
+      joins &&
+      last &&
+      (hasHindi(last.str) || hasHindi(item.str)) &&
+      level &&
+      last.angle === undefined &&
+      Math.abs(last.height - height) < height * 0.2 &&
+      Math.abs(last.y - (item.transform?.[5] ?? 0)) < 0.5 &&
+      Math.abs(x - last.x - last.width) < height * (spaced ? 0.32 : 0.07)
+    ) {
+      last.str += (spaced && !last.str.endsWith(' ') ? ' ' : '') + item.str
+      spaced = false
+      last.width = x + (item.width ?? 0) - last.x
+      continue
+    }
+    joins = true
+    spaced = false
     pieces.push({
       str: item.str,
       x: item.transform?.[4] ?? 0,
