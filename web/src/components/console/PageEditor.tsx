@@ -80,7 +80,7 @@ const DEFAULT_SIZE: Record<AddKind, { w: number; h: number }> = {
 
 // the first is what Hindi and the rupee sign are written with in the PDF
 const FAMILIES = {
-  helvetica: '"PDF Hindi", Helvetica, Arial, sans-serif',
+  helvetica: '"PDF Hindi", Arial, Helvetica, sans-serif',
   times: '"PDF Hindi", "Times New Roman", Times, serif',
   courier: '"PDF Hindi", "Courier New", Courier, monospace',
 }

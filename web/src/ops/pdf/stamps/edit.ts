@@ -162,6 +162,18 @@ export function wrapLines(
 
 export const LINE_HEIGHT = 1.2
 
+/**
+ * How far below the top of its line text stands on the screen, in type sizes:
+ * half of the space a line has to spare, and then the font's own height. The
+ * PDF puts it in the same place.
+ */
+const BASELINE: Record<FontFamily, number> = {
+  // Arial, Times New Roman and Courier New: height above and depth below the line
+  helvetica: (LINE_HEIGHT - 0.905 - 0.212) / 2 + 0.905,
+  times: (LINE_HEIGHT - 0.891 - 0.216) / 2 + 0.891,
+  courier: (LINE_HEIGHT - 0.833 - 0.3) / 2 + 0.833,
+}
+
 export async function editPdf(file: File, items: EditItem[]): Promise<OutputFile> {
   const lib = await pdfLib()
   const { degrees, rgb } = lib
@@ -271,11 +283,13 @@ export async function editPdf(file: File, items: EditItem[]): Promise<OutputFile
       const face = await font(item.font, item.bold)
       const text = texts.get(item) ?? ''
       const lines = wrapLines(text, (line) => face.widthOfTextAtSize(line, item.size), spot.width)
-      // the first baseline sits one ascent below the top of the box
-      const ascent = face.heightAtSize(item.size, { descender: false })
       lines.forEach((line, i) => {
         if (!line) return
-        const at = boxPoint(spot, 0, spot.height - ascent - i * item.size * LINE_HEIGHT)
+        const at = boxPoint(
+          spot,
+          0,
+          spot.height - (BASELINE[item.font] + i * LINE_HEIGHT) * item.size,
+        )
         face.draw(page, line, {
           x: at.x,
           y: at.y,
