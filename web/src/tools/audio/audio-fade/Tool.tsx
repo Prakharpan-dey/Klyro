@@ -4,6 +4,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/hooks/useFileJob'
+import { useStaleReset } from '@/hooks/useStaleReset'
 import { fadeAudio } from '@/ops/audio/ops'
 import { durationOf } from '@/ops/audio/types'
 import { AudioPreview } from '../_shared/AudioPreview'
@@ -23,6 +24,8 @@ export default function AudioFadeTool() {
 
   const [fadeIn, setFadeIn] = useState(2)
   const [fadeOut, setFadeOut] = useState(3)
+
+  useStaleReset(job, [fadeIn, fadeOut, output.choice])
 
   const run = () =>
     job.run((progress, signal) =>

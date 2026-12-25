@@ -6,6 +6,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useFileJob } from '@/hooks/useFileJob'
+import { useStaleReset } from '@/hooks/useStaleReset'
 import { trimAudio } from '@/ops/audio/ops'
 import { parseTime } from '@/ops/audio/time'
 import { durationOf, formatStamp } from '@/ops/audio/types'
@@ -82,6 +83,8 @@ export default function AudioTrimTool() {
     el.addEventListener('timeupdate', stop)
     void el.play()
   }
+
+  useStaleReset(job, [start, end, mode, output.choice])
 
   const run = () =>
     job.run((progress, signal) =>

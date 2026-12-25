@@ -6,6 +6,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useFileJob } from '@/hooks/useFileJob'
+import { useStaleReset } from '@/hooks/useStaleReset'
 import { splitAudio } from '@/ops/audio/ops'
 import { cleanCuts, everyCuts, parseTimes } from '@/ops/audio/time'
 import { durationOf, formatStamp } from '@/ops/audio/types'
@@ -32,6 +33,8 @@ export default function AudioSplitTool() {
   const parsed = parseTimes(typed)
   const cuts = mode === 'every' ? everyCuts(duration, every) : cleanCuts(parsed.times, duration)
   const beyond = mode === 'at' ? parsed.times.filter((t) => t >= duration).length : 0
+
+  useStaleReset(job, [cuts, output.choice])
 
   const run = () =>
     job.run((progress, signal) => splitAudio(file, cuts, output.choice, progress, signal))

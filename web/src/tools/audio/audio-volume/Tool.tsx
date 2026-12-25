@@ -6,6 +6,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/hooks/useFileJob'
+import { useStaleReset } from '@/hooks/useStaleReset'
 import { gainToDb, peakOf } from '@/ops/audio/edit'
 import { volumeAudio } from '@/ops/audio/ops'
 import { AudioPreview } from '../_shared/AudioPreview'
@@ -32,6 +33,8 @@ export default function AudioVolumeTool() {
   const after =
     peak === undefined || peak === -Infinity ? undefined : mode === 'gain' ? peak + db : peakDb
   const clips = mode === 'gain' && after !== undefined && after > 0
+
+  useStaleReset(job, [mode, mode === 'gain' ? db : peakDb, output.choice])
 
   const run = () =>
     job.run((progress, signal) =>

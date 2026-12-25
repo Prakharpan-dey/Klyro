@@ -5,6 +5,7 @@ import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/hooks/useFileJob'
+import { useStaleReset } from '@/hooks/useStaleReset'
 import { detectSilence } from '@/ops/audio/edit'
 import { silenceAudio } from '@/ops/audio/ops'
 import { durationOf, formatStamp } from '@/ops/audio/types'
@@ -36,6 +37,8 @@ export default function AudioSilenceTool() {
     const removed = ranges.reduce((n, r) => n + r.end - r.start, 0)
     return { ranges, removed, duration: durationOf(state.pcm) }
   }, [state.pcm, thresholdDb, minSeconds, padSeconds])
+
+  useStaleReset(job, [thresholdDb, minSeconds, padSeconds, output.choice])
 
   const run = () =>
     job.run((progress, signal) =>

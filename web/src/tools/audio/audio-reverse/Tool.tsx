@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { useFileJob } from '@/hooks/useFileJob'
+import { useStaleReset } from '@/hooks/useStaleReset'
 import { reverseAudio } from '@/ops/audio/ops'
 import { AudioPreview } from '../_shared/AudioPreview'
 import { OutputFields } from '../_shared/OutputFields'
@@ -16,6 +17,8 @@ export default function AudioReverseTool() {
   const [pick, setPick] = useState(0)
   const file = files.list[Math.min(pick, files.list.length - 1)]
   const state = useDecodedAudio(file)
+
+  useStaleReset(job, [output.choice])
 
   const run = () =>
     job.run((progress, signal) => reverseAudio(files.list, output.choice, progress, signal))

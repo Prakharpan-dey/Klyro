@@ -5,6 +5,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/hooks/useFileJob'
+import { useStaleReset } from '@/hooks/useStaleReset'
 import { decodeAudio } from '@/ops/audio/decode'
 import { FORMATS } from '@/ops/audio/encode'
 import { mergeAudio, resolveFormat } from '@/ops/audio/ops'
@@ -52,6 +53,8 @@ export default function AudioMergeTool() {
   const ext = files.list[0]
     ? FORMATS[resolveFormat(files.list[0].name, output.format)].extension
     : 'mp3'
+
+  useStaleReset(job, [crossfade, name, output.choice])
 
   const run = () =>
     job.run((progress, signal) =>
