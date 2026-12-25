@@ -1,5 +1,5 @@
 import type { OutputFile, Progress } from '../types'
-import { elements, textRuns, unzipParts, type XmlElement } from './ooxml'
+import { elements, liftOut, textRuns, unzipParts, type XmlElement } from './ooxml'
 import { paragraphsToPdf, type LayoutParams, type Paragraph } from './layout'
 
 /**
@@ -47,25 +47,39 @@ function isListItem(paragraph: XmlElement): boolean {
   return elements(paragraph.inner, 'w:numPr').length > 0
 }
 
+/** The text of a paragraph, cut where a page ends, with a space for each tab and line break and without what is hidden. */
+function textOf(paragraph: XmlElement): string[] {
+  const shown = paragraph.inner.replace(/<w:r(?:\s[^>]*)?>[^]*?<\/w:r>/g, (run) =>
+    /<w:vanish\s*\/>/.test(run.replace(/<w:rPrChange\b[^]*?<\/w:rPrChange>/g, ''))
+      ? ''
+      : run
+          .replace(/<w:br\s[^>]*w:type="page"[^>]*\/>/g, '<w:t>\f</w:t>')
+          .replace(/<w:(?:tab|br|cr)(?:\s[^>]*)?\/>/g, '<w:t> </w:t>')
+          .replace(/<w:noBreakHyphen\s*\/>/g, '<w:t>-</w:t>'),
+  )
+  return textRuns(shown, 'w:t').split('\f')
+}
+
 export function readDocxParagraphs(documentXml: string): Paragraph[] {
-  const body = elements(documentXml, 'w:body')[0]?.inner ?? documentXml
+  const body = liftOut(elements(documentXml, 'w:body')[0]?.inner ?? documentXml, {
+    after: ['w:txbxContent'],
+    // the same text box once more, for programs of long ago
+    drop: ['mc:Fallback', 'w:moveFrom'],
+    paragraph: ['w:p'],
+  })
   const out: Paragraph[] = []
 
   for (const paragraph of elements(body, 'w:p')) {
-    // a page break renders as an empty paragraph carrying <w:br w:type="page">
-    const pageBreak = elements(paragraph.inner, 'w:br').some(
-      (br) => br.attrs['w:type'] === 'page',
-    )
-    const text = textRuns(paragraph.inner, 'w:t').trim()
-
-    if (pageBreak) out.push({ text: '', style: 'break' })
-    if (!text) continue
-
-    out.push({
-      text: isListItem(paragraph) ? `• ${text}` : text,
-      style: styleOf(paragraph),
-      bold: isBold(paragraph),
-      italic: isItalic(paragraph),
+    textOf(paragraph).forEach((part, i) => {
+      if (i) out.push({ text: '', style: 'break' })
+      const text = part.trim()
+      if (!text) return
+      out.push({
+        text: isListItem(paragraph) && !i ? `• ${text}` : text,
+        style: styleOf(paragraph),
+        bold: isBold(paragraph),
+        italic: isItalic(paragraph),
+      })
     })
   }
 

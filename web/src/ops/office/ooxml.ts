@@ -145,4 +145,42 @@ export function plainText(xml: string): string {
   )
 }
 
+/**
+ * Text boxes and notes stand inside the paragraph they hang on, and hold
+ * paragraphs of their own. This puts them after it, so that each paragraph is
+ * whole again; what is in `drop` goes for good.
+ */
+export function liftOut(
+  xml: string,
+  { after, drop, paragraph }: { after: string[]; drop: string[]; paragraph: string[] },
+): string {
+  const names = [...after, ...drop, ...paragraph].join('|')
+  const tags = new RegExp(`<(/?)(${names})(?=[\\s/>])[^>]*?(/?)>`, 'g')
+  const frames = [{ name: '', text: '', later: '' }]
+  let from = 0
+  for (const match of xml.matchAll(tags)) {
+    const [whole, closes, name, empty] = match
+    const top = frames.at(-1)!
+    top.text += xml.slice(from, match.index)
+    from = match.index + whole.length
+    if (paragraph.includes(name)) {
+      top.text += whole
+      if (closes || empty) {
+        top.text += top.later
+        top.later = ''
+      }
+    } else if (empty) continue
+    else if (!closes) frames.push({ name, text: '', later: '' })
+    else if (top.name === name) {
+      frames.pop()
+      if (after.includes(name)) frames.at(-1)!.later += top.text + top.later
+    }
+  }
+  while (frames.length > 1) {
+    const { name, text, later } = frames.pop()!
+    if (after.includes(name)) frames.at(-1)!.later += text + later
+  }
+  return frames[0].text + xml.slice(from) + frames[0].later
+}
+
 export const XML_HEADER = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'

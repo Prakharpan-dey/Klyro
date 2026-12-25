@@ -1,4 +1,4 @@
-import { unescapeXml } from './ooxml'
+import { unescapeHtml } from '../dev/encode/entities'
 import type { Paragraph } from './layout'
 
 /**
@@ -10,98 +10,78 @@ import type { Paragraph } from './layout'
  * the file stays on the machine — handing untrusted markup to the browser's
  * parser invites it to resolve images and stylesheets over the network.
  *
- * Block elements become paragraphs, everything else is discarded. That is the
- * honest limit of converting a page to a PDF without a layout engine.
+ * Block elements become paragraphs, and the rest of the markup is discarded. That is
+ * the honest limit of converting a page to a PDF without a layout engine.
  */
 
-/** Named entities beyond the five XML ones that turn up constantly in HTML. */
-const NAMED: Record<string, string> = {
-  nbsp: ' ',
-  ndash: '–',
-  mdash: '—',
-  hellip: '…',
-  lsquo: '‘',
-  rsquo: '’',
-  ldquo: '“',
-  rdquo: '”',
-  copy: '©',
-  reg: '®',
-  trade: '™',
-  deg: '°',
-  eacute: 'é',
-  egrave: 'è',
-  uuml: 'ü',
-  ouml: 'ö',
-  auml: 'ä',
-  ccedil: 'ç',
-  pound: '£',
-  euro: '€',
-  middot: '·',
-  bull: '•',
-  times: '×',
-}
+export const decodeHtml = (text: string): string =>
+  unescapeHtml(text).text.replaceAll('\u00a0', ' ')
 
-export function decodeHtml(text: string): string {
-  return unescapeXml(text).replace(/&([a-zA-Z]+);/g, (whole, name: string) => NAMED[name] ?? whole)
-}
-
-const BLOCK = 'h1|h2|h3|h4|h5|h6|p|li|blockquote|pre|figcaption|dt|dd|td|th'
-
-function styleFor(tag: string): Paragraph['style'] {
-  if (tag === 'h1') return 'h1'
-  if (tag === 'h2') return 'h2'
-  if (/^h[3-6]$/.test(tag)) return 'h3'
-  if (tag === 'blockquote') return 'quote'
-  if (tag === 'pre') return 'code'
-  return 'body'
-}
-
-/** Whitespace collapses in HTML; a preformatted block is the one place it does not. */
-function clean(text: string, keepSpacing: boolean): string {
-  // tags first, entities second: decoding first would turn a written-out
-  // `&lt;b&gt;` into something the tag stripper then eats
-  const words = text.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, ' ')
-  const decoded = decodeHtml(words)
-  return keepSpacing ? decoded.trim() : decoded.replace(/\s+/g, ' ').trim()
+/** What starts on a line of its own. Anything else, such as <b>, may stand inside a word. */
+const BLOCKS = new Set(
+  `address article aside blockquote body caption center dd details dialog div dl dt fieldset
+   figcaption figure footer form h1 h2 h3 h4 h5 h6 header hr legend li main nav ol option p pre
+   section summary table tbody td tfoot th thead tr ul`.split(/\s+/),
+)
+const LOOSE = new Set(['li', 'dt', 'dd', 'tr', 'td', 'th', 'option'])
+/** A tag; a > in a quoted value does not end it, and a < before a space starts none. */
+const TAG = /(<[/!?]?[a-z](?:[^<>"'=]|=\s*"[^"]*"|=\s*'[^']*'|=(?!\s*(?:"[^"]*"|'[^']*'))|["'])*>)/i
+const STYLES: Record<string, Paragraph['style']> = {
+  h1: 'h1',
+  h2: 'h2',
+  h3: 'h3',
+  h4: 'h3',
+  h5: 'h3',
+  h6: 'h3',
+  blockquote: 'quote',
+  pre: 'code',
 }
 
 export function htmlToParagraphs(html: string): Paragraph[] {
   // scripts, styles and comments carry no reading matter, and their contents
   // would otherwise be stripped of tags and printed as text
   const body = html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<script\b[\s\S]*?<\/script>/gi, '')
-    .replace(/<style\b[\s\S]*?<\/style>/gi, '')
-    .replace(/<head\b[\s\S]*?<\/head>/gi, '')
+    .replace(/<!--[^]*?-->/g, '')
+    .replace(/<(script|style|head|title|svg|template|noscript|iframe)\b[^>]*\/>/gi, '')
+    .replace(/<(script|style|head|title|svg|template|noscript|iframe)\b[^]*?<\/\1>/gi, '')
 
   const out: Paragraph[] = []
-  const open = new RegExp(`<(${BLOCK})(\\s[^>]*)?>`, 'gi')
-  let match: RegExpExecArray | null
+  const open: string[] = []
+  let text = ''
+  let bullet = false
 
-  while ((match = open.exec(body))) {
-    const tag = match[1].toLowerCase()
-    const from = match.index + match[0].length
-    const close = body.toLowerCase().indexOf(`</${tag}>`, from)
-    const to = close === -1 ? body.length : close
-
-    const inner = body.slice(from, to)
-    // A list item or a quote keeps its own styling even when the text sits in a
-    // paragraph inside it, so the whole element is taken and the scan resumes
-    // past it. Everywhere else a nested block is left to be reached on its own,
-    // and only the text before it is taken, or it would print twice.
-    const whole = tag === 'li' || tag === 'blockquote' || tag === 'pre'
-    if (whole) open.lastIndex = to
-
-    const nested = whole ? null : new RegExp(`<(${BLOCK})(\\s[^>]*)?>`, 'i').exec(inner)
-    const text = clean(nested ? inner.slice(0, nested.index) : inner, tag === 'pre')
-    if (!text) continue
-
-    out.push({
-      text: tag === 'li' ? `• ${text}` : text,
-      style: styleFor(tag),
-    })
+  const flush = () => {
+    // tags are gone by now and entities come second: decoding first would turn a
+    // written-out `&lt;b&gt;` into something taken for a tag
+    const decoded = decodeHtml(text)
+    text = ''
+    const kept = open.includes('pre') ? decoded.trim() : decoded.replace(/\s+/g, ' ').trim()
+    if (!kept) return
+    const styled = open.findLast((tag) => Object.hasOwn(STYLES, tag))
+    out.push({ text: bullet ? `• ${kept}` : kept, style: styled ? STYLES[styled] : 'body' })
+    bullet = false
   }
 
+  // every other piece is a tag
+  body.split(TAG).forEach((piece, i) => {
+    if (i % 2 === 0) {
+      text += piece
+      return
+    }
+    const [, closes, given] = /^<(\/?)([a-z][\w:-]*)/i.exec(piece) ?? []
+    const tag = given?.toLowerCase()
+    if (tag === 'br') text += ' '
+    if (!tag || !BLOCKS.has(tag)) return
+    flush()
+    // people leave these open, and the next one ends them
+    if (!closes && (open.at(-1) === 'p' || (open.at(-1) === tag && LOOSE.has(tag)))) open.pop()
+    if (closes) {
+      const at = open.lastIndexOf(tag)
+      if (at >= 0) open.length = at
+    } else if (tag !== 'hr' && !piece.endsWith('/>')) open.push(tag)
+    if (tag === 'li') bullet = !closes
+  })
+  flush()
   return out
 }
 

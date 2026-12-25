@@ -1,4 +1,4 @@
-import { elements, plainText, unzipParts } from './ooxml'
+import { elements, liftOut, plainText, unzipParts } from './ooxml'
 import type { Paragraph } from './layout'
 import type { CellValue, Sheet } from './xlsx'
 
@@ -35,24 +35,31 @@ function headingStyle(level: string | undefined): Paragraph['style'] {
 }
 
 export function readOdtParagraphs(contentXml: string): Paragraph[] {
-  const body = elements(contentXml, 'office:text')[0]?.inner ?? contentXml
+  const body = liftOut(elements(contentXml, 'office:text')[0]?.inner ?? contentXml, {
+    after: ['draw:text-box', 'text:note-body'],
+    drop: ['office:annotation', 'text:tracked-changes', 'svg:title', 'svg:desc'],
+    paragraph: ['text:p', 'text:h'],
+  })
   const out: Paragraph[] = []
 
   // headings and paragraphs are separate elements, so the body is walked in
   // document order rather than element by element, or the headings would all
   // end up bunched at the top
-  const ORDER = /<(text:h|text:p|text:list-item)(\s[^>]*?)?(\/?)>/g
+  const ORDER = /<(\/?text:list-item|text:h|text:p)(\s[^>]*?)?(\/?)>/g
   let match: RegExpExecArray | null
+  let bullet = false
 
   while ((match = ORDER.exec(body))) {
     const [whole, name, rawAttrs = '', selfClosing] = match
     if (selfClosing === '/') continue
+    if (name.endsWith('list-item')) {
+      bullet = !name.startsWith('/')
+      continue
+    }
 
     const from = match.index + whole.length
     const to = body.indexOf(`</${name}>`, from)
     if (to === -1) break
-    // skip past the element: a list item holds paragraphs, and matching those
-    // again would print every bullet twice
     ORDER.lastIndex = to
 
     const text = plainText(body.slice(from, to)).trim()
@@ -61,11 +68,11 @@ export function readOdtParagraphs(contentXml: string): Paragraph[] {
     if (name === 'text:h') {
       const level = /text:outline-level="(\d+)"/.exec(rawAttrs)?.[1]
       out.push({ text, style: headingStyle(level) })
-    } else if (name === 'text:list-item') {
-      out.push({ text: `• ${text}`, style: 'body' })
     } else {
-      out.push({ text, style: 'body' })
+      out.push({ text: bullet ? `• ${text}` : text, style: 'body' })
     }
+    // an item has one bullet, however many paragraphs it holds
+    bullet = false
   }
 
   return out
@@ -94,8 +101,9 @@ function trimRow(row: CellValue[]): CellValue[] {
 
 export function readOdsSheets(contentXml: string): Sheet[] {
   const sheets: Sheet[] = []
+  const content = liftOut(contentXml, { after: [], drop: ['office:annotation'], paragraph: [] })
 
-  for (const table of elements(contentXml, 'table:table')) {
+  for (const table of elements(content, 'table:table')) {
     const rows: CellValue[][] = []
 
     for (const row of elements(table.inner, 'table:table-row')) {
