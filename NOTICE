@@ -28,6 +28,9 @@ Klyro bundles or builds on the following, under their own licences:
   mediabunny              MPL-2.0
   node-forge              BSD-3-Clause
   JSZip                   MIT
+  KaTeX                   MIT
+  HarfBuzz (harfbuzzjs)   MIT
+  Noto Sans Devanagari    OFL-1.1, Copyright 2022 The Noto Project Authors
   yaml                    ISC
   @cfworker/json-schema   MIT
   prettier                MIT
