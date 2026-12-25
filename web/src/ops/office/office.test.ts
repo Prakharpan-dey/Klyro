@@ -1,7 +1,7 @@
 import { PDFDocument } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
 import { buildDocument, joinWrapped, type PdfToDocxParams } from './docx'
-import { cellToText, clip, columnWidths, excelToPdf } from './excelToPdf'
+import { cellToText, clip, columnPages, columnWidths, excelToPdf } from './excelToPdf'
 import { elements, escapeXml, textRuns, unescapeXml } from './ooxml'
 import { columnStarts, groupRows, tableFromItems, toCell } from './pdfToXlsx'
 import { columnIndex, columnName, readWorkbook, writeWorkbook, type Sheet } from './xlsx'
@@ -226,6 +226,18 @@ describe('table layout helpers', () => {
     expect(widths[0]).toBeCloseTo(font.widthOfTextAtSize('259.5', 14) + 8)
     expect(widths[1]).toBeCloseTo(font.widthOfTextAtSize('391', 14) + 8)
     expect(widths.reduce((sum, w) => sum + w, 0)).toBeCloseTo(200)
+  })
+
+  it('puts columns that do not fit on further pages, each of them once', () => {
+    expect(columnPages([50, 60, 70], 10, 400)).toEqual([[0, 3]])
+    // a wide column can be clipped, down to a few letters
+    expect(columnPages([900, 900, 900], 10, 110)).toEqual([[0, 3]])
+    const pages = columnPages(new Array(30).fill(80), 14, 425)
+    expect(pages.length).toBeGreaterThan(2)
+    expect(
+      pages.flatMap(([from, to]) => Array.from({ length: to - from }, (_, i) => from + i)),
+    ).toEqual(Array.from({ length: 30 }, (_, i) => i))
+    expect(columnPages([900], 72, 10)).toEqual([[0, 1]])
   })
 
   it('leaves text whole in a column sized to it', async () => {

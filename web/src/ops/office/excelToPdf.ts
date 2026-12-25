@@ -34,6 +34,57 @@ export function cellToText(value: CellValue): string {
   return value
 }
 
+/** The width of each column's widest cell. */
+export function naturalWidths(
+  rows: string[][],
+  font: Pick<Face, 'widthOfTextAtSize'>,
+  size: number,
+  padding: number,
+): number[] {
+  const count = rows.reduce((most, row) => Math.max(most, row.length), 0)
+  const natural = new Array<number>(count).fill(0)
+  for (const row of rows) {
+    row.forEach((cell, i) => {
+      const width = font.widthOfTextAtSize(cell.slice(0, 120), size) + padding * 2
+      if (width > natural[i]) natural[i] = width
+    })
+  }
+  return natural
+}
+
+/** The least a column can do with, in type sizes: a few letters and the space around them. */
+const LEAST = 3.4
+/** What it gets at most once there are further pages anyway, so that it can be read. */
+const ROOMY = 14
+
+/**
+ * Which columns go on one page, as first and one past the last. When there are
+ * more than the page has room for, the rest go on over further pages; squeezed
+ * together, they would be printed on top of each other.
+ */
+export function columnPages(
+  natural: number[],
+  size: number,
+  available: number,
+): [number, number][] {
+  const squeezed = natural.reduce((sum, width) => sum + Math.min(width, size * LEAST), 0)
+  if (squeezed <= available) return [[0, natural.length]]
+  const pages: [number, number][] = []
+  let from = 0
+  let used = 0
+  natural.forEach((width, i) => {
+    const wanted = Math.min(width, size * ROOMY)
+    if (i > from && used + wanted > available) {
+      pages.push([from, i])
+      from = i
+      used = 0
+    }
+    used += wanted
+  })
+  pages.push([from, natural.length])
+  return pages
+}
+
 /** Column widths from the widest cell in each column, then squeezed to fit the page. */
 export function columnWidths(
   rows: string[][],
@@ -42,16 +93,9 @@ export function columnWidths(
   available: number,
   padding: number,
 ): number[] {
-  const count = rows.reduce((most, row) => Math.max(most, row.length), 0)
+  const natural = naturalWidths(rows, font, size, padding)
+  const count = natural.length
   if (!count) return []
-
-  const natural = new Array<number>(count).fill(0)
-  for (const row of rows) {
-    row.forEach((cell, i) => {
-      const width = font.widthOfTextAtSize(cell.slice(0, 120), size) + padding * 2
-      if (width > natural[i]) natural[i] = width
-    })
-  }
 
   const total = natural.reduce((sum, width) => sum + width, 0)
   if (total <= available) return natural
@@ -197,14 +241,13 @@ export async function sheetsToPdf(
     // with a header the columns are measured in bold, whatever is in them
     bold: tables.map(({ title, rows }) => `${title}\n${heads ? all(rows) : ''}`).join('\n'),
   })
-  // Hindi has signs below the letters, which the line under a row would cut through
-  const lift = tables.some(({ rows }) => rows.some((row) => row.some(hasHindi)))
-    ? params.size * 0.14
-    : 0
+  // text stands in the middle of its row, clear of the line below: Hindi has signs there
+  const lift = params.size * 0.14
   const font = faces.of(await embedFont(doc, params.family, false))
   const bold = faces.of(await embedFont(doc, params.family, true), true)
 
   let pageCount = 0
+  let continued = false
 
   const drawSheet = ({ title, rows }: { title: string; rows: string[][] }) => {
     if (!rows.length) rows.push([''])
@@ -223,6 +266,7 @@ export async function sheetsToPdf(
     let page = doc.addPage(pageSize)
     pageCount++
     let y = pageSize[1] - margin
+    let opens = true
 
     const drawRow = (cells: string[], useBold: boolean) => {
       let x = margin
@@ -239,8 +283,8 @@ export async function sheetsToPdf(
         }
         if (params.gridLines && width) {
           page.drawLine({
-            start: { x, y: y + lineHeight - params.size * 1.2 },
-            end: { x, y: y - lineHeight + params.size * 1.2 },
+            start: { x, y: y + params.size * 0.4 },
+            end: { x, y: y - lineHeight + params.size * 0.4 },
             thickness: 0.4,
             color: rule,
           })
@@ -248,19 +292,23 @@ export async function sheetsToPdf(
         x += width
       })
       if (params.gridLines) {
-        // close the row off on the right, then rule underneath it
+        // close the row off on the right, then rule underneath it, and above
+        // it when it is the first on its page
         page.drawLine({
-          start: { x, y: y + lineHeight - params.size * 1.2 },
-          end: { x, y: y - lineHeight + params.size * 1.2 },
-          thickness: 0.4,
-          color: rule,
-        })
-        page.drawLine({
-          start: { x: margin, y: y - lineHeight + params.size * 0.4 },
+          start: { x, y: y + params.size * 0.4 },
           end: { x, y: y - lineHeight + params.size * 0.4 },
           thickness: 0.4,
           color: rule,
         })
+        for (const level of opens ? [y, y - lineHeight] : [y - lineHeight]) {
+          page.drawLine({
+            start: { x: margin, y: level + params.size * 0.4 },
+            end: { x, y: level + params.size * 0.4 },
+            thickness: 0.4,
+            color: rule,
+          })
+        }
+        opens = false
       }
       y -= lineHeight
     }
@@ -281,6 +329,7 @@ export async function sheetsToPdf(
         page = doc.addPage(pageSize)
         pageCount++
         y = pageSize[1] - margin
+        opens = true
         if (header) drawRow(header, true)
       }
       drawRow(row, false)
@@ -289,7 +338,20 @@ export async function sheetsToPdf(
 
   sheets.forEach((sheet, index) => {
     onProgress?.(index, sheets.length, `Drawing ${sheet.name}`)
-    drawSheet(tables[index])
+    const { title, rows } = tables[index]
+    const natural = naturalWidths(rows, params.headerRow ? bold : font, params.size, padding)
+    const parts = columnPages(natural, params.size, available)
+    if (parts.length > 1) continued = true
+    for (const [from, to] of parts) {
+      drawSheet(
+        parts.length > 1
+          ? {
+              title: `${title} (columns ${from + 1} to ${to})`.trim(),
+              rows: rows.map((row) => row.slice(from, to)),
+            }
+          : { title, rows },
+      )
+    }
   })
   faces.finish()
 
@@ -298,6 +360,13 @@ export async function sheetsToPdf(
     sourceName: source.name,
     sourceSize: source.size,
     note: `${sheets.length} sheet${sheets.length === 1 ? '' : 's'} · ${pageCount} pp`,
-    warning: leftOut(lost),
+    warning:
+      [
+        leftOut(lost),
+        continued &&
+          'There are more columns than fit across a page, so they go on over the pages after it. Smaller type or a page on its side holds more.',
+      ]
+        .filter(Boolean)
+        .join(' ') || undefined,
   }
 }

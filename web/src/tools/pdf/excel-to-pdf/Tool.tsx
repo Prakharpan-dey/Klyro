@@ -31,7 +31,7 @@ export default function ExcelToPdfTool() {
           <SheetFields sheet={sheet} />
           <p className="font-sans text-[12px] leading-relaxed text-faint">
             Every sheet starts on a new page. Columns too wide for the paper are trimmed with an
-            ellipsis, so nothing silently runs off the edge.
+            ellipsis, and columns beyond the edge go on over the next pages.
           </p>
         </>
       }
