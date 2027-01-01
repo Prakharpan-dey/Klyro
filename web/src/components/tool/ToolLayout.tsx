@@ -99,6 +99,16 @@ export function ToolLayout({
   const elapsed = job.startedAt && now ? now - job.startedAt : 0
   const remaining = single && job.done > 0.03 ? (elapsed * (1 - job.done)) / job.done : 0
 
+  // STOP goes away with the run, and would leave the keyboard at the top of the page
+  const runButton = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!running) return
+    const button = runButton.current
+    return () => {
+      if (document.activeElement === document.body) button?.focus({ preventScroll: true })
+    }
+  }, [running])
+
   return (
     <div className="flex flex-col gap-3.5">
       <ToolHeader meta={meta} />
@@ -113,7 +123,7 @@ export function ToolLayout({
                 <button
                   type="button"
                   onClick={files.clear}
-                  className="text-local hover:text-foreground"
+                  className="reach text-local hover:text-foreground"
                 >
                   {files.files.length} staged · {formatBytes(totalSize)} · clear
                 </button>
@@ -185,8 +195,10 @@ export function ToolLayout({
               <div className="font-sans text-[12.5px] leading-relaxed text-local">{footnote}</div>
             )}
             <Button
+              ref={runButton}
               onClick={onRun}
-              disabled={running || (asks && needsFiles && !files.files.length) || !canRun}
+              busy={running}
+              disabled={(asks && needsFiles && !files.files.length) || !canRun}
               className="h-auto py-3 text-[12px] font-semibold tracking-[0.09em]"
             >
               {running ? 'RUNNING…' : runLabel}

@@ -304,7 +304,8 @@ export default function VoiceRecorderTool() {
             </div>
             <Button
               onClick={save}
-              disabled={!take || recording || job.status === 'running' || end - start < 0.1}
+              busy={job.status === 'running'}
+              disabled={!take || recording || end - start < 0.1}
               className="h-auto py-3 text-[12px] font-semibold tracking-[0.09em]"
             >
               {job.status === 'running' ? 'RUNNING…' : 'SAVE'}

@@ -185,7 +185,7 @@ export default function BatchRenameTool() {
               setFiles([])
               setCut(false)
             }}
-            className="text-local hover:text-foreground"
+            className="reach text-local hover:text-foreground"
           >
             {plural(files.length, 'file')} · {formatBytes(total)} · clear
           </button>
@@ -238,7 +238,8 @@ export default function BatchRenameTool() {
           {job.status === 'error' && <Problem>{job.error}</Problem>}
           <Button
             onClick={() => void save()}
-            disabled={job.status === 'running' || tooBig}
+            busy={job.status === 'running'}
+            disabled={tooBig}
             className="mt-3.5 tracking-[0.12em]"
           >
             {job.status === 'running' ? `PACKING… ${Math.round(job.done * 100)}%` : 'SAVE AS A ZIP'}

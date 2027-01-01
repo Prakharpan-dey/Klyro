@@ -56,6 +56,7 @@ export function ResultList({ results, zipName, compareSizes = true }: ResultList
               <Button
                 variant="outline"
                 size="sm"
+                aria-label={`Save ${r.file.name}`}
                 onClick={() => saveFile(r.file, r.file.name)}
                 className="tracking-[0.1em]"
               >

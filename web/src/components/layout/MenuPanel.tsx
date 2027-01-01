@@ -19,6 +19,8 @@ export function MenuPanel({ open, onClose }: { open: boolean; onClose: () => voi
             event.preventDefault()
             // the palette may have taken over, and then the focus is its own
             if (document.querySelector('[data-state=open] [cmdk-input]')) return
+            // nor is it wanted back once a tool was chosen and its headline has it
+            if (document.activeElement?.matches('main h1')) return
             document.querySelector<HTMLElement>('[data-open-tools]')?.focus()
           }}
           // Esc empties the search first; the menu itself does that

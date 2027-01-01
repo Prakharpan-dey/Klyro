@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router'
+import { useHeadingFocus } from '@/hooks/useHeadingFocus'
 import { CommandPalette } from './CommandPalette'
 import { MenuPanel } from './MenuPanel'
 import { StatusBar } from './StatusBar'
@@ -51,6 +52,7 @@ export function AppShell() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
+  useHeadingFocus(pathname)
 
   // /tools/pdf-merge/ and /tools/pdf-merge are one page, and the menu and search engines know the second
   const plain = pathname.replace(/\/{2,}/g, '/').replace(/(.)\/$/, '$1')

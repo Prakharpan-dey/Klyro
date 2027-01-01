@@ -376,7 +376,8 @@ export default function ToneGeneratorTool() {
             key={format}
             variant="outline"
             size="sm"
-            disabled={!ready || job.status === 'running'}
+            busy={job.status === 'running'}
+            disabled={!ready}
             onClick={() => void save(format)}
             className="tracking-[0.1em]"
           >
