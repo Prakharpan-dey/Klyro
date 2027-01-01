@@ -32,15 +32,8 @@ function LogoMark() {
 
 export function Logo({ to = '/console' }: { to?: string }) {
   return (
-    <Link
-      to={to}
-      className="flex items-center gap-[13px] py-1.5 text-foreground hover:text-foreground"
-    >
+    <Link to={to} className="flex items-center py-1.5 text-foreground hover:text-foreground">
       <LogoMark />
-      {/* decorative, and the first thing to go: the nav needs the room below lg */}
-      <span className="hidden text-[12px] leading-none tracking-[0.02em] whitespace-nowrap text-dim lg:inline">
-        FILE APPARATUS · v{__APP_VERSION__}
-      </span>
     </Link>
   )
 }

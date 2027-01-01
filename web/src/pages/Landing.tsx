@@ -3,6 +3,7 @@ import { PAGE_SEO } from '@/lib/seo'
 import { useDocumentMeta } from '@/hooks/useDocumentMeta'
 import { CoffeeIcon } from '@phosphor-icons/react'
 import { Dropzone } from '@/components/console/Dropzone'
+import { Tagline } from '@/components/layout/StatusBar'
 import { Logo } from '@/components/layout/TopBar'
 import { useTelemetry } from '@/hooks/useTelemetry'
 import { useWorkspace } from '@/workspace/useWorkspace'
@@ -333,6 +334,7 @@ export function Landing() {
             <span className="size-[7px] bg-local" aria-hidden />
             <span>Egress · 0 B file data · all processing local</span>
           </div>
+          <Tagline />
           <div className="-mr-2 flex items-center text-dim">
             <Link
               to="/privacy"
