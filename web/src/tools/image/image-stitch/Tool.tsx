@@ -228,7 +228,7 @@ export default function ImageStitchTool() {
                 type="color"
                 value={background}
                 onChange={(e) => setBackground(e.target.value)}
-                className="h-9 w-full cursor-pointer border border-line bg-transparent"
+                className="h-9 w-full cursor-pointer border border-input bg-transparent"
               />
             </Field>
           )}

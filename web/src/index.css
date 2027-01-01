@@ -32,6 +32,8 @@
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
+  /* an outline needs more contrast than the tint inside it */
+  --border-color-input: var(--line-strong);
   --color-ring: var(--ring);
 
   /* console palette */
@@ -139,6 +141,10 @@
   ::-webkit-scrollbar-corner {
     background: var(--well);
   }
+  /* a page's headline is given the keyboard, and is nothing to press */
+  h1[tabindex='-1'] {
+    outline: none;
+  }
   a {
     @apply text-primary transition-colors hover:text-primary-hover;
   }
@@ -178,6 +184,24 @@
   }
 }
 
+@layer components {
+  /* small to look at, and as large as a fingertip to press */
+  .reach {
+    @apply relative;
+  }
+  @media (pointer: coarse) {
+    .reach::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: 44px;
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
 @layer utilities {
   /* uppercase mono label used on panel headers and readouts */
   .label {
@@ -201,5 +225,34 @@
       rgb(77 184 255 / 0.22) 0 3px,
       transparent 3px 7px
     );
+  }
+}
+
+/*
+ * A fingertip needs 44px, and an iPhone zooms the page into a box whose text is
+ * under 16px. Outside the layers, so that it wins over the size each control
+ * gives itself; a mouse sees none of this.
+ */
+@media (pointer: coarse) {
+  .tap,
+  select,
+  input[type='color'],
+  label:has(> input[type='checkbox']),
+  [data-slot='button'],
+  [data-slot='input'],
+  [data-slot='input-group'],
+  [data-slot='input-group-control'],
+  [data-slot='tabs-trigger'],
+  [data-slot='toggle-group-item'] {
+    min-height: 44px;
+  }
+  .tap,
+  [data-slot='button'] {
+    min-width: 44px;
+  }
+  select,
+  textarea,
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']) {
+    font-size: 16px;
   }
 }

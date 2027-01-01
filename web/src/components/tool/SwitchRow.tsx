@@ -13,7 +13,7 @@ export function SwitchRow({
   onChange: (checked: boolean) => void
 }) {
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-3 pointer-coarse:min-h-11">
       <Label htmlFor={id} className="font-sans text-[13px] text-soft">
         {label}
       </Label>

@@ -87,7 +87,7 @@ export default function CompressPdfTool() {
                     key={kb}
                     type="button"
                     onClick={() => setTargetKB(String(kb))}
-                    className="border border-line px-2 py-1 text-[12px] tracking-[0.02em] text-soft hover:border-primary hover:text-foreground"
+                    className="tap border border-line px-2 py-1 text-[12px] tracking-[0.02em] text-soft hover:border-primary hover:text-foreground"
                   >
                     {kb} KB
                   </button>

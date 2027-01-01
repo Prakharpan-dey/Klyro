@@ -32,7 +32,7 @@ function LogoMark() {
 
 export function Logo({ to = '/console' }: { to?: string }) {
   return (
-    <Link to={to} className="flex items-center py-1.5 text-foreground hover:text-foreground">
+    <Link to={to} className="tap flex items-center py-1.5 text-foreground hover:text-foreground">
       <LogoMark />
     </Link>
   )
@@ -40,7 +40,7 @@ export function Logo({ to = '/console' }: { to?: string }) {
 
 /* 11px type leaves a 11px box, so the padding is what carries these to the 24px
    minimum target size rather than the text. */
-const hit = 'inline-flex items-center px-1.5 py-[7px]'
+const hit = 'tap inline-flex items-center px-1.5 py-[7px]'
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   cn(hit, 'text-faint hover:text-foreground', isActive && 'text-foreground')

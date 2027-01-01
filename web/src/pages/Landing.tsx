@@ -146,13 +146,13 @@ export function Landing() {
           <nav className="flex items-center gap-2 text-[12px] leading-none tracking-[0.04em]">
             <Link
               to="/privacy"
-              className="inline-flex items-center px-2 py-[7px] text-faint hover:text-foreground"
+              className="tap inline-flex items-center px-2 py-[7px] text-faint hover:text-foreground"
             >
               PRIVACY
             </Link>
             <Link
               to="/console"
-              className="inline-flex items-center border border-primary px-3 py-2.5 text-primary-hover transition-colors hover:bg-primary/12"
+              className="tap inline-flex items-center border border-primary px-3 py-2.5 text-primary-hover transition-colors hover:bg-primary/12"
             >
               ALL TOOLS →
             </Link>
@@ -338,14 +338,14 @@ export function Landing() {
           <div className="-mr-2 flex items-center text-dim">
             <Link
               to="/privacy"
-              className="inline-flex items-center px-2 py-[7px] text-dim hover:text-foreground"
+              className="tap inline-flex items-center px-2 py-[7px] text-dim hover:text-foreground"
             >
               Privacy
             </Link>
             {/* the support card sits directly above this: one ask is enough */}
             <Link
               to="/console"
-              className="inline-flex items-center px-2 py-[7px] text-dim hover:text-foreground"
+              className="tap inline-flex items-center px-2 py-[7px] text-dim hover:text-foreground"
             >
               All tools
             </Link>

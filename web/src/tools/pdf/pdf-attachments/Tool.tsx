@@ -206,7 +206,7 @@ export default function AttachmentsTool() {
                 disabled={busy}
                 aria-label={`Do not add ${newNames[i]}`}
                 onClick={() => change({ add: add.filter((_, k) => k !== i) })}
-                className="p-1.5 text-faint hover:text-foreground"
+                className="reach p-1.5 text-dim hover:text-foreground"
               >
                 <XIcon className="size-3.5" />
               </button>

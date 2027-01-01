@@ -258,7 +258,7 @@ export default function CsvColumnsTool() {
                         onClick={() =>
                           setEdited([...plan, { ...asIs(name), name: free(name, plan) }])
                         }
-                        className="max-w-56 truncate border border-line-soft px-2.5 py-1.5 font-sans text-[12px] text-dim outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+                        className="tap max-w-56 truncate border border-line-soft px-2.5 py-1.5 font-sans text-[12px] text-dim outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
                       >
                         {name}
                       </button>

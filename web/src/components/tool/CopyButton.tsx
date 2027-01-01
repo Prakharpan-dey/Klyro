@@ -28,7 +28,7 @@ export function CopyButton({
       onClick={copy}
       aria-label={children ? undefined : `Copy ${label}`}
       className={cn(
-        'whitespace-nowrap inline-flex shrink-0 items-center gap-1.5 p-1 text-dim hover:text-foreground',
+        'tap whitespace-nowrap inline-flex shrink-0 items-center justify-center gap-1.5 p-1 text-dim hover:text-foreground',
         className,
       )}
     >

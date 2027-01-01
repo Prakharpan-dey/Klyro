@@ -62,7 +62,7 @@ function ColorField({
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
-        className="h-9 w-full cursor-pointer border border-line bg-transparent disabled:opacity-40"
+        className="h-9 w-full cursor-pointer border border-input bg-transparent disabled:opacity-40"
       />
     </Field>
   )

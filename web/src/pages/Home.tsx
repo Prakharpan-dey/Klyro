@@ -52,7 +52,7 @@ function ToolTile({ tool }: { tool: ToolMeta }) {
 function SectionChips({ current }: { current?: Section }) {
   const chip = (active: boolean) =>
     cn(
-      'readout border px-2.5 py-1.5 transition-colors',
+      'tap inline-flex items-center readout border px-2.5 py-1.5 transition-colors',
       active
         ? 'border-primary bg-primary/12 text-foreground'
         : 'border-line-soft text-dim hover:border-line-strong hover:text-foreground',
@@ -137,7 +137,7 @@ function DirectoryPanel({ section }: { section?: Section }) {
           <button
             type="button"
             onClick={() => setShowAll((all) => !all)}
-            className="text-primary underline-offset-2 hover:underline"
+            className="reach text-primary underline-offset-2 hover:underline"
           >
             {narrowed ? 'show all' : 'only ones that fit'}
           </button>
@@ -150,7 +150,7 @@ function DirectoryPanel({ section }: { section?: Section }) {
             <section key={s.id} aria-label={s.label} className="flex flex-col gap-5">
               {!section && (
                 <h2 className="flex items-baseline gap-2 border-b border-line-soft pb-2 font-sans text-[17px] font-medium tracking-[-0.01em] text-foreground">
-                  <Link to={`/tools/section/${s.id}`} className="hover:text-primary">
+                  <Link to={`/tools/section/${s.id}`} className="reach hover:text-primary">
                     {s.label}
                   </Link>
                   <span className="readout text-faint">
@@ -193,7 +193,7 @@ function IntakePanel() {
       className="flex flex-col"
       meta={
         files.length ? (
-          <button type="button" onClick={clear} className="text-local hover:text-foreground">
+          <button type="button" onClick={clear} className="reach text-local hover:text-foreground">
             {files.length} staged · clear
           </button>
         ) : (

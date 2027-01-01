@@ -204,7 +204,11 @@ export default function ColorPickerTool() {
           label="A · Picture"
           meta={
             file ? (
-              <button type="button" onClick={close} className="text-local hover:text-foreground">
+              <button
+                type="button"
+                onClick={close}
+                className="reach text-local hover:text-foreground"
+              >
                 {file.name} · {formatBytes(file.size)} · close
               </button>
             ) : (

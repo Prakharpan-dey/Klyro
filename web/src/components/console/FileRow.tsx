@@ -39,7 +39,7 @@ export function FileRow({ file, detail, onRemove, className }: FileRowProps) {
   return (
     <div
       className={cn(
-        'group flex items-center gap-[11px] border border-line-soft bg-well px-2.5 py-[9px]',
+        'flex items-center gap-[11px] border border-line-soft bg-well px-2.5 py-[9px]',
         className,
       )}
     >
@@ -60,7 +60,7 @@ export function FileRow({ file, detail, onRemove, className }: FileRowProps) {
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${file.name}`}
-          className="p-1 text-faint opacity-60 transition hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
+          className="reach p-1.5 text-dim transition-colors hover:text-foreground"
         >
           <XIcon className="size-3.5" />
         </button>

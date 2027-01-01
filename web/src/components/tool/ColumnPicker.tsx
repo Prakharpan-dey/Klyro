@@ -36,7 +36,7 @@ export function ColumnPicker({
                 aria-pressed={on}
                 onClick={() => toggle(name)}
                 className={cn(
-                  'max-w-56 truncate border px-2.5 py-1.5 font-sans text-[12px] outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  'tap max-w-56 truncate border px-2.5 py-1.5 font-sans text-[12px] outline-none focus-visible:ring-1 focus-visible:ring-ring',
                   on
                     ? 'border-primary bg-primary/15 text-foreground'
                     : 'border-line-soft text-soft hover:text-foreground',

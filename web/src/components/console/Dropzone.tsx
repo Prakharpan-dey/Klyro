@@ -56,7 +56,7 @@ export function Dropzone({ onFiles, accept, multiple = true, className, hint }: 
           input.current?.click()
         }}
         aria-describedby={hint ? hintId : undefined}
-        className="border border-primary bg-primary/12 px-5 py-3 font-mono text-[12px] leading-none tracking-[0.08em] text-primary-hover uppercase transition-colors outline-none hover:bg-primary/20 focus-visible:ring-2 focus-visible:ring-primary/60"
+        className="tap border border-primary bg-primary/12 px-5 py-3 font-mono text-[12px] leading-none tracking-[0.08em] text-primary-hover uppercase transition-colors outline-none hover:bg-primary/20 focus-visible:ring-2 focus-visible:ring-primary/60"
       >
         {multiple ? 'Choose files' : 'Choose a file'}
       </button>

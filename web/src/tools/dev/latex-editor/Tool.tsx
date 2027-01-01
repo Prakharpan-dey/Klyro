@@ -166,7 +166,7 @@ export default function LatexEditorTool() {
                   title={label}
                   aria-label={label}
                   onClick={() => put(part)}
-                  className="min-h-9 min-w-9 border border-line bg-well px-2 font-sans text-[14px] text-soft hover:border-primary hover:text-foreground"
+                  className="tap min-h-9 min-w-9 border border-line bg-well px-2 font-sans text-[14px] text-soft hover:border-primary hover:text-foreground"
                 >
                   {show}
                 </button>

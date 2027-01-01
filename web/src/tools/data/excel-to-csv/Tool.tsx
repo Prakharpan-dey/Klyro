@@ -80,7 +80,7 @@ export default function ExcelToCsvTool() {
                       aria-pressed={i === shown}
                       onClick={() => setPicked({ file, sheet: i })}
                       className={cn(
-                        'max-w-56 truncate border px-2.5 py-1.5 font-sans text-[12px] outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                        'tap max-w-56 truncate border px-2.5 py-1.5 font-sans text-[12px] outline-none focus-visible:ring-1 focus-visible:ring-ring',
                         i === shown
                           ? 'border-primary text-foreground'
                           : 'border-line-soft text-dim hover:text-foreground',

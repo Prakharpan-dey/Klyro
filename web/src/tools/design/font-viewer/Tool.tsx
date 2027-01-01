@@ -164,7 +164,7 @@ export default function FontViewerTool() {
           <button
             type="button"
             onClick={() => setFonts([])}
-            className="text-local hover:text-foreground"
+            className="reach text-local hover:text-foreground"
           >
             Close all
           </button>

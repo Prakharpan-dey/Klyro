@@ -94,7 +94,7 @@ export default function ImageRedactTool() {
                 type="color"
                 value={colour}
                 onChange={(e) => setColour(e.target.value)}
-                className="h-9 w-full cursor-pointer border border-line bg-transparent"
+                className="h-9 w-full cursor-pointer border border-input bg-transparent"
               />
             </Field>
           )}
@@ -106,7 +106,7 @@ export default function ImageRedactTool() {
                 <button
                   type="button"
                   onClick={() => setBoxes(() => [])}
-                  className="text-dim underline-offset-4 hover:text-foreground hover:underline"
+                  className="reach text-dim underline-offset-4 hover:text-foreground hover:underline"
                 >
                   Clear all
                 </button>
@@ -127,7 +127,7 @@ export default function ImageRedactTool() {
                       type="button"
                       onClick={() => setBoxes((list) => list.filter((_, j) => j !== i))}
                       aria-label={`Remove box ${i + 1}`}
-                      className="text-dim hover:text-foreground"
+                      className="reach text-dim hover:text-foreground"
                     >
                       Remove
                     </button>

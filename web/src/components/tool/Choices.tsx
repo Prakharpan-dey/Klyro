@@ -35,7 +35,7 @@ export function Choices<T extends string>({
               aria-pressed={on}
               onClick={() => press(value)}
               className={cn(
-                'border px-2.5 py-1.5 font-sans text-[12px] outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                'tap border px-2.5 py-1.5 font-sans text-[12px] outline-none focus-visible:ring-1 focus-visible:ring-ring',
                 on
                   ? 'border-primary bg-primary/15 text-foreground'
                   : 'border-line-soft text-soft hover:text-foreground',

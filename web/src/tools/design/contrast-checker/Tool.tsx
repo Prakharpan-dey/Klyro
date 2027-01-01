@@ -239,7 +239,7 @@ function useBlindness() {
             <button
               type="button"
               onClick={() => setFile(undefined)}
-              className="self-start readout text-local hover:text-foreground"
+              className="reach self-start readout text-local hover:text-foreground"
             >
               {file.name} · take it away
             </button>

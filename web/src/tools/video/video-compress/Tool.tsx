@@ -118,7 +118,7 @@ export default function CompressVideoTool() {
                     key={p}
                     type="button"
                     onClick={() => setTargetMB(String(p))}
-                    className="border border-line px-2 py-1 text-[12px] tracking-[0.02em] text-soft hover:border-primary hover:text-foreground"
+                    className="tap border border-line px-2 py-1 text-[12px] tracking-[0.02em] text-soft hover:border-primary hover:text-foreground"
                   >
                     {p} MB
                   </button>

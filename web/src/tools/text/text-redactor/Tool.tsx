@@ -35,7 +35,7 @@ function Finds({
       <ul className="mt-2 max-h-64 overflow-auto border border-line-soft">
         {table.rows.slice(0, SHOWN).map(([kind, text, times, becomes, key, kept]) => (
           <li key={key} className="border-b border-line-soft last:border-0">
-            <label className="flex cursor-pointer items-baseline gap-2.5 px-3 py-1.5 font-mono text-[12px] hover:bg-line-soft/30">
+            <label className="flex cursor-pointer items-baseline gap-2.5 px-3 py-1.5 pointer-coarse:items-center font-mono text-[12px] hover:bg-line-soft/30">
               <input
                 type="checkbox"
                 checked={!kept}

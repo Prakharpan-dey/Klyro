@@ -324,7 +324,7 @@ export default function ImageCompareTool() {
               type="color"
               value={highlight}
               onChange={(e) => setHighlight(e.target.value)}
-              className="h-9 w-full cursor-pointer border border-line bg-transparent"
+              className="h-9 w-full cursor-pointer border border-input bg-transparent"
             />
           </Field>
         </>

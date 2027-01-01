@@ -43,7 +43,7 @@ export function AnchorPicker({ value, onChange, edgesOnly }: AnchorPickerProps) 
           aria-pressed={value === cell.value}
           onClick={() => onChange(cell.value)}
           className={cn(
-            'flex h-10 items-center justify-center bg-well text-[12px] tracking-[0.02em] text-faint uppercase transition-colors hover:text-foreground',
+            'tap flex h-10 items-center justify-center bg-well text-[12px] tracking-[0.02em] text-faint uppercase transition-colors hover:text-foreground',
             value === cell.value && 'bg-primary text-primary-foreground',
           )}
         >

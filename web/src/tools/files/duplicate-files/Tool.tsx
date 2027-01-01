@@ -148,7 +148,7 @@ export default function DuplicateFilesTool() {
               setFiles([])
               setTwice([])
             }}
-            className="text-local hover:text-foreground"
+            className="reach text-local hover:text-foreground"
           >
             {plural(files.length, 'file')} · {formatBytes(total)} · clear
           </button>

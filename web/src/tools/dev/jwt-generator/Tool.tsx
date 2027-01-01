@@ -84,7 +84,7 @@ export default function JwtGeneratorTool() {
                 id="jg-kid"
                 value={keyId}
                 onChange={(e) => setKeyId(e.target.value)}
-                className="h-9 w-full min-w-0 border border-input bg-transparent px-2.5 font-mono text-[12.5px] outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring"
+                className="tap h-9 w-full min-w-0 border border-input bg-transparent px-2.5 font-mono text-[12.5px] outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring"
               />
             </Field>
           </div>

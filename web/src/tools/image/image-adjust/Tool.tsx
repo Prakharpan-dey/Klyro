@@ -77,7 +77,7 @@ export default function ImageAdjustTool() {
                       onClick={() => set(key, 0)}
                       disabled={!value}
                       aria-label={`Reset ${LABELS[key].toLowerCase()}`}
-                      className="text-dim underline-offset-4 hover:text-foreground hover:underline disabled:invisible"
+                      className="reach text-dim underline-offset-4 hover:text-foreground hover:underline disabled:invisible"
                     >
                       reset
                     </button>
@@ -99,7 +99,7 @@ export default function ImageAdjustTool() {
             type="button"
             onClick={() => setValues(NEUTRAL)}
             disabled={neutral}
-            className="self-start readout text-dim underline-offset-4 hover:text-foreground hover:underline disabled:opacity-40 disabled:hover:no-underline"
+            className="reach self-start readout text-dim underline-offset-4 hover:text-foreground hover:underline disabled:opacity-40 disabled:hover:no-underline"
           >
             Reset all
           </button>

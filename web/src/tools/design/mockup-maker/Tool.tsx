@@ -162,7 +162,7 @@ export default function MockupMakerTool() {
                     aria-label={name}
                     aria-pressed={pair.join() === colours.join()}
                     onClick={() => setColours(pair)}
-                    className="h-9 w-14 border border-line outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary"
+                    className="tap h-9 w-14 border border-line outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary"
                     style={{ background: `linear-gradient(135deg, ${pair[0]}, ${pair[1]})` }}
                   />
                 ))}

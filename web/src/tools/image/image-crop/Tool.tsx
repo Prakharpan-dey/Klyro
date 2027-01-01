@@ -132,7 +132,7 @@ export default function ImageCropTool() {
               setAspect('free')
               setBox(FULL)
             }}
-            className="self-start readout text-dim underline-offset-4 hover:text-foreground hover:underline"
+            className="reach self-start readout text-dim underline-offset-4 hover:text-foreground hover:underline"
           >
             Reset to the whole picture
           </button>

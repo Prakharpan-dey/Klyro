@@ -100,7 +100,7 @@ export default function FileDetailsTool() {
               setEntries([])
               setCut(false)
             }}
-            className="text-local hover:text-foreground"
+            className="reach text-local hover:text-foreground"
           >
             Clear
           </button>
@@ -129,7 +129,7 @@ export default function FileDetailsTool() {
                   <ValueRows label={`About ${entry.file.name}`} rows={rowsOf(entry)} />
                   {entry.made.start.length > 0 && (
                     <details className="mt-2">
-                      <summary className="cursor-pointer font-sans text-[12px] text-dim hover:text-foreground">
+                      <summary className="reach cursor-pointer font-sans text-[12px] text-dim hover:text-foreground">
                         Its first bytes
                       </summary>
                       <pre className="mt-2 overflow-x-auto border border-line-soft bg-well p-3 font-mono text-[12px] leading-relaxed text-soft">

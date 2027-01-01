@@ -37,7 +37,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
       type="button"
       onClick={copy}
       aria-label={`Copy ${label}`}
-      className="shrink-0 p-1 text-dim hover:text-foreground"
+      className="reach shrink-0 p-1 text-dim hover:text-foreground"
     >
       {copied ? <CheckIcon className="text-local" /> : <CopyIcon />}
     </button>

@@ -75,7 +75,7 @@ export function ComparePreview({
             type="button"
             aria-pressed={pinned}
             onClick={() => setPinned((p) => !p)}
-            className="readout border border-line px-2 py-1 text-dim hover:text-foreground aria-pressed:border-primary aria-pressed:text-primary"
+            className="tap readout border border-line px-2 py-1 text-dim hover:text-foreground aria-pressed:border-primary aria-pressed:text-primary"
           >
             {pinned ? 'Showing original' : 'Show original'}
           </button>
