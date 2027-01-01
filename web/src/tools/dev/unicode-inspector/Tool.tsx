@@ -49,7 +49,7 @@ export default function UnicodeInspectorTool() {
             total={facts.codePoints}
             caption={
               facts.codePoints > SHOWN ? (
-                <p className="mt-2 readout text-[10px] text-faint normal-case">
+                <p className="mt-2 font-sans text-[12.5px] leading-relaxed text-faint">
                   The first {SHOWN} of {facts.codePoints.toLocaleString('en')} are listed; all of
                   them were checked.
                 </p>

@@ -191,7 +191,7 @@ export default function CsvColumnsTool() {
                           className="h-9 text-sm"
                         />
                         {from_ && (
-                          <span className="block truncate pt-0.5 font-sans text-[11px] text-faint">
+                          <span className="block truncate pt-0.5 font-sans text-[12px] text-faint">
                             {from_}
                           </span>
                         )}

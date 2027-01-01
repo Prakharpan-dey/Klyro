@@ -87,6 +87,7 @@ interface SignatureSourceProps {
 export function SignatureSource({ onChange }: SignatureSourceProps) {
   const [typed, setTyped] = useState('')
   const [uploaded, setUploaded] = useState<File>()
+  const [unreadable, setUnreadable] = useState(false)
   const [knockout, setKnockout] = useState(true)
   const previous = useRef<string>('')
 
@@ -116,9 +117,15 @@ export function SignatureSource({ onChange }: SignatureSourceProps) {
   useEffect(() => {
     if (!uploaded) return
     let cancelled = false
-    renderUploaded(uploaded, knockout).then(async (blob) => {
-      if (!cancelled && blob) await fromBlob(blob)
-    })
+    renderUploaded(uploaded, knockout)
+      .then(async (blob) => {
+        if (!cancelled && blob) await fromBlob(blob)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setUnreadable(true)
+        emit(null)
+      })
     return () => {
       cancelled = true
     }
@@ -151,24 +158,36 @@ export function SignatureSource({ onChange }: SignatureSourceProps) {
         >
           {typed || 'Your name'}
         </p>
-        <p className="readout text-[10px] text-faint">Written in a handwriting face, then drawn</p>
+        <p className="font-sans text-[12.5px] leading-relaxed text-faint">
+          Written in a handwriting face, then drawn
+        </p>
       </TabsContent>
 
       <TabsContent value="upload" className="mt-3 flex flex-col gap-2">
         <Dropzone
-          onFiles={(picked) => setUploaded(picked[0])}
+          onFiles={(picked) => {
+            setUploaded(picked[0])
+            setUnreadable(false)
+          }}
           accept={['image/png', 'image/jpeg', 'image/webp']}
           multiple={false}
           hint="A photo or scan of your signature"
         />
-        {uploaded && <p className="readout text-[10px] text-dim">{uploaded.name}</p>}
+        {uploaded && (
+          <p
+            role={unreadable ? 'alert' : undefined}
+            className={`font-sans text-[12.5px] leading-relaxed ${unreadable ? 'text-destructive' : 'text-dim'}`}
+          >
+            {unreadable ? `${uploaded.name} is not a picture that can be read here` : uploaded.name}
+          </p>
+        )}
         <div className="flex items-center justify-between gap-3">
           <Label htmlFor="sig-knockout" className="label">
             Lift the paper away
           </Label>
           <Switch id="sig-knockout" checked={knockout} onCheckedChange={setKnockout} />
         </div>
-        <p className="readout text-[10px] text-faint">
+        <p className="font-sans text-[12.5px] leading-relaxed text-faint">
           Turns the white background transparent, so only the ink lands on the page
         </p>
       </TabsContent>

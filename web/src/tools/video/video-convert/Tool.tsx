@@ -59,7 +59,7 @@ export default function ConvertVideoTool() {
                 { value: 'webm', label: 'WebM' },
               ]}
             />
-            <p className="readout text-[10px] text-faint">
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">
               {container === 'mp4'
                 ? 'H.264 and AAC — the pair every phone, TV and upload form accepts'
                 : 'VP9 and Opus — smaller at the same quality, and open'}

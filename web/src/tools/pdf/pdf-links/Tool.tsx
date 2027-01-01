@@ -109,7 +109,7 @@ export default function LinksTool() {
                 <span className="min-w-0 truncate font-sans text-[13px] text-foreground">
                   {file.name}
                 </span>
-                <span className="readout text-[10px] text-dim">
+                <span className="readout text-dim">
                   {!read ? 'Reading…' : links && (links.length ? tally(links) : 'No links')}
                 </span>
               </div>
@@ -122,7 +122,7 @@ export default function LinksTool() {
                 <div className="max-h-[420px] overflow-y-auto border-t border-line-soft">
                   <table className="w-full border-collapse text-left">
                     <thead className="sticky top-0 bg-panel">
-                      <tr className="readout text-[10px] text-faint">
+                      <tr className="readout text-faint">
                         <th className="px-3 py-1.5 font-normal">Page</th>
                         <th className="px-2 py-1.5 font-normal">Type</th>
                         <th className="w-full px-3 py-1.5 font-normal">Leads to</th>
@@ -131,10 +131,10 @@ export default function LinksTool() {
                     <tbody>
                       {links.slice(0, SHOWN).map((l, i) => (
                         <tr key={i} className="border-t border-line-soft align-top">
-                          <td className="readout px-3 py-1.5 text-[10px] text-dim">{l.page + 1}</td>
-                          <td className="readout px-2 py-1.5 text-[10px] text-dim">{l.kind}</td>
+                          <td className="readout px-3 py-1.5 text-dim">{l.page + 1}</td>
+                          <td className="readout px-2 py-1.5 text-dim">{l.kind}</td>
                           {/* text on purpose: the address comes from an unknown file */}
-                          <td className="px-3 py-1.5 font-mono text-[11.5px] break-all text-soft">
+                          <td className="px-3 py-1.5 font-mono text-[12px] break-all text-soft">
                             {l.target === undefined ? l.address : `Page ${l.target + 1}`}
                           </td>
                         </tr>

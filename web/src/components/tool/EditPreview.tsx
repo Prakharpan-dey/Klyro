@@ -57,7 +57,9 @@ export function EditPreview({
         )
       }
     >
-      {hint && file && <p className="mt-3.5 readout text-[10px] text-faint">{hint}</p>}
+      {hint && file && (
+        <p className="mt-3.5 font-sans text-[12.5px] leading-relaxed text-faint">{hint}</p>
+      )}
       <div
         className="mt-3 flex min-h-40 items-center justify-center border border-line-soft p-4"
         style={CHECKER}
@@ -80,7 +82,7 @@ export function EditPreview({
             {overlay}
           </div>
         ) : (
-          <p className="readout text-[10px] text-faint">Opening…</p>
+          <p className="font-sans text-[12.5px] leading-relaxed text-faint">Opening…</p>
         )}
       </div>
     </Panel>
@@ -106,7 +108,7 @@ export function ColourInput({
         aria-label={label}
         className="h-8 w-10 cursor-pointer border border-input bg-transparent"
       />
-      <span className="readout text-[10px] text-soft">{value}</span>
+      <span className="readout text-soft">{value}</span>
     </div>
   )
 }

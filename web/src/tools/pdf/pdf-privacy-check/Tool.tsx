@@ -80,7 +80,7 @@ export default function PrivacyCheckTool() {
               />
               <div className="min-w-0">
                 <div className="font-sans text-[12.5px] text-foreground">{finding.label}</div>
-                <div className="font-sans text-[11.5px] leading-snug break-words text-faint">
+                <div className="font-sans text-[12px] leading-snug break-words text-faint">
                   {finding.detail}
                 </div>
               </div>

@@ -240,7 +240,7 @@ export default function LatexEditorTool() {
                 >
                   SAVE SVG
                 </SavePicture>
-                <span className="flex items-center gap-4 readout text-[10px] text-faint">
+                <span className="flex items-center gap-4 readout text-faint">
                   <CopyButton value={value.mathml} label="as MathML">
                     COPY MATHML
                   </CopyButton>

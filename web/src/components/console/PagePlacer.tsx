@@ -237,10 +237,10 @@ export function PagePlacer({
         >
           <CaretRightIcon />
         </Button>
-        <span className="readout text-[10px] text-faint">
+        <span className="readout text-faint">
           X {Math.round(box.x * 100)}% · Y {Math.round(box.y * 100)}% · W {Math.round(box.w * 100)}%
         </span>
-        <span id={hintId} className="ml-auto readout text-[10px] text-faint">
+        <span id={hintId} className="ml-auto readout text-faint">
           Drag it · corner to resize · arrows to nudge
         </span>
       </div>

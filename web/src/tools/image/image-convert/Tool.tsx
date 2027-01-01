@@ -40,7 +40,7 @@ export default function ConvertTool() {
               options={formats.options}
             />
             {formats.missing.length > 0 && (
-              <p className="readout text-[10px] text-faint">
+              <p className="font-sans text-[12.5px] leading-relaxed text-faint">
                 {formats.missing.join(', ')} not available in this browser
               </p>
             )}

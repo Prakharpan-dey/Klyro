@@ -137,7 +137,7 @@ export default function ImageGridSplitTool() {
                     <span>
                       {p.cols}×{p.rows}
                     </span>
-                    <span className="text-[9.5px] tracking-normal text-dim normal-case">
+                    <span className="text-[12px] tracking-normal text-dim normal-case">
                       {p.hint}
                     </span>
                   </Button>
@@ -169,7 +169,9 @@ export default function ImageGridSplitTool() {
           </Field>
 
           {count === 1 && (
-            <p className="readout text-[10px] text-egress">One by one is the picture itself.</p>
+            <p className="font-sans text-[12.5px] leading-relaxed text-egress">
+              One by one is the picture itself.
+            </p>
           )}
         </>
       }

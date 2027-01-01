@@ -43,7 +43,7 @@ export function LiveLayout({
                 {about}
               </p>
             )}
-            <div className="readout text-[10px] leading-relaxed text-local">{footnote}</div>
+            <div className="font-sans text-[12.5px] leading-relaxed text-local">{footnote}</div>
           </div>
         </Panel>
         <Panel label={resultLabel} meta={resultMeta} tone="deep" className="self-stretch">

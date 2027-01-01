@@ -29,14 +29,19 @@ export function FolderDrop({
         event.preventDefault()
         setOver(true)
       }}
-      onDragLeave={() => setOver(false)}
+      onDragLeave={(event) => {
+        // moving onto something inside the area is not leaving it
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(false)
+      }}
       onDrop={drop}
       className={cn(
-        'flex min-h-28 flex-col items-center justify-center gap-3 border border-dashed border-line-strong p-4 text-center readout leading-relaxed text-dim transition-colors',
-        over && 'border-primary bg-primary/10 text-foreground',
+        'flex min-h-28 flex-col items-center justify-center gap-3 border border-dashed border-line-strong p-4 py-5 text-center transition-colors',
+        over && 'border-primary bg-primary/10',
       )}
     >
-      <span>{over ? 'Release to stage' : 'Drop files or a folder here'}</span>
+      <span className={cn('font-sans text-[14px] text-soft', over && 'text-foreground')}>
+        {over ? 'Let go to add them' : 'Drop files or a folder here'}
+      </span>
       <span className="flex flex-wrap justify-center gap-2">
         <Button variant="outline" size="sm" onClick={() => files.current?.click()}>
           <FilesIcon data-icon="inline-start" />
@@ -47,7 +52,11 @@ export function FolderDrop({
           CHOOSE A FOLDER
         </Button>
       </span>
-      {hint && <span className="text-[10px] tracking-[0.06em] text-faint normal-case">{hint}</span>}
+      {hint && (
+        <span className="max-w-[60ch] font-sans text-[12.5px] leading-relaxed text-faint">
+          {hint}
+        </span>
+      )}
       <input
         ref={files}
         type="file"

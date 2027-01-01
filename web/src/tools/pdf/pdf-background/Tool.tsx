@@ -176,7 +176,7 @@ export default function BackgroundTool() {
                 />
                 <p
                   role="status"
-                  className={`readout text-[10px] ${wrongType || pictureError ? 'text-destructive' : 'text-dim'}`}
+                  className={`font-sans text-[12.5px] leading-relaxed ${wrongType || pictureError ? 'text-destructive' : 'text-dim'}`}
                 >
                   {wrongType
                     ? 'That file is not a picture this tool can read'
@@ -197,7 +197,7 @@ export default function BackgroundTool() {
                     { value: 'stretch', label: 'Stretch' },
                   ]}
                 />
-                <p className="readout text-[10px] text-faint">
+                <p className="font-sans text-[12.5px] leading-relaxed text-faint">
                   {fit === 'cover'
                     ? 'Covers the page; what hangs over the edge is cut off'
                     : fit === 'contain'
@@ -239,7 +239,9 @@ export default function BackgroundTool() {
                   className="h-10 text-sm"
                 />
                 {parsed?.error && (
-                  <p className="readout text-[10px] text-destructive">{parsed.error}</p>
+                  <p className="font-sans text-[12.5px] leading-relaxed text-destructive">
+                    {parsed.error}
+                  </p>
                 )}
               </>
             )}

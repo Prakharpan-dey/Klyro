@@ -69,7 +69,7 @@ export default function FillFormTool() {
       <div className="mt-3.5 grid grid-cols-1 gap-3 md:grid-cols-2">
         {fields.map((field) => (
           <div key={field.name} className="border border-line-soft bg-well p-3">
-            <div className="truncate readout text-[10px] text-dim" title={field.name}>
+            <div className="truncate readout text-dim" title={field.name}>
               {field.name}
             </div>
             {field.kind === 'checkbox' ? (

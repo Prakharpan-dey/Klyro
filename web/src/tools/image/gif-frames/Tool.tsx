@@ -101,7 +101,7 @@ export default function GifFramesTool() {
               className="max-h-[360px] max-w-full object-contain [image-rendering:auto]"
             />
           </div>
-          <div className="readout text-[11px] text-faint">
+          <div className="readout text-faint">
             <ReadoutRow label="Frames" value={info.frameCount} />
             <ReadoutRow label="Size" value={`${info.width} × ${info.height}`} />
             <ReadoutRow

@@ -42,7 +42,7 @@ function Finds({
                 onChange={(e) => onKeep(key, !e.target.checked)}
                 className="translate-y-0.5 accent-primary"
               />
-              <span className="w-16 shrink-0 text-[10.5px] text-faint">{kind}</span>
+              <span className="w-16 shrink-0 text-[12px] text-faint">{kind}</span>
               <span
                 className={cn('min-w-0 flex-1 break-words', kept ? 'text-egress' : 'text-soft')}
               >
@@ -57,7 +57,7 @@ function Finds({
         ))}
       </ul>
       {table.total > SHOWN && (
-        <p className="mt-2 readout text-[10px] text-faint normal-case">
+        <p className="mt-2 font-sans text-[12.5px] leading-relaxed text-faint">
           The first {SHOWN} of {table.total.toLocaleString('en')} are listed; all are replaced.
         </p>
       )}

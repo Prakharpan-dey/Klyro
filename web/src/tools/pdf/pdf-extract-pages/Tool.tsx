@@ -60,7 +60,9 @@ export default function ExtractPagesTool() {
               aria-invalid={Boolean(error)}
               className="h-10 text-sm"
             />
-            {error && <p className="readout text-[10px] text-destructive">{error}</p>}
+            {error && (
+              <p className="font-sans text-[12.5px] leading-relaxed text-destructive">{error}</p>
+            )}
           </Field>
 
           <Field label="Output">

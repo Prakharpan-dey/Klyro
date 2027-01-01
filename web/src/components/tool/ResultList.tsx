@@ -27,7 +27,7 @@ export function ResultList({ results, zipName, compareSizes = true }: ResultList
               key={`${r.file.name}-${i}`}
               className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-well px-3 py-[11px]"
             >
-              <span className="text-[10px] font-medium text-primary">
+              <span className="text-[12px] font-medium text-primary">
                 {String(i + 1).padStart(2, '0')}
               </span>
               <div className="min-w-0 flex-1">
@@ -37,7 +37,7 @@ export function ResultList({ results, zipName, compareSizes = true }: ResultList
                 >
                   {r.file.name}
                 </div>
-                <div className="readout text-[10px] tracking-[0.06em] text-dim">
+                <div className="readout tracking-[0.02em] text-dim">
                   {compareSizes ? (
                     <>
                       {formatBytes(r.sourceSize)} → {formatBytes(r.file.size)}
@@ -51,7 +51,7 @@ export function ResultList({ results, zipName, compareSizes = true }: ResultList
                   {r.width && r.height ? ` · ${r.width}×${r.height}` : ''}
                   {r.note ? ` · ${r.note}` : ''}
                 </div>
-                {r.warning && <div className="mt-1 text-[11px] text-egress">{r.warning}</div>}
+                {r.warning && <div className="mt-1 text-[12px] text-egress">{r.warning}</div>}
               </div>
               <Button
                 variant="outline"
@@ -68,7 +68,7 @@ export function ResultList({ results, zipName, compareSizes = true }: ResultList
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <span className="readout text-[10px] text-faint">
+        <span className="readout text-faint">
           {results.length} file{results.length === 1 ? '' : 's'} ·{' '}
           {compareSizes && <>{formatBytes(before)} → </>}
           <span className="text-foreground">{formatBytes(after)}</span>

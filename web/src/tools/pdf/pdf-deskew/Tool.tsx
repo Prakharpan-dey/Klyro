@@ -176,7 +176,7 @@ export default function DeskewTool() {
                   </option>
                 ))}
               </select>
-              <p className="readout text-[10px] text-faint">
+              <p className="font-sans text-[12.5px] leading-relaxed text-faint">
                 The other files are measured when you run it
               </p>
             </Field>
@@ -212,12 +212,12 @@ export default function DeskewTool() {
                   variant="outline"
                   onClick={() => setTurn(undefined)}
                   disabled={manual[page] === undefined}
-                  className="h-9 px-3 text-[10.5px] tracking-[0.1em]"
+                  className="h-9 px-3 text-[12px] tracking-[0.02em]"
                 >
                   USE MEASURED
                 </Button>
               </div>
-              <p className="readout text-[10px] text-faint">
+              <p className="font-sans text-[12.5px] leading-relaxed text-faint">
                 Minus turns it left. Under 0.15° a page is left alone.
               </p>
             </Field>
@@ -239,31 +239,31 @@ export default function DeskewTool() {
           {file && (
             <div className="flex flex-col gap-1.5" role="status">
               <div className="flex items-center justify-between gap-3">
-                <p
-                  className={`readout text-[10px] ${known?.error ? 'text-destructive' : 'text-local'}`}
-                >
+                <p className={`readout ${known?.error ? 'text-destructive' : 'text-local'}`}>
                   {state}
                 </p>
                 {measuring && job.status !== 'running' && (
                   <Button
                     variant="outline"
                     onClick={() => setStopped(paused ? undefined : file)}
-                    className="h-auto px-3 py-1.5 text-[10.5px] tracking-[0.1em]"
+                    className="h-auto px-3 py-1.5 text-[12px] tracking-[0.02em]"
                   >
                     {paused ? 'MEASURE' : 'STOP'}
                   </Button>
                 )}
               </div>
               {tilted.length > 0 && (
-                <p className="readout text-[10px] text-dim">Tilted: {formatPageList(tilted)}</p>
+                <p className="font-sans text-[12.5px] leading-relaxed text-dim">
+                  Tilted: {formatPageList(tilted)}
+                </p>
               )}
               {unsure.length > 0 && (
-                <p className="readout text-[10px] text-dim">
+                <p className="font-sans text-[12.5px] leading-relaxed text-dim">
                   No clear lines of text, left at 0°: {formatPageList(unsure)}
                 </p>
               )}
               {losesText.length > 0 && (
-                <p className="readout text-[10px] text-egress">
+                <p className="font-sans text-[12.5px] leading-relaxed text-egress">
                   Text can be selected now on {formatPageList(losesText)}; after straightening it
                   cannot
                 </p>

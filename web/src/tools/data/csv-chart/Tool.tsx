@@ -136,7 +136,7 @@ export default function CsvChartTool() {
                   label="The numbers drawn"
                   caption={
                     data.labels.length > 200 ? (
-                      <p className="mt-2 readout text-[10px] text-faint normal-case">
+                      <p className="mt-2 font-sans text-[12.5px] leading-relaxed text-faint">
                         First 200 of {data.labels.length.toLocaleString('en')} shown
                       </p>
                     ) : (

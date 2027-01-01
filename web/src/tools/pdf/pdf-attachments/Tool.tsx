@@ -123,7 +123,7 @@ export default function AttachmentsTool() {
                     >
                       {a.name}
                     </div>
-                    <div className="readout text-[10px] text-dim">
+                    <div className="readout text-dim">
                       {a.size === undefined ? 'size not recorded' : formatBytes(a.size)}
                       {a.pages.length > 0 &&
                         ` · clipped to page ${formatPageList([...a.pages].sort((x, y) => x - y))}`}
@@ -194,7 +194,7 @@ export default function AttachmentsTool() {
                 <div className="font-sans text-[12.5px] break-all text-foreground">
                   {newNames[i]}
                 </div>
-                <div className="readout text-[10px] text-dim">
+                <div className="readout text-dim">
                   {formatBytes(f.size)}
                   {/ \(\d+\)(\.[^.]*)?$/.test(newNames[i]) &&
                     newNames[i] !== f.name &&
@@ -239,10 +239,14 @@ export default function AttachmentsTool() {
             Save any file from the list as it is. To change the PDF, tick files to remove or add new
             ones, then save a new copy of it.
           </p>
-          {file && !read && <p className="readout text-[10px] text-faint">Looking inside…</p>}
+          {file && !read && (
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">Looking inside…</p>
+          )}
           {read?.error && <ReadProblem error={read.error} />}
           {items && !changes.length && (
-            <p className="readout text-[10px] text-faint">Nothing to change yet</p>
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">
+              Nothing to change yet
+            </p>
           )}
         </Field>
       }

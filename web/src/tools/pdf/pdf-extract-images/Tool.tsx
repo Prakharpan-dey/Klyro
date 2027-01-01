@@ -41,7 +41,7 @@ export default function ExtractImagesTool() {
                 { value: '200', label: '200 px' },
               ]}
             />
-            <p className="readout text-[10px] text-faint">
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">
               Small images are mostly bullets, lines and icons
             </p>
           </Field>

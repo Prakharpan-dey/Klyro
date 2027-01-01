@@ -57,15 +57,13 @@ export function FrameStrip({ file, times }: { file: File; times: number[] }) {
               ) : (
                 <div className="aspect-video w-full animate-pulse bg-raised" />
               )}
-              <figcaption className="readout px-1 py-0.5 text-[10px] text-faint">
-                {label(time)}
-              </figcaption>
+              <figcaption className="readout px-1 py-0.5 text-faint">{label(time)}</figcaption>
             </figure>
           )
         })}
       </div>
       {times.length > SHOWN && (
-        <p className="mt-1.5 readout text-[10px] text-faint">
+        <p className="mt-1.5 font-sans text-[12.5px] leading-relaxed text-faint">
           and {times.length - SHOWN} more after these
         </p>
       )}

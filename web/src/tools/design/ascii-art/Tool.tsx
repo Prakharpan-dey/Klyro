@@ -243,7 +243,7 @@ export default function AsciiArtTool() {
             )}
           {made.value && (
             <div className="mt-2 flex items-center gap-3">
-              <CopyButton value={made.value} label="the text" className="readout text-[10px]">
+              <CopyButton value={made.value} label="the text" className="readout">
                 COPY
               </CopyButton>
               <SaveText text={made.value} name="text-art.txt" />

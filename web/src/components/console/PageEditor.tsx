@@ -425,10 +425,10 @@ export function PageEditor({
         >
           <CaretRightIcon />
         </Button>
-        <span className="readout text-[10px] text-faint">
+        <span className="readout text-faint">
           {onThisPage.length} on this page · {items.length} in all
         </span>
-        <span id={hintId} className="ml-auto readout text-[10px] text-faint">
+        <span id={hintId} className="ml-auto readout text-faint">
           {adding
             ? `Drag or click to place the ${KIND_NAMES[adding].toLowerCase()}`
             : 'Drag to move · corner to resize · arrows to nudge · Delete removes'}

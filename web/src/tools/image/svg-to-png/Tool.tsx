@@ -81,7 +81,7 @@ export default function SvgToPngTool() {
                 { value: 'width', label: 'Width' },
               ]}
             />
-            <p className="readout text-[10px] text-faint">
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">
               {exact
                 ? 'The height follows the shape of the drawing'
                 : 'Times the size the SVG says it is; 2× suits most screens'}
@@ -100,7 +100,9 @@ export default function SvgToPngTool() {
                 aria-invalid={!widthValid}
               />
               {!widthValid && (
-                <p className="readout text-[10px] text-egress">Between 1 and {MAX_WIDTH} pixels</p>
+                <p className="font-sans text-[12.5px] leading-relaxed text-egress">
+                  Between 1 and {MAX_WIDTH} pixels
+                </p>
               )}
             </Field>
           )}

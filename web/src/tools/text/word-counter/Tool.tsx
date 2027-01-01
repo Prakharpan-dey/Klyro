@@ -39,7 +39,7 @@ function LimitRow({ name, used, most, note }: Limit) {
           style={{ width: `${Math.min(100, (used / most) * 100)}%` }}
         />
       </div>
-      {note && <p className="mt-1 font-sans text-[11.5px] text-faint">{note}</p>}
+      {note && <p className="mt-1 font-sans text-[12px] text-faint">{note}</p>}
     </li>
   )
 }

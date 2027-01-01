@@ -42,9 +42,7 @@ function ToolTile({ tool }: { tool: ToolMeta }) {
         <span className="font-sans text-[13.5px] leading-tight font-medium text-foreground">
           {tool.title}
         </span>
-        <span className="readout shrink-0 text-[9px] text-faint group-hover:text-primary">
-          {tool.code}
-        </span>
+        <span className="readout shrink-0 text-faint group-hover:text-primary">{tool.code}</span>
       </span>
       <span className="font-sans text-[12px] leading-snug text-soft">{tool.summary}</span>
     </Link>
@@ -54,7 +52,7 @@ function ToolTile({ tool }: { tool: ToolMeta }) {
 function SectionChips({ current }: { current?: Section }) {
   const chip = (active: boolean) =>
     cn(
-      'readout border px-2.5 py-1.5 text-[10px] transition-colors',
+      'readout border px-2.5 py-1.5 transition-colors',
       active
         ? 'border-primary bg-primary/12 text-foreground'
         : 'border-line-soft text-dim hover:border-line-strong hover:text-foreground',
@@ -132,7 +130,7 @@ function DirectoryPanel({ section }: { section?: Section }) {
       />
 
       {files.length > 0 && (
-        <p role="status" className="mt-3 readout text-[10px] text-faint">
+        <p role="status" className="mt-3 font-sans text-[12.5px] leading-relaxed text-faint">
           {narrowed
             ? `Showing the tools that take your ${plural(files.length, 'staged file')} · `
             : `Showing every tool · `}
@@ -155,7 +153,7 @@ function DirectoryPanel({ section }: { section?: Section }) {
                   <Link to={`/tools/section/${s.id}`} className="hover:text-primary">
                     {s.label}
                   </Link>
-                  <span className="readout text-[10px] text-faint">
+                  <span className="readout text-faint">
                     {s.groups.reduce((n, g) => n + g.tools.length, 0)}
                   </span>
                 </h2>
@@ -165,8 +163,7 @@ function DirectoryPanel({ section }: { section?: Section }) {
                   {/* a section with one heading named after itself needs no second label */}
                   {(s.groups.length > 1 || g.group !== s.label) && (
                     <h3 className="label">
-                      {g.group}{' '}
-                      <span className="readout text-[10px] text-faint">{g.tools.length}</span>
+                      {g.group} <span className="readout text-faint">{g.tools.length}</span>
                     </h3>
                   )}
                   <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">

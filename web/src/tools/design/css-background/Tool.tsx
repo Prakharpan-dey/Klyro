@@ -222,9 +222,7 @@ export default function CssBackgroundTool() {
                               aria-label={`Colour ${i + 1}, place`}
                               className="flex-1"
                             />
-                            <span className="w-9 text-right readout text-[10px] text-soft">
-                              {at}%
-                            </span>
+                            <span className="w-9 text-right readout text-soft">{at}%</span>
                             <Button
                               variant="ghost"
                               size="icon-sm"

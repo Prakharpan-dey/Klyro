@@ -216,7 +216,9 @@ export default function MarkdownEditorTool() {
             accept=".md,.markdown,.txt,text/markdown,text/plain"
             placeholder="# A heading"
           />
-          <p className="readout text-[10px] text-faint normal-case">{count(words, 'word')}</p>
+          <p className="font-sans text-[12.5px] leading-relaxed text-faint">
+            {count(words, 'word')}
+          </p>
         </div>
       }
       resultMeta={

@@ -35,7 +35,7 @@ export function OutputFields({ output, allowSame = true, only }: OutputFieldsPro
             ...offered.map((f) => ({ value: f, label: FORMATS[f].label })),
           ]}
         />
-        <p className="readout text-[10px] text-faint">
+        <p className="font-sans text-[12.5px] leading-relaxed text-faint">
           {spec
             ? spec.hint
             : 'Each file keeps its own format; FLAC and others become WAV, which loses nothing'}
@@ -49,7 +49,7 @@ export function OutputFields({ output, allowSame = true, only }: OutputFieldsPro
             onChange={(v) => setKbps(Number(v))}
             options={BITRATES.map((b) => ({ value: String(b), label: String(b) }))}
           />
-          <p className="readout text-[10px] text-faint">
+          <p className="font-sans text-[12.5px] leading-relaxed text-faint">
             {kbps <= 96
               ? 'Speech and voice notes'
               : kbps <= 128

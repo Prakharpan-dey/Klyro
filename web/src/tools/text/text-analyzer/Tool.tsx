@@ -18,7 +18,7 @@ const tallyRows = (tally: Tally[]) =>
 function Shown({ first, total }: { first: number; total: number }) {
   if (total <= first) return null
   return (
-    <p className="mt-2 readout text-[10px] text-faint normal-case">
+    <p className="mt-2 font-sans text-[12.5px] leading-relaxed text-faint">
       The first {plain(first)} of {plain(total)}
     </p>
   )

@@ -346,7 +346,7 @@ export default function ToneGeneratorTool() {
           onClick={on ? stop : () => void play()}
           disabled={!ready}
           variant={on ? 'destructive' : 'default'}
-          className="h-auto px-8 py-3 text-[11.5px] font-semibold tracking-[0.12em]"
+          className="h-auto px-8 py-3 text-[12px] font-semibold tracking-[0.09em]"
         >
           {on ? (
             <StopIcon data-icon="inline-start" weight="fill" />

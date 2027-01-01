@@ -98,7 +98,7 @@ export default function TextEncryptTool() {
             <Button
               type="submit"
               disabled={busy || !text || !password}
-              className="h-auto py-3 text-[11.5px] font-semibold tracking-[0.12em]"
+              className="h-auto py-3 text-[12px] font-semibold tracking-[0.09em]"
             >
               {busy ? 'WORKING…' : back ? 'UNLOCK' : 'LOCK'}
             </Button>

@@ -25,13 +25,13 @@ export function TextPreview({
         aria-label={label}
         tabIndex={0}
         className={cn(
-          'max-h-[420px] overflow-auto border border-line-soft p-3 font-mono text-[11.5px] leading-relaxed text-soft outline-none focus-visible:ring-1 focus-visible:ring-ring',
+          'max-h-[420px] overflow-auto border border-line-soft p-3 font-mono text-[12px] leading-relaxed text-soft outline-none focus-visible:ring-1 focus-visible:ring-ring',
           wrap && 'break-words whitespace-pre-wrap',
         )}
       >
         {cut ? `${text.slice(0, MAX_CHARS)}…` : text}
       </pre>
-      <div className="mt-2 flex items-center justify-between gap-3 readout text-[10px] text-faint normal-case">
+      <div className="mt-2 flex items-center justify-between gap-3 readout text-faint normal-case">
         <span>
           {cut || partial ? 'Only the start is shown · saving covers it all' : 'All of it'}
         </span>

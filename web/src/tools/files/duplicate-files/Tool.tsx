@@ -50,7 +50,7 @@ function FileNames({ files }: { files: PathFile[] }) {
   return (
     <ul className="mt-1.5 flex flex-col gap-1">
       {files.map(({ path }, i) => (
-        <li key={i} className="font-mono text-[11.5px] break-all text-soft">
+        <li key={i} className="font-mono text-[12px] break-all text-soft">
           {path}
         </li>
       ))}
@@ -224,7 +224,7 @@ export default function DuplicateFilesTool() {
                 <p className="font-sans text-[12px] break-all text-soft">
                   {path} <span className="text-faint">· {formatBytes(file.size)}</span>
                 </p>
-                <pre className="mt-1 overflow-x-auto border border-line-soft bg-well p-3 font-mono text-[11px] leading-relaxed text-soft">
+                <pre className="mt-1 overflow-x-auto border border-line-soft bg-well p-3 font-mono text-[12px] leading-relaxed text-soft">
                   {hexLines(pair.around[i], 64) || 'It has ended before this place.'}
                 </pre>
               </div>

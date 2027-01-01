@@ -119,7 +119,7 @@ export default function ESignTool() {
               ]}
             />
             {scope !== 'pages' && (
-              <p className="readout text-[10px] text-faint">
+              <p className="font-sans text-[12.5px] leading-relaxed text-faint">
                 {scope === 'this'
                   ? `Page ${page + 1}, where you placed it`
                   : scope === 'all'
@@ -140,7 +140,9 @@ export default function ESignTool() {
                 className="h-10 text-sm"
               />
               {parsed?.error && (
-                <p className="readout text-[10px] text-destructive">{parsed.error}</p>
+                <p className="font-sans text-[12.5px] leading-relaxed text-destructive">
+                  {parsed.error}
+                </p>
               )}
             </Field>
           )}
@@ -159,7 +161,7 @@ export default function ESignTool() {
                   aria-label="Signature width"
                 />
               </Field>
-              <p className="readout text-[10px] text-egress">
+              <p className="font-sans text-[12.5px] leading-relaxed text-egress">
                 This file could not be previewed, so place it by corner instead
               </p>
             </>

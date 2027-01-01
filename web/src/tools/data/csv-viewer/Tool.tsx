@@ -121,7 +121,7 @@ export default function CsvViewerTool() {
                   onChange={(e) => set({ search: e.target.value })}
                   className="h-9 max-w-sm flex-1 text-sm"
                 />
-                <span role="status" className="readout text-[10px] text-local">
+                <span role="status" className="readout text-local">
                   {made.summary}
                 </span>
               </div>
@@ -136,7 +136,7 @@ export default function CsvViewerTool() {
                 sort={options.sort}
                 onSort={sortBy}
                 caption={
-                  <div className="mt-2 flex items-center justify-between gap-3 readout text-[10px] text-faint normal-case">
+                  <div className="mt-2 flex items-center justify-between gap-3 readout text-faint normal-case">
                     <span>
                       {made.total
                         ? `Rows ${(from + 1).toLocaleString('en')} to ${(from + made.rows.length).toLocaleString('en')} of ${made.total.toLocaleString('en')}`

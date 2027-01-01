@@ -16,7 +16,7 @@ export function JsonMistake({ text, message }: { text: string; message: string }
   return (
     <pre
       aria-label="The line with the mistake"
-      className="mt-2 overflow-x-auto border border-line-soft p-3 font-mono text-[11.5px] leading-relaxed text-soft"
+      className="mt-2 overflow-x-auto border border-line-soft p-3 font-mono text-[12px] leading-relaxed text-soft"
     >
       {lead}
       {shown}

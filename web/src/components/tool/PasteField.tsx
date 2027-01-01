@@ -46,7 +46,7 @@ export function PasteBox({
         placeholder={placeholder}
         // the box grows with its text, and a pasted file can be thousands of lines
         className={cn(
-          'max-h-72 min-h-32 font-mono text-[11.5px]',
+          'max-h-72 min-h-32 font-mono text-[12px]',
           prose ? 'break-words whitespace-pre-wrap' : 'whitespace-pre',
         )}
       />

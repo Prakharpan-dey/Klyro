@@ -35,7 +35,7 @@ export function Segmented<T extends string>({
         <ToggleGroupItem
           key={o.value}
           value={o.value}
-          className="h-8 flex-1 font-mono text-[11px] tracking-[0.1em] text-soft uppercase data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+          className="h-8 flex-1 font-mono text-[12px] tracking-[0.04em] text-soft uppercase data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
         >
           {o.label}
         </ToggleGroupItem>

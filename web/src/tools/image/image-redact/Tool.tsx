@@ -118,7 +118,7 @@ export default function ImageRedactTool() {
                 {boxes.map((box, i) => (
                   <li
                     key={`${box.x}-${box.y}-${box.width}-${box.height}`}
-                    className="flex items-center justify-between gap-3 border border-line-soft px-2 py-1 readout text-[11px] text-soft"
+                    className="flex items-center justify-between gap-3 border border-line-soft px-2 py-1 readout text-soft"
                   >
                     <span>
                       {i + 1}. {pixels(box)}
@@ -135,7 +135,7 @@ export default function ImageRedactTool() {
                 ))}
               </ol>
             ) : (
-              <p className="readout text-[11px] text-dim">
+              <p className="readout text-dim">
                 {file ? 'None yet. Drag on the picture to add one.' : 'Add a picture first.'}
               </p>
             )}

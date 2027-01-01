@@ -104,7 +104,7 @@ export const BookmarkRow = memo(function BookmarkRow({
       {(problem || elsewhere) && (
         <p
           id={noteId}
-          className={`mt-1 readout text-[10px] normal-case ${problem ? 'text-destructive' : 'text-faint'}`}
+          className={`mt-1 readout normal-case ${problem ? 'text-destructive' : 'text-faint'}`}
         >
           {problem || 'Opens no page in this file. It stays as it is unless you type a page.'}
         </p>

@@ -86,7 +86,7 @@ export default function HttpStatusTool() {
                 <dt className={`font-mono text-[15px] font-medium ${TONES[first]}`}>{code}</dt>
                 <dd className="min-w-0 font-sans">
                   <span className="text-[13px] text-foreground">{title}</span>
-                  {own && <span className="ml-2 text-[11px] text-dim">{own} only</span>}
+                  {own && <span className="ml-2 text-[12px] text-dim">{own} only</span>}
                   <span className="block text-[12.5px] text-soft">{text}</span>
                 </dd>
               </div>

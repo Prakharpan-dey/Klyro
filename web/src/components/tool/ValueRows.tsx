@@ -24,7 +24,7 @@ export function ValueRows({ rows, label }: { rows: ValueRow[]; label: string }) 
           <dt className="col-span-2 font-sans text-[12px] text-dim sm:col-span-1">{name}</dt>
           <dd className="min-w-0 font-mono text-[12.5px] break-words text-foreground">
             {show ?? value}
-            {note && <span className="block font-sans text-[11.5px] text-faint">{note}</span>}
+            {note && <span className="block font-sans text-[12px] text-faint">{note}</span>}
           </dd>
           {plain ? <span /> : <CopyButton value={value} label={name} />}
         </div>

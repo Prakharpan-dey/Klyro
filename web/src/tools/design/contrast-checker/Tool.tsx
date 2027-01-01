@@ -112,7 +112,7 @@ function useContrast() {
                   <XIcon aria-hidden className="text-destructive" />
                 )}
                 <span className="min-w-0 flex-1 font-sans text-[12.5px] text-soft">{name}</span>
-                <span className="readout text-[10px] text-faint">
+                <span className="readout text-faint">
                   {level} · {least}
                 </span>
                 <span
@@ -239,7 +239,7 @@ function useBlindness() {
             <button
               type="button"
               onClick={() => setFile(undefined)}
-              className="self-start readout text-[10px] text-local hover:text-foreground"
+              className="self-start readout text-local hover:text-foreground"
             >
               {file.name} · take it away
             </button>
@@ -296,7 +296,7 @@ function useBlindness() {
                     className="size-4 border border-line"
                     style={{ background: other }}
                   />
-                  <span className="font-mono text-[11.5px]">
+                  <span className="font-mono text-[12px]">
                     {one} and {other}
                   </span>
                   <span className="text-faint">

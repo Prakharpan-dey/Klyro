@@ -208,7 +208,7 @@ export function BoxCanvas({
           <CaretRightIcon />
         </Button>
 
-        <span className="readout text-[10px] text-faint">
+        <span className="readout text-faint">
           {boxes.length} drawn · {matched.length} matched
         </span>
 
@@ -219,7 +219,7 @@ export function BoxCanvas({
           </Button>
         )}
 
-        <span id={hintId} className="ml-auto readout text-[10px] text-faint">
+        <span id={hintId} className="ml-auto readout text-faint">
           {hint}
         </span>
       </div>
@@ -252,7 +252,7 @@ export function BoxCanvas({
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={() => onBoxesChange(boxes.filter((b) => b !== box))}
                   aria-label={`Remove box at ${Math.round(box.x * 100)}, ${Math.round(box.y * 100)} percent`}
-                  className="absolute -top-2 -right-2 grid size-5 place-items-center border border-line-strong bg-card text-[10px] text-dim hover:text-foreground"
+                  className="absolute -top-2 -right-2 grid size-5 place-items-center border border-line-strong bg-card text-[12px] text-dim hover:text-foreground"
                 >
                   ×
                 </button>

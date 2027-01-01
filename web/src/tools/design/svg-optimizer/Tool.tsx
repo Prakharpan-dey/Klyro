@@ -70,7 +70,7 @@ function Compared({ made }: { made: DesignResult<'svg'> }) {
                 className="size-full object-contain"
               />
             </div>
-            <figcaption className="mt-1 readout text-[10px] text-faint normal-case">
+            <figcaption className="mt-1 readout text-faint normal-case">
               {label} · {formatBytes(new Blob([svg]).size)}
             </figcaption>
           </figure>
@@ -197,7 +197,7 @@ export default function SvgOptimizerTool() {
                               {made.facts.colours.slice(0, 24).map((hex) => (
                                 <span
                                   key={hex}
-                                  className="inline-flex items-center gap-1 text-[11px]"
+                                  className="inline-flex items-center gap-1 text-[12px]"
                                 >
                                   <span
                                     aria-hidden

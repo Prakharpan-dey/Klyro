@@ -69,9 +69,9 @@ function Rows({
           >
             <div className="min-w-0 font-sans">
               <div className="text-[12.5px] break-words text-foreground">{row.name}</div>
-              <div className="text-[11.5px] leading-snug text-faint">{row.detail}</div>
+              <div className="text-[12px] leading-snug text-faint">{row.detail}</div>
             </div>
-            <div className="readout text-[10px] break-words text-dim">{row.pages}</div>
+            <div className="readout break-words text-dim">{row.pages}</div>
           </li>
         ))}
       </ul>

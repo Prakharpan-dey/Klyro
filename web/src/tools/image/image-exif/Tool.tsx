@@ -64,7 +64,7 @@ export default function PhotoPrivacyTool() {
                 aria-hidden
               />
               <div className="min-w-0">
-                <div className="readout text-[10px] text-faint">{finding.label}</div>
+                <div className="readout text-faint">{finding.label}</div>
                 <div className="font-sans text-[12.5px] break-words text-foreground">
                   {finding.value}
                 </div>
@@ -82,7 +82,7 @@ export default function PhotoPrivacyTool() {
       )}
 
       {files.files.length > 1 && (
-        <p className="mt-3 readout text-[10px] text-faint">
+        <p className="mt-3 font-sans text-[12.5px] leading-relaxed text-faint">
           Showing the first of {files.files.length}; all of them get cleaned
         </p>
       )}

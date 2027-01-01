@@ -43,7 +43,9 @@ interface Live {
 export default function VoiceRecorderTool() {
   const about = useToolSeo(meta)?.about
   const job = useFileJob()
-  const [capture] = useState(() => captureFor((wanted) => navigator.mediaDevices.getUserMedia(wanted)))
+  const [capture] = useState(() =>
+    captureFor((wanted) => navigator.mediaDevices.getUserMedia(wanted)),
+  )
   const output = useOutputChoice('wav')
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState<string>()
@@ -232,7 +234,7 @@ export default function VoiceRecorderTool() {
                   style={{ width: `${level * 100}%` }}
                 />
               </div>
-              <div className="mt-1 flex justify-between readout text-[9px] text-faint">
+              <div className="mt-1 flex justify-between readout text-faint">
                 <span>−60 dB</span>
                 <span>0 dB</span>
               </div>
@@ -241,7 +243,7 @@ export default function VoiceRecorderTool() {
               <Button
                 onClick={stop}
                 variant="destructive"
-                className="h-auto px-6 py-3 text-[11.5px] font-semibold tracking-[0.12em]"
+                className="h-auto px-6 py-3 text-[12px] font-semibold tracking-[0.09em]"
               >
                 <StopIcon data-icon="inline-start" weight="fill" />
                 STOP
@@ -250,7 +252,7 @@ export default function VoiceRecorderTool() {
               <Button
                 onClick={() => void record()}
                 disabled={busy || job.status === 'running'}
-                className="h-auto px-6 py-3 text-[11.5px] font-semibold tracking-[0.12em]"
+                className="h-auto px-6 py-3 text-[12px] font-semibold tracking-[0.09em]"
               >
                 <MicrophoneIcon data-icon="inline-start" weight="fill" />
                 {status === 'asking'
@@ -293,7 +295,7 @@ export default function VoiceRecorderTool() {
             </p>
           )}
           <div className="mt-auto flex flex-col gap-3">
-            <div className="readout text-[10px] leading-relaxed text-local">
+            <div className="readout leading-relaxed text-local">
               {take
                 ? trimmed
                   ? `Saving ${formatStamp(end - start)}, from ${formatStamp(start)} to ${formatStamp(end)}`
@@ -303,7 +305,7 @@ export default function VoiceRecorderTool() {
             <Button
               onClick={save}
               disabled={!take || recording || job.status === 'running' || end - start < 0.1}
-              className="h-auto py-3 text-[11.5px] font-semibold tracking-[0.12em]"
+              className="h-auto py-3 text-[12px] font-semibold tracking-[0.09em]"
             >
               {job.status === 'running' ? 'RUNNING…' : 'SAVE'}
             </Button>

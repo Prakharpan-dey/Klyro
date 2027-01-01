@@ -159,11 +159,11 @@ export default function ImageBase64Tool() {
       {current && (
         <div className="mt-3.5 flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">
-            <span className="readout text-[10px] text-dim normal-case">
+            <span className="readout text-dim normal-case">
               {formatBytes(file.size)} {current.mime} → {formatBytes(output.length)} of text, about
               a third bigger
             </span>
-            <CopyButton value={output} label="the text" className="readout text-[10px]">
+            <CopyButton value={output} label="the text" className="readout">
               COPY ALL
             </CopyButton>
           </div>
@@ -174,10 +174,10 @@ export default function ImageBase64Tool() {
             rows={8}
             spellCheck={false}
             onFocus={(e) => e.currentTarget.select()}
-            className="min-h-40 font-mono text-[11.5px] break-all"
+            className="min-h-40 font-mono text-[12px] break-all"
           />
           {output.length > SHOW_CHARS && (
-            <p className="readout text-[10px] text-faint normal-case">
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">
               Showing the first {SHOW_CHARS.toLocaleString('en')} characters. Copy and save take all
               of it.
             </p>
@@ -242,7 +242,9 @@ export default function ImageBase64Tool() {
             </p>
           )}
           {decoded.ok.mismatch && (
-            <p className="readout text-[10px] text-egress normal-case">{decoded.ok.mismatch}</p>
+            <p className="font-sans text-[12.5px] leading-relaxed text-egress">
+              {decoded.ok.mismatch}
+            </p>
           )}
         </div>
       )}
@@ -311,7 +313,7 @@ export default function ImageBase64Tool() {
                 spellCheck={false}
                 placeholder="data:image/png;base64,iVBORw0KGgo… or bare base64. CSS url(…) and <img src> are fine too."
                 aria-invalid={Boolean(decoded.error)}
-                className="min-h-40 font-mono text-[11.5px] break-all"
+                className="min-h-40 font-mono text-[12px] break-all"
               />
             </Field>
           )}

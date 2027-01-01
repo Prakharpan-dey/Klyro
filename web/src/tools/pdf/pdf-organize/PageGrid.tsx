@@ -92,13 +92,13 @@ function Card({
           <div className="stripes size-full" />
         )}
         {page.deleted && (
-          <span className="absolute inset-x-2 top-1/2 -translate-y-1/2 border border-destructive/60 bg-background/80 py-1 text-center readout text-[10px] text-destructive">
+          <span className="absolute inset-x-2 top-1/2 -translate-y-1/2 border border-destructive/60 bg-background/80 py-1 text-center readout text-destructive">
             Removed
           </span>
         )}
       </button>
       <div className="flex items-center justify-between gap-1 border-t border-line-soft px-1.5 py-1.5">
-        <span className="pl-1 text-[10px] tracking-[0.08em] text-primary">
+        <span className="pl-1 text-[12px] tracking-[0.02em] text-primary">
           {String(position).padStart(2, '0')}
           <span className="text-faint"> · p{page.index + 1}</span>
         </span>

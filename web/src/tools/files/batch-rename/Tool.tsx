@@ -102,7 +102,7 @@ export default function BatchRenameTool() {
                   variant="outline"
                   size="sm"
                   onClick={() => setPattern(`${pattern}${part}`)}
-                  className="h-7 px-2 text-[11px]"
+                  className="h-7 px-2 text-[12px]"
                 >
                   {label}
                 </Button>
@@ -217,7 +217,7 @@ export default function BatchRenameTool() {
             {made.slice(0, SHOWN).map(({ file, name }, i) => (
               <li
                 key={i}
-                className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b border-line-soft px-3 py-1.5 font-mono text-[11.5px] last:border-0"
+                className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b border-line-soft px-3 py-1.5 font-mono text-[12px] last:border-0"
               >
                 <span className="truncate text-faint" title={file.name}>
                   {file.name}

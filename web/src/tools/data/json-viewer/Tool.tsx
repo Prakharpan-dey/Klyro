@@ -184,7 +184,7 @@ function Detail({ ask, at, onClear }: { ask: Ask; at: number[]; onClear?: () => 
           <code className="min-w-0 flex-1 font-mono text-[12px] break-all text-foreground">
             {shown.path}
           </code>
-          <CopyButton value={shown.path} label="the path" className="readout text-[10px]">
+          <CopyButton value={shown.path} label="the path" className="readout">
             COPY PATH
           </CopyButton>
         </div>

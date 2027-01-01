@@ -62,7 +62,7 @@ export default function DeletePagesTool() {
             className="h-10 text-sm"
           />
           {parsed?.error || keeping === 0 ? (
-            <p className="readout text-[10px] text-destructive">
+            <p className="font-sans text-[12.5px] leading-relaxed text-destructive">
               {parsed?.error ?? 'That removes every page. Leave at least one'}
             </p>
           ) : (

@@ -66,7 +66,7 @@ export function ComparePreview({
       }
     >
       <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
-        <p className="readout text-[10px] text-faint">
+        <p className="font-sans text-[12.5px] leading-relaxed text-faint">
           {hint ??
             (compare ? 'Press and hold the picture to see the original' : 'First picture, shrunk')}
         </p>
@@ -75,7 +75,7 @@ export function ComparePreview({
             type="button"
             aria-pressed={pinned}
             onClick={() => setPinned((p) => !p)}
-            className="readout border border-line px-2 py-1 text-[10px] text-dim hover:text-foreground aria-pressed:border-primary aria-pressed:text-primary"
+            className="readout border border-line px-2 py-1 text-dim hover:text-foreground aria-pressed:border-primary aria-pressed:text-primary"
           >
             {pinned ? 'Showing original' : 'Show original'}
           </button>
@@ -92,14 +92,14 @@ export function ComparePreview({
               className="block max-h-[min(60vh,560px)] max-w-full"
             />
             {showOriginal && (
-              <span className="absolute top-2 left-2 bg-background/80 px-1.5 py-0.5 readout text-[10px] text-foreground">
+              <span className="absolute top-2 left-2 bg-background/80 px-1.5 py-0.5 readout text-foreground">
                 Original
               </span>
             )}
             {overlay}
           </div>
         ) : (
-          <p className="py-16 readout text-[11px] text-dim">
+          <p className="py-16 readout text-dim">
             {preview.error ? 'This picture cannot be previewed' : 'Rendering the preview…'}
           </p>
         )}

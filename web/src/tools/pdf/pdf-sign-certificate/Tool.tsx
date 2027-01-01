@@ -101,7 +101,7 @@ export default function SignCertificateTool() {
               hint=".p12 or .pfx, the file holding your key"
             />
             {certificate && (
-              <p className="readout text-[10px] text-dim">
+              <p className="font-sans text-[12.5px] leading-relaxed text-dim">
                 {certificate.name} · {(certificate.size / 1024).toFixed(1)} KB
               </p>
             )}
@@ -117,11 +117,15 @@ export default function SignCertificateTool() {
               className="h-10 text-sm"
             />
             {status.signer && (
-              <p className="readout text-[10px] text-local">
+              <p className="font-sans text-[12.5px] leading-relaxed text-local">
                 {status.signer} · valid to {status.until}
               </p>
             )}
-            {status.error && <p className="readout text-[10px] text-destructive">{status.error}</p>}
+            {status.error && (
+              <p className="font-sans text-[12.5px] leading-relaxed text-destructive">
+                {status.error}
+              </p>
+            )}
           </Field>
 
           <Field label="Shown to whoever opens it" htmlFor="sig-name">

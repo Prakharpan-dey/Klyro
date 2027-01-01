@@ -76,7 +76,7 @@ export default function WatermarkTool() {
                   key={p}
                   type="button"
                   onClick={() => setText(p)}
-                  className="border border-line px-2 py-1 text-[10.5px] tracking-[0.06em] text-soft hover:border-primary hover:text-foreground"
+                  className="border border-line px-2 py-1 text-[12px] tracking-[0.02em] text-soft hover:border-primary hover:text-foreground"
                 >
                   {p}
                 </button>

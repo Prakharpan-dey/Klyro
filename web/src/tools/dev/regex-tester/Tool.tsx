@@ -195,7 +195,7 @@ export default function RegexTesterTool() {
                   total={made.total}
                   caption={
                     made.total > 50 ? (
-                      <p className="mt-2 readout text-[10px] text-faint normal-case">
+                      <p className="mt-2 font-sans text-[12.5px] leading-relaxed text-faint">
                         First 50 of {made.total.toLocaleString('en')} shown
                       </p>
                     ) : undefined

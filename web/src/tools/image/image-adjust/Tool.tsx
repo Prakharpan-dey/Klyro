@@ -99,7 +99,7 @@ export default function ImageAdjustTool() {
             type="button"
             onClick={() => setValues(NEUTRAL)}
             disabled={neutral}
-            className="self-start readout text-[11px] text-dim underline-offset-4 hover:text-foreground hover:underline disabled:opacity-40 disabled:hover:no-underline"
+            className="self-start readout text-dim underline-offset-4 hover:text-foreground hover:underline disabled:opacity-40 disabled:hover:no-underline"
           >
             Reset all
           </button>

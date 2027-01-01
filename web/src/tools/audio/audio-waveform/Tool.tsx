@@ -352,7 +352,7 @@ export default function AudioWaveformTool() {
                     { value: 'svg', label: 'SVG' },
                   ]}
                 />
-                <p className="readout text-[10px] text-faint">
+                <p className="font-sans text-[12.5px] leading-relaxed text-faint">
                   {format === 'svg'
                     ? 'Sharp at any size; for websites and print'
                     : 'A plain picture that opens anywhere'}

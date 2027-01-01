@@ -83,7 +83,7 @@ export default function VideoToMp3Tool() {
                 { value: '320', label: '320 kbps' },
               ]}
             />
-            <p className="readout text-[10px] text-faint">
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">
               {kbps === 128
                 ? 'Fine for speech, lectures and voice notes'
                 : kbps === 192

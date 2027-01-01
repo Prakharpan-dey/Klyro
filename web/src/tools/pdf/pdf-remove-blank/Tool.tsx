@@ -57,20 +57,20 @@ export default function RemoveBlankTool() {
               key={index}
               title={`Page ${index + 1}: ${(value * 100).toFixed(2)}% ink`}
               className={cn(
-                'flex h-12 w-12 flex-col items-center justify-center border text-[10px]',
+                'flex h-12 w-12 flex-col items-center justify-center border text-[12px]',
                 blank
                   ? 'border-egress/50 bg-egress/10 text-egress'
                   : 'border-line-soft bg-well text-dim',
               )}
             >
               <span>{index + 1}</span>
-              <span className="text-[9px]">{(value * 100).toFixed(1)}%</span>
+              <span className="text-[12px]">{(value * 100).toFixed(1)}%</span>
             </div>
           )
         })}
       </div>
       {blankNow.length > 0 && (
-        <p className="mt-3 readout text-[10px] text-egress">
+        <p className="mt-3 font-sans text-[12.5px] leading-relaxed text-egress">
           Removing {formatPageList(blankNow.map(([, i]) => i))}
         </p>
       )}

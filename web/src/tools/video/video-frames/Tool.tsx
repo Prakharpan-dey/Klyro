@@ -109,7 +109,7 @@ export default function VideoFramesTool() {
                 aria-invalid={intervalBad}
               />
               {intervalBad && (
-                <p className="readout text-[10px] text-egress">
+                <p className="font-sans text-[12.5px] leading-relaxed text-egress">
                   At least 0.04 s, one frame at 25 fps
                 </p>
               )}
@@ -124,7 +124,7 @@ export default function VideoFramesTool() {
                 aria-invalid={plan.rejected.length > 0}
               />
               {duration > 0 && plan.rejected.length > 0 && (
-                <p className="readout text-[10px] text-egress">
+                <p className="font-sans text-[12.5px] leading-relaxed text-egress">
                   Skipped {plan.rejected.join(', ')}: not a time inside this clip
                 </p>
               )}

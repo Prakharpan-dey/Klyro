@@ -186,7 +186,7 @@ export default function FontViewerTool() {
                   >
                     {String.fromCodePoint(code)}
                   </span>
-                  <span className="mt-1 font-mono text-[9px] text-faint">
+                  <span className="mt-1 font-mono text-[12px] text-faint">
                     {code.toString(16).toUpperCase().padStart(4, '0')}
                   </span>
                 </li>
@@ -204,7 +204,7 @@ export default function FontViewerTool() {
                     SHOW MORE
                   </Button>
                 )}
-                <span className="readout text-[10px] text-faint normal-case">
+                <span className="readout text-faint normal-case">
                   {Math.min(signs.length, shown).toLocaleString('en')} of{' '}
                   {signs.length.toLocaleString('en')}
                 </span>
@@ -220,7 +220,7 @@ export default function FontViewerTool() {
         <div className={fonts.length > 1 ? 'grid grid-cols-1 gap-6 lg:grid-cols-2' : ''}>
           {fonts.map((font, i) => (
             <section key={`${i} ${font.file.name}`} className="min-w-0">
-              <h2 className="mt-3.5 truncate readout text-[10px] text-dim normal-case">
+              <h2 className="mt-3.5 truncate readout text-dim normal-case">
                 {font.file.name} · {formatBytes(font.file.size)}
               </h2>
               {font.family && (

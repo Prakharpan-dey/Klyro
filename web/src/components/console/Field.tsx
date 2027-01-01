@@ -17,7 +17,7 @@ export function Field({ label, htmlFor, aside, className, children }: FieldProps
         <Label htmlFor={htmlFor} className="label">
           {label}
         </Label>
-        {aside && <span className="readout text-[10px] text-foreground">{aside}</span>}
+        {aside && <span className="readout text-foreground">{aside}</span>}
       </div>
       {children}
     </div>

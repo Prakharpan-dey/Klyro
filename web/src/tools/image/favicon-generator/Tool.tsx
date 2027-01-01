@@ -75,7 +75,7 @@ function Tile({
           </div>
         ))}
       </div>
-      <figcaption className="readout text-[10px] text-dim">{label}</figcaption>
+      <figcaption className="readout text-dim">{label}</figcaption>
     </figure>
   )
 }
@@ -269,11 +269,11 @@ export default function FaviconGeneratorTool() {
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-3">
               <span className="label">For the &lt;head&gt; of every page</span>
-              <CopyButton value={snippet} label="the link tags" className="readout text-[10px]">
+              <CopyButton value={snippet} label="the link tags" className="readout">
                 COPY
               </CopyButton>
             </div>
-            <pre className="overflow-x-auto border border-line-soft bg-well p-3 font-mono text-[11.5px] leading-relaxed text-soft">
+            <pre className="overflow-x-auto border border-line-soft bg-well p-3 font-mono text-[12px] leading-relaxed text-soft">
               {snippet}
             </pre>
             <p className="font-sans text-[12px] leading-relaxed text-faint">

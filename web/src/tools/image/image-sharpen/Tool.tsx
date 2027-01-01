@@ -21,7 +21,7 @@ import { useCentreCrop } from './useCentreCrop'
 function ActualSize({ title, src, width }: { title: string; src: string | null; width: number }) {
   return (
     <figure className="flex min-w-0 flex-col gap-1.5">
-      <figcaption className="readout text-[10px] text-faint">{title}</figcaption>
+      <figcaption className="readout text-faint">{title}</figcaption>
       <div className="overflow-hidden border border-line-soft bg-raised">
         {src ? (
           <img
@@ -97,11 +97,11 @@ export default function ImageSharpenTool() {
                 )
               }
             >
-              <p className="mt-3.5 readout text-[10px] text-faint">
+              <p className="mt-3.5 font-sans text-[12.5px] leading-relaxed text-faint">
                 One screen pixel per picture pixel, where sharpening actually shows
               </p>
               {crop.error ? (
-                <p className="mt-3 py-10 text-center readout text-[11px] text-dim">
+                <p className="mt-3 py-10 text-center readout text-dim">
                   This picture cannot be previewed
                 </p>
               ) : (

@@ -157,7 +157,7 @@ export default function LogoTool() {
             />
             <p
               role="status"
-              className={`readout text-[10px] ${wrongType || pictureError ? 'text-destructive' : 'text-dim'}`}
+              className={`font-sans text-[12.5px] leading-relaxed ${wrongType || pictureError ? 'text-destructive' : 'text-dim'}`}
             >
               {wrongType
                 ? 'That file is not a picture this tool can read'
@@ -219,11 +219,15 @@ export default function LogoTool() {
                   className="h-10 text-sm"
                 />
                 {parsed?.error && (
-                  <p className="readout text-[10px] text-destructive">{parsed.error}</p>
+                  <p className="font-sans text-[12.5px] leading-relaxed text-destructive">
+                    {parsed.error}
+                  </p>
                 )}
               </>
             ) : (
-              <p className={`readout text-[10px] ${onlyFirst ? 'text-destructive' : 'text-faint'}`}>
+              <p
+                className={`font-sans text-[12.5px] leading-relaxed ${onlyFirst ? 'text-destructive' : 'text-faint'}`}
+              >
                 {onlyFirst
                   ? 'This PDF has one page, so nothing would be stamped'
                   : scope === 'all'

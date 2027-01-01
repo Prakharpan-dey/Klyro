@@ -277,7 +277,7 @@ export default function EditPdfTool() {
                 event.target.value = ''
               }}
             />
-            <p role="status" className="readout text-[10px] text-faint">
+            <p role="status" className="font-sans text-[12.5px] leading-relaxed text-faint">
               {imageError ??
                 (adding
                   ? 'Now drag a box on the page, or click for the usual size'
@@ -426,7 +426,7 @@ export default function EditPdfTool() {
                   <div className="grid grid-cols-4 gap-2">
                     {(['x', 'y', 'w', 'h'] as const).map((key) => (
                       <label key={key} className="flex flex-col gap-1">
-                        <span className="readout text-[10px] text-faint">{key.toUpperCase()}</span>
+                        <span className="readout text-faint">{key.toUpperCase()}</span>
                         <Input
                           type="number"
                           step={0.5}
@@ -441,7 +441,7 @@ export default function EditPdfTool() {
               )}
 
               {item.kind === 'line' && (
-                <p className="readout text-[10px] text-faint">
+                <p className="font-sans text-[12.5px] leading-relaxed text-faint">
                   From {percent(item.from.x)}%, {percent(item.from.y)}% to {percent(item.to.x)}%,{' '}
                   {percent(item.to.y)}% · drag either end to change it
                 </p>
@@ -460,7 +460,7 @@ export default function EditPdfTool() {
             </div>
           ) : (
             items.length > 0 && (
-              <p className="readout text-[10px] text-faint">
+              <p className="font-sans text-[12.5px] leading-relaxed text-faint">
                 Click an item on the page, or Tab to it, to change it
               </p>
             )
@@ -476,7 +476,7 @@ export default function EditPdfTool() {
               <ArrowCounterClockwiseIcon />
               UNDO
             </Button>
-            <span className="readout text-[10px] text-faint">or Ctrl+Z</span>
+            <span className="readout text-faint">or Ctrl+Z</span>
           </div>
 
           <p className="font-sans text-[12px] leading-relaxed text-faint">

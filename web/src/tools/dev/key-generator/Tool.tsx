@@ -77,7 +77,7 @@ export default function KeyGeneratorTool() {
           <Button
             onClick={make}
             disabled={busy}
-            className="h-auto py-3 text-[11.5px] font-semibold tracking-[0.12em]"
+            className="h-auto py-3 text-[12px] font-semibold tracking-[0.09em]"
           >
             {busy ? 'MAKING…' : 'MAKE A KEY PAIR'}
           </Button>

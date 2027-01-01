@@ -56,7 +56,7 @@ export default function VideoAudioTool() {
                 { value: 'audio', label: 'Sound only' },
               ]}
             />
-            <p className="readout text-[10px] text-faint">
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">
               {keep === 'video'
                 ? 'A silent copy of the clip, same picture, smaller file'
                 : 'The sound track on its own, as .m4a'}

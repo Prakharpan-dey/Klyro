@@ -15,7 +15,7 @@ import { meta } from './meta'
 function Line({ label, value, good }: { label: string; value: string; good?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-3 bg-well px-3 py-2">
-      <span className="readout text-[10px] text-faint">{label}</span>
+      <span className="readout text-faint">{label}</span>
       <span
         className={cn(
           'font-sans text-[12.5px] text-right',

@@ -266,7 +266,7 @@ export default function MetronomeTool() {
           <Button
             onClick={on ? stop : () => void start()}
             variant={on ? 'destructive' : 'default'}
-            className="h-auto px-8 py-3 text-[11.5px] font-semibold tracking-[0.12em]"
+            className="h-auto px-8 py-3 text-[12px] font-semibold tracking-[0.09em]"
           >
             {on ? (
               <StopIcon data-icon="inline-start" weight="fill" />
@@ -284,7 +284,7 @@ export default function MetronomeTool() {
               event.preventDefault()
               tap()
             }}
-            className="h-auto touch-manipulation px-8 py-3 text-[11.5px] font-semibold tracking-[0.12em]"
+            className="h-auto touch-manipulation px-8 py-3 text-[12px] font-semibold tracking-[0.09em]"
           >
             <HandTapIcon data-icon="inline-start" />
             TAP

@@ -130,7 +130,7 @@ export default function ImageStraightenTool() {
                 onChange={(e) => setClamped(e.target.valueAsNumber)}
                 className="w-24"
               />
-              <span className="readout text-[10px] text-faint">degrees · + is clockwise</span>
+              <span className="readout text-faint">degrees · + is clockwise</span>
               <Button
                 variant="outline"
                 className="ml-auto h-8"

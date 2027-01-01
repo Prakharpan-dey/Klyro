@@ -191,6 +191,11 @@ export default function ViewPdfTool() {
             hint="The file is opened in this tab only."
           />
         )}
+        {files.rejected > 0 && !file && (
+          <p role="alert" className="mt-2 font-sans text-[12.5px] leading-relaxed text-egress">
+            That file is not a PDF
+          </p>
+        )}
 
         {file && (
           <>
@@ -204,7 +209,7 @@ export default function ViewPdfTool() {
               >
                 <CaretLeftIcon />
               </Button>
-              <span className="readout min-w-24 text-center text-[11px] text-dim">
+              <span className="readout min-w-24 text-center text-dim">
                 {pageCount ? `${page + 1} / ${pageCount}` : '…'}
               </span>
               <Button
@@ -227,9 +232,7 @@ export default function ViewPdfTool() {
               >
                 <MinusIcon />
               </Button>
-              <span className="readout w-14 text-center text-[11px] text-dim">
-                {Math.round(zoom * 100)}%
-              </span>
+              <span className="readout w-14 text-center text-dim">{Math.round(zoom * 100)}%</span>
               <Button
                 variant="outline"
                 size="sm"

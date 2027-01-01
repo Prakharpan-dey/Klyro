@@ -64,7 +64,7 @@ export default function SplitBookmarksTool() {
                   <span className="min-w-0 font-sans text-[12.5px] break-words text-foreground">
                     {names[i]}
                   </span>
-                  <span className="readout shrink-0 text-[10px] text-dim">
+                  <span className="readout shrink-0 text-dim">
                     {s.start === s.end ? `p ${s.start + 1}` : `pp ${s.start + 1}-${s.end + 1}`}
                   </span>
                 </li>
@@ -87,7 +87,9 @@ export default function SplitBookmarksTool() {
             />
           </Field>
 
-          {file && !read && <p className="readout text-[10px] text-faint">Reading bookmarks…</p>}
+          {file && !read && (
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">Reading bookmarks…</p>
+          )}
           {read?.error && <ReadProblem error={read.error} />}
           {outline && !sections.length && (
             <p role="alert" className="font-sans text-[12.5px] leading-relaxed text-egress">

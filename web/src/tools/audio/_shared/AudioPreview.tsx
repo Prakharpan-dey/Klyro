@@ -75,7 +75,7 @@ export function AudioPreview({
               onClick={() => onPick?.(i)}
               aria-pressed={f === file}
               className={cn(
-                'max-w-[220px] truncate border px-2 py-1 readout text-[10px]',
+                'max-w-[220px] truncate border px-2 py-1 readout',
                 f === file
                   ? 'border-primary text-foreground'
                   : 'border-line-soft text-dim hover:text-foreground',

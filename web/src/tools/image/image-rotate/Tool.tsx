@@ -79,7 +79,7 @@ export default function ImageRotateTool() {
             </div>
           </Field>
 
-          <p role="status" className="readout text-[11px] text-primary">
+          <p role="status" className="readout text-primary">
             {changed ? `Each picture will be ${describe}.` : 'No change yet.'}
           </p>
 

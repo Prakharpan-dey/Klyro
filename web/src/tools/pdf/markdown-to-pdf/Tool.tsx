@@ -90,7 +90,7 @@ export default function MarkdownToPdfTool() {
               className="max-h-96 min-h-40 font-mono text-sm"
             />
             {unread && unread === file && (
-              <p role="alert" className="readout text-[10px] text-destructive">
+              <p role="alert" className="font-sans text-[12.5px] leading-relaxed text-destructive">
                 {unread.name} could not be read as text.
               </p>
             )}

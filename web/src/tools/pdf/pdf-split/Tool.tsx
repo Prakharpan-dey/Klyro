@@ -114,7 +114,7 @@ export default function SplitTool() {
           )}
 
           {error ? (
-            <p className="readout text-[10px] text-destructive">{error}</p>
+            <p className="font-sans text-[12.5px] leading-relaxed text-destructive">{error}</p>
           ) : (
             <p className="font-sans text-[12px] leading-relaxed text-faint">
               Use commas between parts. <span className="font-mono">8-</span> means page 8 to the

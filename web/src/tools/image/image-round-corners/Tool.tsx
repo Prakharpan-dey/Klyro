@@ -111,7 +111,7 @@ export default function ImageRoundCornersTool() {
               />
             </Field>
           ) : (
-            <p role="status" className="readout text-[11px] text-primary">
+            <p role="status" className="readout text-primary">
               Each picture is cut to a square from its centre, then to a circle.
             </p>
           )}

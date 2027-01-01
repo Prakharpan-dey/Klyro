@@ -51,7 +51,7 @@ export function FileRow({ file, detail, onRemove, className }: FileRowProps) {
         >
           {file.name}
         </div>
-        <div className="text-[10px] leading-snug tracking-[0.06em] text-dim uppercase">
+        <div className="text-[12px] leading-snug tracking-[0.02em] text-dim uppercase">
           {detail}
         </div>
       </div>

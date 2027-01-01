@@ -160,11 +160,11 @@ export function PagePreview({
           <CaretRightIcon />
         </Button>
         {meta && pages > 0 && (
-          <span className="readout text-[10px] text-faint">
+          <span className="readout text-faint">
             Page {shown + 1} of {pages}
           </span>
         )}
-        {hint && <span className="ml-auto readout text-[10px] text-faint">{hint}</span>}
+        {hint && <span className="ml-auto readout text-faint">{hint}</span>}
       </div>
 
       <div className="mt-3 flex justify-center border border-line-soft bg-raised p-4">

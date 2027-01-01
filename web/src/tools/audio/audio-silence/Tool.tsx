@@ -95,7 +95,7 @@ export default function AudioSilenceTool() {
               onValueChange={([v]) => setThresholdDb(v)}
               aria-label="Silence threshold"
             />
-            <p className="readout text-[10px] text-faint">
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">
               Raise it if room noise or hiss is being kept; lower it if quiet words are being cut
             </p>
           </Field>
@@ -118,7 +118,7 @@ export default function AudioSilenceTool() {
               onValueChange={([v]) => setPadSeconds(v)}
               aria-label="Silence kept either side"
             />
-            <p className="readout text-[10px] text-faint">
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">
               A little of each gap stays, so sentences do not run into each other
             </p>
           </Field>

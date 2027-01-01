@@ -106,7 +106,7 @@ export default function FileHashTool() {
               <span className="truncate font-sans text-[12.5px] text-foreground" title={r.name}>
                 {r.name}
               </span>
-              <span className="readout shrink-0 text-[10px] text-dim">{formatBytes(r.size)}</span>
+              <span className="readout shrink-0 text-dim">{formatBytes(r.size)}</span>
             </div>
             {HASHES.map((h) => {
               const value = r.hashes[h.id]
@@ -120,10 +120,10 @@ export default function FileHashTool() {
                     hit && 'bg-local/10',
                   )}
                 >
-                  <span className="readout w-16 shrink-0 text-[10px] text-faint">{h.label}</span>
+                  <span className="readout w-16 shrink-0 text-faint">{h.label}</span>
                   <code
                     className={cn(
-                      'min-w-0 flex-1 font-mono text-[11.5px] break-all',
+                      'min-w-0 flex-1 font-mono text-[12px] break-all',
                       hit ? 'text-local' : value ? 'text-soft' : 'text-dim',
                     )}
                   >
@@ -169,7 +169,7 @@ export default function FileHashTool() {
                 role="status"
                 data-match={results.length ? (matches.length ? 'yes' : 'no') : 'pending'}
                 className={cn(
-                  'readout text-[10px] normal-case',
+                  'readout normal-case',
                   !results.length
                     ? 'text-faint'
                     : matches.length

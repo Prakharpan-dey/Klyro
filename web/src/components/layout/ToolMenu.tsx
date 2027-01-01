@@ -172,7 +172,7 @@ export function ToolMenu({
           <>
             <p
               role="status"
-              className="px-3 pt-2.5 pb-1 font-sans text-[11.5px] break-words text-faint"
+              className="px-3 pt-2.5 pb-1 font-sans text-[12px] break-words text-faint"
             >
               {found.length
                 ? `${found.length} found${found.length > MOST_FOUND ? `, the best ${MOST_FOUND} shown` : ''}`
@@ -189,7 +189,7 @@ export function ToolMenu({
                 className={cn(row, ring, tall, text, 'px-3 font-sans text-soft')}
               >
                 <span className="flex-1 truncate">{term}</span>
-                <span className="text-[11px] text-faint">Section</span>
+                <span className="text-[12px] text-faint">Section</span>
               </button>
             ))}
             {found.slice(0, MOST_FOUND).map((tool) => item(tool, { where: true, found: true }))}
@@ -249,7 +249,7 @@ export function ToolMenu({
                         <CaretRightIcon
                           aria-hidden
                           className={cn(
-                            'shrink-0 text-[10px] text-faint transition-transform motion-reduce:transition-none',
+                            'shrink-0 text-[12px] text-faint transition-transform motion-reduce:transition-none',
                             open && 'rotate-90',
                           )}
                         />
@@ -271,12 +271,12 @@ export function ToolMenu({
           <>
             {pinned.length > 0 && (
               <section aria-label="Pinned" className="border-b border-line-soft pb-1.5">
-                <h2 className="px-3 pt-3 pb-1 font-sans text-[11.5px] text-faint">Pinned</h2>
+                <h2 className="px-3 pt-3 pb-1 font-sans text-[12px] text-faint">Pinned</h2>
                 {pinned.map((tool, i) => item(tool, { where: true, kept: i }))}
               </section>
             )}
             <section aria-label="Sections">
-              <h2 className="px-3 pt-3 pb-1 font-sans text-[11.5px] text-faint">Sections</h2>
+              <h2 className="px-3 pt-3 pb-1 font-sans text-[12px] text-faint">Sections</h2>
               {sections.map(({ id, label, tools: all }) => (
                 <button
                   key={id}
@@ -293,12 +293,12 @@ export function ToolMenu({
                     {id === here && <span className="sr-only"> (you are here)</span>}
                   </span>
                   <span className="text-faint tabular-nums">{all.length}</span>
-                  <CaretRightIcon aria-hidden className="shrink-0 text-[10px] text-faint" />
+                  <CaretRightIcon aria-hidden className="shrink-0 text-[12px] text-faint" />
                 </button>
               ))}
             </section>
             {!pinned.length && (
-              <p className="px-3 pt-3 font-sans text-[11.5px] leading-relaxed text-faint">
+              <p className="px-3 pt-3 font-sans text-[12px] leading-relaxed text-faint">
                 Pin the tools you use often, and they show here.
               </p>
             )}
@@ -361,7 +361,7 @@ function ToolRow({
       >
         <span className="min-w-0 flex-1">{tool.title}</span>
         {where && (
-          <span className="shrink-0 text-[11px] text-faint">{categoryLabel[tool.category]}</span>
+          <span className="shrink-0 text-[12px] text-faint">{categoryLabel[tool.category]}</span>
         )}
       </Link>
       <PinButton

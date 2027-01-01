@@ -132,7 +132,7 @@ export default function FileDetailsTool() {
                       <summary className="cursor-pointer font-sans text-[12px] text-dim hover:text-foreground">
                         Its first bytes
                       </summary>
-                      <pre className="mt-2 overflow-x-auto border border-line-soft bg-well p-3 font-mono text-[11px] leading-relaxed text-soft">
+                      <pre className="mt-2 overflow-x-auto border border-line-soft bg-well p-3 font-mono text-[12px] leading-relaxed text-soft">
                         {hexLines(entry.made.start, 128)}
                       </pre>
                     </details>

@@ -138,7 +138,7 @@ export default function ImagePaletteTool() {
                   className="flex w-full flex-col text-left hover:opacity-90"
                 >
                   <span
-                    className="flex h-20 items-end p-2 readout text-[10px]"
+                    className="flex h-20 items-end p-2 readout"
                     style={{ background: s.hex, color: inkFor(s.rgb) }}
                   >
                     {copied === s.hex ? 'Copied' : formatShare(s.share)}
@@ -161,12 +161,12 @@ export default function ImagePaletteTool() {
           <div className="mt-4 flex flex-col gap-2">
             <div className="flex items-center justify-between gap-3">
               <span className="label">Copy all</span>
-              <CopyButton value={text} label="the whole palette" className="readout text-[10px]">
+              <CopyButton value={text} label="the whole palette" className="readout">
                 COPY {FORMATS.find((f) => f.value === format)?.label}
               </CopyButton>
             </div>
             <Segmented label="Copy format" value={format} onChange={setFormat} options={FORMATS} />
-            <pre className="max-h-48 overflow-auto border border-line-soft bg-well p-3 font-mono text-[11.5px] leading-relaxed text-soft">
+            <pre className="max-h-48 overflow-auto border border-line-soft bg-well p-3 font-mono text-[12px] leading-relaxed text-soft">
               {text}
             </pre>
           </div>

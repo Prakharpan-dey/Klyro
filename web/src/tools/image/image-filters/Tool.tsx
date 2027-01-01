@@ -123,9 +123,7 @@ export default function ImageFiltersTool() {
                       <Swatch source={small} filter={preset.id} dark={dark} light={light} />
                     )}
                   </span>
-                  <span className="readout text-[10px] leading-tight text-soft">
-                    {preset.label}
-                  </span>
+                  <span className="readout leading-tight text-soft">{preset.label}</span>
                 </button>
               ))}
             </div>

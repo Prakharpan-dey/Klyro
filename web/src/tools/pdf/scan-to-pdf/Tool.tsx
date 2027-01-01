@@ -112,7 +112,7 @@ export default function ScanToPdfTool() {
             className="mx-auto max-h-[46vh] w-full object-contain"
           />
           {!live && (
-            <div className="absolute inset-0 flex items-center justify-center readout text-[11px] text-faint">
+            <div className="absolute inset-0 flex items-center justify-center readout text-faint">
               {error ?? 'Camera is off'}
             </div>
           )}

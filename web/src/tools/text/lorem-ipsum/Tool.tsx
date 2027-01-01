@@ -85,7 +85,7 @@ export default function LoremIpsumTool() {
             variant="outline"
             size="sm"
             onClick={() => setSeed(newSeed())}
-            className="self-start tracking-[0.1em]"
+            className="self-start tracking-[0.06em] whitespace-nowrap"
           >
             <ArrowsClockwiseIcon data-icon="inline-start" />
             ANOTHER TEXT

@@ -222,12 +222,14 @@ export default function ColorPickerTool() {
             />
           )}
           {files.rejected > 0 && !file && (
-            <p className="mt-2 readout text-[10px] text-egress">That file is not a picture</p>
+            <p className="mt-2 font-sans text-[12.5px] leading-relaxed text-egress">
+              That file is not a picture
+            </p>
           )}
 
           <CutShortNotice files={files.files} />
           {error && <p className="mt-3 font-sans text-sm text-destructive">{error}</p>}
-          {reading && <p className="mt-3 readout text-[11px] text-faint">Reading the picture…</p>}
+          {reading && <p className="mt-3 readout text-faint">Reading the picture…</p>}
 
           {source && (
             <>
@@ -265,10 +267,10 @@ export default function ColorPickerTool() {
                           className="size-3.5 border border-line"
                           style={{ background: hover.hex }}
                         />
-                        <span className="readout text-[11px] text-foreground">
+                        <span className="readout text-foreground">
                           {hover.alpha === 0 ? 'clear' : hover.hex}
                         </span>
-                        <span className="readout ml-auto text-[10px] text-dim">
+                        <span className="readout ml-auto text-dim">
                           {hover.x},{hover.y}
                         </span>
                       </div>
@@ -300,14 +302,14 @@ export default function ColorPickerTool() {
                 style={{ background: pinned.hex, color: inkFor(pinned.rgb) }}
               >
                 <span className="font-mono text-lg font-medium">{pinned.hex}</span>
-                <span className="readout text-[10px]">
+                <span className="readout">
                   x {pinned.x} · y {pinned.y}
                 </span>
               </div>
               <div className="flex flex-col gap-px border border-line-soft bg-line-soft">
                 {rows.map((r) => (
                   <div key={r.id} className="flex items-center gap-3 bg-well px-3 py-1.5">
-                    <span className="readout w-12 shrink-0 text-[10px] text-faint">{r.label}</span>
+                    <span className="readout w-12 shrink-0 text-faint">{r.label}</span>
                     <code className="min-w-0 flex-1 font-mono text-[12px] break-all text-soft">
                       {r.value}
                     </code>
@@ -316,7 +318,7 @@ export default function ColorPickerTool() {
                 ))}
               </div>
               {pinned.alpha < 255 && (
-                <p className="readout text-[10px] text-egress normal-case">
+                <p className="font-sans text-[12.5px] leading-relaxed text-egress">
                   {pinned.alpha === 0
                     ? 'This pixel is fully transparent, so it shows no colour at all; the values above are what the file stores underneath.'
                     : `This pixel is ${Math.round((pinned.alpha / 255) * 100)}% opaque; the values above are its colour without the transparency.`}
@@ -364,7 +366,7 @@ export default function ColorPickerTool() {
                       )}
                       style={{ background: p.hex }}
                     />
-                    <code className="flex-1 font-mono text-[11.5px] text-soft">{p.hex}</code>
+                    <code className="flex-1 font-mono text-[12px] text-soft">{p.hex}</code>
                     <CopyButton value={p.hex} label={p.hex} />
                   </li>
                 ))}

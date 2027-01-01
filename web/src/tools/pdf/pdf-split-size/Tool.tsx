@@ -76,10 +76,12 @@ export default function SplitSizeTool() {
             className="h-10 text-base"
           />
           {!valid && (
-            <p className="readout text-[10px] text-destructive">Enter {LEAST_MB} MB or more</p>
+            <p className="font-sans text-[12.5px] leading-relaxed text-destructive">
+              Enter {LEAST_MB} MB or more
+            </p>
           )}
           {allFit && (
-            <p className="readout text-[10px] text-egress">
+            <p className="font-sans text-[12.5px] leading-relaxed text-egress">
               {files.list.length === 1
                 ? `This PDF is ${formatBytes(files.list[0].size)}, already within the limit`
                 : 'These PDFs are all within the limit already'}

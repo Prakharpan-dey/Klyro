@@ -84,7 +84,7 @@ export function SignaturePad({ onChange }: SignaturePadProps) {
         className="h-32 w-full touch-none border border-line bg-white"
       />
       <div className="flex items-center justify-between">
-        <span className="readout text-[10px] text-faint">
+        <span className="readout text-faint">
           {hasInk ? 'Signature ready' : 'Draw with a mouse, pen or finger'}
         </span>
         <Button variant="outline" size="sm" onClick={clear} disabled={!hasInk}>

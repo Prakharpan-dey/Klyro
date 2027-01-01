@@ -100,7 +100,7 @@ export default function ResizeVideoTool() {
                 aria-invalid={!valid}
               />
               {!valid && (
-                <p className="readout text-[10px] text-egress">
+                <p className="font-sans text-[12.5px] leading-relaxed text-egress">
                   Between {MIN_HEIGHT} and {MAX_HEIGHT} pixels
                 </p>
               )}

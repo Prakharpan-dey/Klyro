@@ -39,7 +39,7 @@ export default function OcrTool() {
                 { value: 'eng+hin', label: 'Both' },
               ]}
             />
-            <p className="readout text-[10px] text-faint">
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">
               {language === 'eng+hin'
                 ? 'Both models load, which is slower but handles mixed pages'
                 : 'Pick what is actually on the page; a wrong guess reads as nonsense'}
@@ -56,7 +56,7 @@ export default function OcrTool() {
                 { value: 'text', label: 'Text file' },
               ]}
             />
-            <p className="readout text-[10px] text-faint">
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">
               {output === 'searchable'
                 ? 'The page looks unchanged; the words go behind it, invisible'
                 : 'Plain text, in reading order, with no formatting'}
@@ -74,7 +74,7 @@ export default function OcrTool() {
                 { value: '300', label: 'Careful' },
               ]}
             />
-            <p className="readout text-[10px] text-faint">
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">
               {dpi} dpi · small print and faint scans want the careful setting
             </p>
           </Field>

@@ -85,7 +85,10 @@ export default function ImageDpiTool() {
                 className="h-10 text-sm"
               />
               {!valid && (
-                <p role="alert" className="readout text-[10px] text-destructive normal-case">
+                <p
+                  role="alert"
+                  className="font-sans text-[12.5px] leading-relaxed text-destructive"
+                >
                   Enter a whole number from 1 to {MAX_DPI}.
                 </p>
               )}
@@ -103,7 +106,7 @@ export default function ImageDpiTool() {
                     <span className="truncate font-sans text-[12px] text-soft" title={f.name}>
                       {f.name}
                     </span>
-                    <span className="readout shrink-0 text-[10px] text-dim normal-case">
+                    <span className="readout shrink-0 text-dim normal-case">
                       {current.get(f) ?? '…'}
                     </span>
                   </li>

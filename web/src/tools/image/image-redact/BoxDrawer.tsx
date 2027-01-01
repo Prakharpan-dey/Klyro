@@ -67,7 +67,7 @@ export function BoxDrawer({ boxes, onAdd, onRemove }: BoxDrawerProps) {
           className="pointer-events-none absolute border border-primary"
           style={place(box)}
         >
-          <span className="absolute -top-px -left-px bg-primary px-1 readout text-[9px] leading-tight text-primary-foreground">
+          <span className="absolute -top-px -left-px bg-primary px-1 readout leading-tight text-primary-foreground">
             {i + 1}
           </span>
           <button

@@ -127,7 +127,7 @@ export default function CipherTool() {
                     <span className="w-6 shrink-0 text-right text-faint">{each.shift}</span>
                     <span className="min-w-0 flex-1 truncate">{each.text}</span>
                     {each.shift === likely && (
-                      <span className="shrink-0 font-sans text-[11.5px]">most like English</span>
+                      <span className="shrink-0 font-sans text-[12px]">most like English</span>
                     )}
                   </button>
                 </li>

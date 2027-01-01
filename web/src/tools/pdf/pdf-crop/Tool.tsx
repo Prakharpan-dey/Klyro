@@ -53,10 +53,7 @@ export default function CropTool() {
             <div className="grid grid-cols-2 gap-3">
               {EDGES.map((edge) => (
                 <div key={edge} className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor={`crop-${edge}`}
-                    className="readout text-[10px] text-dim capitalize"
-                  >
+                  <label htmlFor={`crop-${edge}`} className="readout text-dim capitalize">
                     {edge}
                   </label>
                   <Input

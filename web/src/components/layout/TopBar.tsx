@@ -38,7 +38,7 @@ export function Logo({ to = '/console' }: { to?: string }) {
     >
       <LogoMark />
       {/* decorative, and the first thing to go: the nav needs the room below lg */}
-      <span className="hidden text-[10px] leading-none tracking-[0.14em] whitespace-nowrap text-dim lg:inline">
+      <span className="hidden text-[12px] leading-none tracking-[0.02em] whitespace-nowrap text-dim lg:inline">
         FILE APPARATUS · v{__APP_VERSION__}
       </span>
     </Link>
@@ -67,7 +67,7 @@ export function TopBar({
       className="sticky top-0 z-20 flex h-11 shrink-0 items-center justify-between border-b border-line bg-card px-[18px]"
     >
       <Logo />
-      <nav className="flex items-center gap-2.5 text-[11px] leading-none tracking-[0.1em]">
+      <nav className="flex items-center gap-2.5 text-[12px] leading-none tracking-[0.04em]">
         {/* on a phone there is no rail and no Ctrl-K, so this is the way in */}
         <button
           type="button"

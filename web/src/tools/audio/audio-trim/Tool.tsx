@@ -150,7 +150,7 @@ export default function AudioTrimTool() {
                 { value: 'remove', label: 'Cut it out' },
               ]}
             />
-            <p className="readout text-[10px] text-faint">
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">
               {mode === 'keep'
                 ? 'Everything outside the handles goes'
                 : 'The part between the handles goes; the rest closes up'}

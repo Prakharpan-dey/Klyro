@@ -84,7 +84,7 @@ export default function ReadAloudTool() {
             title={page.slice(0, 120) || 'No text on this page'}
             aria-label={`Read page ${index + 1}`}
             className={cn(
-              'h-10 w-10 border text-[11px] transition-colors disabled:opacity-40',
+              'h-10 w-10 border text-[12px] transition-colors disabled:opacity-40',
               index === current && speaking
                 ? 'border-primary bg-primary text-primary-foreground'
                 : 'border-line-soft bg-well text-dim hover:border-primary hover:text-foreground',

@@ -194,10 +194,10 @@ export default function ImageCompareTool() {
                     className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-primary"
                     style={{ left: `${split}%` }}
                   />
-                  <span className="pointer-events-none absolute top-2 left-2 bg-black/60 px-1.5 py-0.5 readout text-[10px] text-white">
+                  <span className="pointer-events-none absolute top-2 left-2 bg-black/60 px-1.5 py-0.5 readout text-white">
                     1
                   </span>
-                  <span className="pointer-events-none absolute top-2 right-2 bg-black/60 px-1.5 py-0.5 readout text-[10px] text-white">
+                  <span className="pointer-events-none absolute top-2 right-2 bg-black/60 px-1.5 py-0.5 readout text-white">
                     2
                   </span>
                 </div>
@@ -293,12 +293,12 @@ export default function ImageCompareTool() {
       settings={
         <>
           {files.list.length < 2 && (
-            <p className="readout text-[10px] text-dim">
+            <p className="font-sans text-[12.5px] leading-relaxed text-dim">
               Add {2 - files.list.length} more picture{files.list.length === 0 ? 's' : ''}.
             </p>
           )}
           {extra > 0 && (
-            <p className="readout text-[10px] text-egress">
+            <p className="font-sans text-[12.5px] leading-relaxed text-egress">
               Only the first two are compared; remove {extra} to change which.
             </p>
           )}

@@ -30,7 +30,7 @@ export function Panel({ id, label, meta, className, tone = 'default', children }
         <div id={labelId} className="label">
           {label}
         </div>
-        {meta && <div className="readout text-[10px] leading-none font-medium">{meta}</div>}
+        {meta && <div className="readout leading-none font-medium">{meta}</div>}
       </header>
       {children}
     </section>

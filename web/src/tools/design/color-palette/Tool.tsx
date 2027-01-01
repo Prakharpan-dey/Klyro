@@ -57,18 +57,18 @@ function Swatches({
             onClick={() => onPick(hex)}
             aria-label={`Go on from ${hex}`}
             aria-pressed={hex === own}
-            className="flex h-14 w-full items-end p-1.5 font-mono text-[10.5px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-14 w-full items-end p-1.5 font-mono text-[12px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
             style={{ background: hex, color: inkOn(hex) }}
           >
             {hex === own ? 'yours' : ''}
           </button>
           <div className="flex items-center justify-between gap-1 px-1.5 py-1">
             <span className="min-w-0">
-              <span title={name} className="block truncate font-sans text-[10.5px] text-faint">
+              <span title={name} className="block truncate font-sans text-[12px] text-faint">
                 {/* the number is what tells them apart, and a long name would push it out */}
                 {name.split('-').at(-1)}
               </span>
-              <span className="block font-mono text-[11px] text-soft">{hex}</span>
+              <span className="block font-mono text-[12px] text-soft">{hex}</span>
             </span>
             <CopyButton value={hex} label={hex} />
           </div>

@@ -181,7 +181,7 @@ export default function BarcodeGeneratorTool() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 readout text-[10px] text-faint normal-case">
+              <p className="mt-2 font-sans text-[12.5px] leading-relaxed text-faint">
                 {good.length > SHOWN
                   ? `The first ${SHOWN} of ${good.length}`
                   : good.length === 1

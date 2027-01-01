@@ -100,7 +100,7 @@ export default function AudioVolumeTool() {
                 onValueChange={([v]) => setDb(v)}
                 aria-label="Volume change in decibels"
               />
-              <p className="readout text-[10px] text-faint">
+              <p className="font-sans text-[12.5px] leading-relaxed text-faint">
                 +6 dB is about twice as loud to the ear, −6 dB about half
               </p>
             </Field>
@@ -114,7 +114,7 @@ export default function AudioVolumeTool() {
                 onValueChange={([v]) => setPeakDb(v)}
                 aria-label="Target peak level"
               />
-              <p className="readout text-[10px] text-faint">
+              <p className="font-sans text-[12.5px] leading-relaxed text-faint">
                 The loudest moment lands here; −1 dBFS leaves room for MP3 and AAC encoders
               </p>
             </Field>

@@ -82,7 +82,7 @@ export default function FileEncryptTool() {
                     />
                   ))}
                 </div>
-                <p className={cn('readout text-[10px] normal-case', STRENGTH_TONE[strength.score])}>
+                <p className={cn('readout normal-case', STRENGTH_TONE[strength.score])}>
                   {strength.label}
                 </p>
               </div>
@@ -100,10 +100,14 @@ export default function FileEncryptTool() {
               className="h-10 text-sm"
             />
             {mismatch && (
-              <p className="readout text-[10px] text-destructive">The passwords do not match</p>
+              <p className="font-sans text-[12.5px] leading-relaxed text-destructive">
+                The passwords do not match
+              </p>
             )}
             {!mismatch && password.length > 0 && password.length < 4 && (
-              <p className="readout text-[10px] text-egress">Use at least four characters</p>
+              <p className="font-sans text-[12.5px] leading-relaxed text-egress">
+                Use at least four characters
+              </p>
             )}
           </Field>
 

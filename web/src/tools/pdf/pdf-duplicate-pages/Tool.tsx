@@ -131,7 +131,11 @@ export default function DuplicatePagesTool() {
                 className="h-10 text-sm"
               />
             )}
-            {listError && <p className="readout text-[10px] text-destructive">{listError}</p>}
+            {listError && (
+              <p className="font-sans text-[12.5px] leading-relaxed text-destructive">
+                {listError}
+              </p>
+            )}
           </Field>
 
           <Field label="Copies in total" htmlFor="dup-copies" aside="original included">
@@ -146,7 +150,9 @@ export default function DuplicatePagesTool() {
               className="h-10 text-base"
             />
             {(copiesError ?? tooMany) && (
-              <p className="readout text-[10px] text-destructive">{copiesError ?? tooMany}</p>
+              <p className="font-sans text-[12.5px] leading-relaxed text-destructive">
+                {copiesError ?? tooMany}
+              </p>
             )}
           </Field>
 

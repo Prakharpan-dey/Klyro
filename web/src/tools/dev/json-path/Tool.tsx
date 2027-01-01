@@ -76,7 +76,7 @@ export default function JsonPathTool() {
                     variant="outline"
                     size="sm"
                     onClick={() => setPath(each.path)}
-                    className="font-mono text-[11px]"
+                    className="font-mono text-[12px]"
                   >
                     {each.path}
                   </Button>

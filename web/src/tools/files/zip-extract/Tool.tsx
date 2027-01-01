@@ -159,7 +159,7 @@ export default function ZipExtractTool() {
           <div className="max-h-[480px] overflow-y-auto border border-line-soft">
             <table className="w-full border-collapse text-left">
               <thead className="sticky top-0 bg-panel">
-                <tr className="readout text-[10px] text-faint">
+                <tr className="readout text-faint">
                   <th className="w-8 px-3 py-2" />
                   <th className="px-2 py-2 font-normal">Path</th>
                   <th className="px-2 py-2 text-right font-normal">Size</th>
@@ -187,20 +187,20 @@ export default function ZipExtractTool() {
                       />
                     </td>
                     <td className="min-w-0 px-2 py-1.5 align-top">
-                      <div className="font-mono text-[11.5px] break-all text-soft">
+                      <div className="font-mono text-[12px] break-all text-soft">
                         {entry.encrypted && <LockIcon className="mr-1 inline text-egress" />}
                         {entry.name}
                       </div>
                       {entry.unsafe && (
-                        <div className="readout text-[10px] normal-case text-egress">
+                        <div className="readout normal-case text-egress">
                           saves as {entry.safePath || '(no usable name)'}
                         </div>
                       )}
                     </td>
-                    <td className="readout px-2 py-1.5 text-right align-top text-[10px] whitespace-nowrap text-dim">
+                    <td className="readout px-2 py-1.5 text-right align-top whitespace-nowrap text-dim">
                       {formatBytes(entry.size)}
                     </td>
-                    <td className="readout hidden px-3 py-1.5 text-right align-top text-[10px] whitespace-nowrap text-dim sm:table-cell">
+                    <td className="readout hidden px-3 py-1.5 text-right align-top whitespace-nowrap text-dim sm:table-cell">
                       {entry.date?.toLocaleString(undefined, {
                         dateStyle: 'short',
                         timeStyle: 'short',

@@ -1,4 +1,4 @@
-import { useRef, useState, type DragEvent } from 'react'
+import { useId, useRef, useState, type DragEvent } from 'react'
 import { cn } from '@/lib/utils'
 
 interface DropzoneProps {
@@ -12,6 +12,7 @@ interface DropzoneProps {
 export function Dropzone({ onFiles, accept, multiple = true, className, hint }: DropzoneProps) {
   const input = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
+  const hintId = useId()
 
   const take = (list: FileList | null) => {
     if (!list?.length) return
@@ -26,28 +27,46 @@ export function Dropzone({ onFiles, accept, multiple = true, className, hint }: 
   }
 
   return (
+    // the whole area takes a click; the button in it is what a keyboard finds
     <div
-      role="button"
-      tabIndex={0}
       onClick={() => input.current?.click()}
-      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && input.current?.click()}
       onDragOver={(e) => {
         e.preventDefault()
         setOver(true)
       }}
-      onDragLeave={() => setOver(false)}
+      onDragLeave={(e) => {
+        // moving onto something inside the area is not leaving it
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false)
+      }}
       onDrop={onDrop}
       className={cn(
-        'flex min-h-24 cursor-pointer flex-col items-center justify-center border border-dashed border-line-strong p-4 text-center readout leading-relaxed text-dim transition-colors outline-none',
-        'hover:border-primary/70 hover:bg-primary/5 focus-visible:border-primary focus-visible:bg-primary/5 focus-visible:ring-2 focus-visible:ring-primary/60',
-        over && 'border-primary bg-primary/10 text-foreground',
+        'flex min-h-24 cursor-pointer flex-col items-center justify-center gap-3 border border-dashed border-line-strong p-4 py-5 text-center transition-colors',
+        'hover:border-primary/70 hover:bg-primary/5',
+        over && 'border-primary bg-primary/10',
         className,
       )}
     >
-      <span>{over ? 'Release to stage' : 'Drop files here'}</span>
-      <span className="text-primary">or browse</span>
+      <span className={cn('font-sans text-[14px] text-soft', over && 'text-foreground')}>
+        {over ? 'Let go to add them' : `Drop ${multiple ? 'files' : 'a file'} here`}
+      </span>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation()
+          input.current?.click()
+        }}
+        aria-describedby={hint ? hintId : undefined}
+        className="border border-primary bg-primary/12 px-5 py-3 font-mono text-[12px] leading-none tracking-[0.08em] text-primary-hover uppercase transition-colors outline-none hover:bg-primary/20 focus-visible:ring-2 focus-visible:ring-primary/60"
+      >
+        {multiple ? 'Choose files' : 'Choose a file'}
+      </button>
       {hint && (
-        <span className="mt-2 text-[10px] tracking-[0.06em] text-faint normal-case">{hint}</span>
+        <span
+          id={hintId}
+          className="max-w-[60ch] font-sans text-[12.5px] leading-relaxed text-faint"
+        >
+          {hint}
+        </span>
       )}
       <input
         ref={input}
@@ -55,6 +74,8 @@ export function Dropzone({ onFiles, accept, multiple = true, className, hint }: 
         hidden
         multiple={multiple}
         accept={accept?.join(',')}
+        // a click made by the code above would otherwise come round to the area again
+        onClick={(e) => e.stopPropagation()}
         onChange={(e) => {
           take(e.target.files)
           e.target.value = ''

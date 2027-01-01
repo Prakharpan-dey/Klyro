@@ -52,7 +52,7 @@ export default function MimeTypesTool() {
               <span className="min-w-0 font-mono text-[12.5px] break-words text-foreground">
                 {type}
                 {also && (
-                  <span className="block text-[11px] text-faint">
+                  <span className="block text-[12px] text-faint">
                     also {also.replaceAll(' ', ', ')}
                   </span>
                 )}

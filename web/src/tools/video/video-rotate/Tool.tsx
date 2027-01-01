@@ -80,7 +80,7 @@ export default function RotateVideoTool() {
             </div>
           </Field>
 
-          <p role="status" className="readout text-[11px] text-primary">
+          <p role="status" className="readout text-primary">
             {changed ? `The clip will be ${describeTurn(rotate, flip)}.` : 'No change yet.'}
           </p>
 

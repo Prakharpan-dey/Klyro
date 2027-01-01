@@ -13,10 +13,10 @@ export function ToolHeader({
 }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2 border-l border-line pl-5">
-      <Link to="/console" className="readout text-[10px] text-dim hover:text-foreground">
+      <Link to="/console" className="readout text-dim hover:text-foreground">
         ← All tools
       </Link>
-      <span className="bg-primary px-[7px] py-1 text-[10px] leading-none font-semibold text-primary-foreground">
+      <span className="bg-primary px-[7px] py-1 text-[12px] leading-none font-semibold text-primary-foreground">
         {meta.code}
       </span>
       <h1 className="font-sans text-[26px] leading-tight font-medium tracking-[-0.025em] text-foreground">

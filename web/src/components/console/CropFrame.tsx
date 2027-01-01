@@ -175,7 +175,7 @@ export function CropFrame({ file, box, onChange, ratio, onSize }: CropFrameProps
         )
       }
     >
-      <p id={hintId} className="mt-3.5 readout text-[10px] text-faint">
+      <p id={hintId} className="mt-3.5 font-sans text-[12.5px] leading-relaxed text-faint">
         Drag the box to move it · corners to resize · arrows to nudge · or type exact values
       </p>
 

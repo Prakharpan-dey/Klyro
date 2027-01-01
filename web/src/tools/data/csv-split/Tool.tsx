@@ -114,7 +114,7 @@ export default function CsvSplitTool() {
                 ))}
               </ul>
               {made.parts.length > SHOWN && (
-                <p className="mt-2 readout text-[10px] text-faint normal-case">
+                <p className="mt-2 font-sans text-[12.5px] leading-relaxed text-faint">
                   First {SHOWN} of {made.parts.length} shown
                 </p>
               )}

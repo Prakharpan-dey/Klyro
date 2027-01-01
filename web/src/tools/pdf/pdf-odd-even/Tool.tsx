@@ -62,7 +62,9 @@ export default function OddEvenTool() {
             ]}
           />
           {nothing ? (
-            <p className="readout text-[10px] text-destructive">A one-page PDF has no even pages</p>
+            <p className="font-sans text-[12.5px] leading-relaxed text-destructive">
+              A one-page PDF has no even pages
+            </p>
           ) : (
             <p className="font-sans text-[12px] leading-relaxed text-faint">
               {keep === 'both'

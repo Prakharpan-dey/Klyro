@@ -81,7 +81,7 @@ export default function AddMarginsTool() {
 
   const input = (name: Entry, label: string) => (
     <div key={name} className="flex flex-col gap-1.5">
-      <label htmlFor={`margin-${name}`} className="readout text-[10px] text-dim">
+      <label htmlFor={`margin-${name}`} className="readout text-dim">
         {label}
       </label>
       <Input
@@ -155,7 +155,9 @@ export default function AddMarginsTool() {
             </p>
           </Field>
 
-          {error && <p className="readout text-[10px] text-destructive">{error}</p>}
+          {error && (
+            <p className="font-sans text-[12.5px] leading-relaxed text-destructive">{error}</p>
+          )}
         </>
       }
     />

@@ -110,7 +110,7 @@ export function TablePreview({
         </table>
       </div>
       {caption ?? (
-        <p className="mt-2 readout text-[10px] text-faint normal-case">
+        <p className="mt-2 font-sans text-[12.5px] leading-relaxed text-faint">
           {more
             ? `First ${shown.length}${total ? ` of ${total.toLocaleString('en')}` : ''} rows shown`
             : plural(shown.length, 'row')}

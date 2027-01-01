@@ -233,7 +233,9 @@ export default function BookmarksTool() {
             Type to change a title or a page number. The arrows move a bookmark up, down, out of or
             into the one above; whatever is nested in it moves along.
           </p>
-          {file && !read && <p className="readout text-[10px] text-faint">Reading bookmarks…</p>}
+          {file && !read && (
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">Reading bookmarks…</p>
+          )}
           {read?.error && <ReadProblem error={read.error} />}
           {wrong.length > 0 && (
             <p role="alert" className="font-sans text-[12.5px] text-destructive">
@@ -249,7 +251,7 @@ export default function BookmarksTool() {
             </p>
           )}
           {rows && (
-            <p className="readout text-[10px] text-faint">
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">
               {mine ? 'Edited' : 'Nothing changed yet'}
             </p>
           )}

@@ -72,7 +72,7 @@ export function SourceBox({
               size="sm"
               onClick={() => onChange('')}
               aria-label={`Clear: ${label}`}
-              className="h-7 px-2 text-[10px] tracking-[0.1em]"
+              className="h-7 px-2 text-[12px] tracking-[0.02em]"
             >
               CLEAR
             </Button>
@@ -82,7 +82,7 @@ export function SourceBox({
             size="sm"
             onClick={() => picker.current?.click()}
             aria-label={`Open a file: ${label}`}
-            className="h-7 px-2 text-[10px] tracking-[0.1em]"
+            className="h-7 px-2 text-[12px] tracking-[0.02em]"
           >
             OPEN A FILE
           </Button>
@@ -114,7 +114,7 @@ export function SourceBox({
         autoCorrect="off"
         placeholder={placeholder}
         className={cn(
-          'font-mono text-[11.5px] whitespace-pre-wrap',
+          'font-mono text-[12px] whitespace-pre-wrap',
           prose ? 'break-words' : 'break-all',
           rows > 14 ? 'max-h-[560px]' : 'max-h-80',
         )}

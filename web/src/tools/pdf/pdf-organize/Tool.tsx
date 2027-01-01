@@ -129,7 +129,9 @@ export default function OrganizeTool() {
             <li>Nothing changes in your original file — a new PDF is saved.</li>
           </ul>
           {kept.length === 0 && pages.length > 0 && (
-            <p className="readout text-[10px] text-destructive">Keep at least one page</p>
+            <p className="font-sans text-[12.5px] leading-relaxed text-destructive">
+              Keep at least one page
+            </p>
           )}
         </Field>
       }

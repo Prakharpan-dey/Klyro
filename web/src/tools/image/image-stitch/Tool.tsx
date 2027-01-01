@@ -243,7 +243,7 @@ export default function ImageStitchTool() {
           </Field>
 
           {transparent && format === 'image/jpeg' && (
-            <p className="readout text-[10px] text-egress">
+            <p className="font-sans text-[12.5px] leading-relaxed text-egress">
               JPG cannot be see-through, so empty space comes out white. Pick PNG or WebP to keep it
               clear.
             </p>

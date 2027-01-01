@@ -184,7 +184,7 @@ export default function MorseCodeTool() {
                 <DownloadSimpleIcon data-icon="inline-start" />
                 SAVE AS WAV
               </Button>
-              <span className="readout text-[10px] text-faint normal-case">
+              <span className="readout text-faint normal-case">
                 {long ? 'Too long to play: over ten minutes' : formatDuration(seconds)}
               </span>
             </div>

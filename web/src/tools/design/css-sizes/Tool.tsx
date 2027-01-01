@@ -219,7 +219,7 @@ export default function CssSizesTool() {
           >
             {sizes.toReversed().map(({ name, px }) => (
               <li key={name} className="flex items-baseline gap-4 py-1">
-                <span className="w-20 shrink-0 font-mono text-[11px] text-[#666]">
+                <span className="w-20 shrink-0 font-mono text-[12px] text-[#666]">
                   {name} · {plain(px)}
                 </span>
                 {what === 'type' ? (

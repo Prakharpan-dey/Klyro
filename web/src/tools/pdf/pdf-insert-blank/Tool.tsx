@@ -56,7 +56,9 @@ export default function InsertBlankTool() {
               className="h-10 text-sm"
             />
             {parsed?.error && (
-              <p className="readout text-[10px] text-destructive">{parsed.error}</p>
+              <p className="font-sans text-[12.5px] leading-relaxed text-destructive">
+                {parsed.error}
+              </p>
             )}
           </Field>
 

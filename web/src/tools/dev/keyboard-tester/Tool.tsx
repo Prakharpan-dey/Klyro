@@ -124,7 +124,7 @@ export default function KeyboardTesterTool() {
           <div className="flex flex-wrap items-center gap-3">
             <Button
               onClick={start}
-              className="h-auto px-5 py-3 text-[11.5px] font-semibold tracking-[0.12em]"
+              className="h-auto px-5 py-3 text-[12px] font-semibold tracking-[0.09em]"
             >
               {on ? 'STOP' : 'START'}
             </Button>

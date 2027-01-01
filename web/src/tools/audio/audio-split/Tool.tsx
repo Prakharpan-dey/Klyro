@@ -113,14 +113,14 @@ export default function AudioSplitTool() {
                 onChange={(e) => setTyped(e.target.value)}
                 className="min-h-24 font-mono text-sm"
               />
-              <p className="readout text-[10px] text-faint">
+              <p className="font-sans text-[12.5px] leading-relaxed text-faint">
                 One per line, or separated by commas: seconds, m:ss or h:mm:ss
               </p>
               {parsed.bad.length > 0 && (
-                <p className="text-[11px] text-egress">Cannot read: {parsed.bad.join(', ')}</p>
+                <p className="text-[12px] text-egress">Cannot read: {parsed.bad.join(', ')}</p>
               )}
               {beyond > 0 && (
-                <p className="text-[11px] text-egress">
+                <p className="text-[12px] text-egress">
                   {beyond} point{beyond === 1 ? ' is' : 's are'} past the end of the file and left
                   out.
                 </p>

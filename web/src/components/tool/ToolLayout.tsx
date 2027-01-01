@@ -153,14 +153,14 @@ export function ToolLayout({
               className="mt-[11px] flex-1"
             />
             {unreadable.length > 0 && (
-              <p role="alert" className="mt-2 readout text-[10px] text-egress">
+              <p role="alert" className="mt-2 font-sans text-[12.5px] leading-relaxed text-egress">
                 {unreadable.map((f) => f.file.name).join(', ')} could not be read as a PDF · it may
                 be damaged or not a PDF at all
               </p>
             )}
             <CutShortNotice files={files.files} />
             {files.rejected > 0 && (
-              <p className="mt-2 readout text-[10px] text-egress">
+              <p className="mt-2 font-sans text-[12.5px] leading-relaxed text-egress">
                 {files.rejected} file{files.rejected === 1 ? '' : 's'} skipped · wrong type for this
                 tool
               </p>
@@ -182,12 +182,12 @@ export function ToolLayout({
           )}
           <div className="mt-auto flex flex-col gap-3">
             {footnote && (
-              <div className="readout text-[10px] leading-relaxed text-local">{footnote}</div>
+              <div className="font-sans text-[12.5px] leading-relaxed text-local">{footnote}</div>
             )}
             <Button
               onClick={onRun}
               disabled={running || (asks && needsFiles && !files.files.length) || !canRun}
-              className="h-auto py-3 text-[11.5px] font-semibold tracking-[0.12em]"
+              className="h-auto py-3 text-[12px] font-semibold tracking-[0.09em]"
             >
               {running ? 'RUNNING…' : runLabel}
             </Button>
@@ -226,7 +226,7 @@ export function ToolLayout({
                 <Button
                   variant="outline"
                   onClick={job.cancel}
-                  className="h-auto px-3 py-1.5 text-[10.5px] tracking-[0.12em]"
+                  className="h-auto px-3 py-1.5 text-[12px] tracking-[0.03em]"
                 >
                   STOP
                 </Button>

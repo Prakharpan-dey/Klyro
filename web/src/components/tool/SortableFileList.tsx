@@ -55,7 +55,7 @@ function SortableRow({
         {...attributes}
         {...listeners}
         aria-label={`Reorder ${item.file.name}, position ${position}`}
-        className="flex w-9 shrink-0 cursor-grab touch-none flex-col items-center justify-center gap-0.5 border border-r-0 border-line-soft bg-well text-[10px] text-primary hover:text-foreground active:cursor-grabbing disabled:cursor-default"
+        className="flex w-9 shrink-0 cursor-grab touch-none flex-col items-center justify-center gap-0.5 border border-r-0 border-line-soft bg-well text-[12px] text-primary hover:text-foreground active:cursor-grabbing disabled:cursor-default"
         disabled={disabled}
       >
         {String(position).padStart(2, '0')}

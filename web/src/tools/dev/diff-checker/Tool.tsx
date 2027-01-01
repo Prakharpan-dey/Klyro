@@ -202,7 +202,7 @@ export default function DiffCheckerTool() {
                   role="region"
                   aria-label="Differences"
                   tabIndex={0}
-                  className="mt-3.5 max-h-[640px] overflow-auto border border-line-soft font-mono text-[11.5px] leading-relaxed outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="mt-3.5 max-h-[640px] overflow-auto border border-line-soft font-mono text-[12px] leading-relaxed outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   {rows.slice(0, SHOWN).map((row, i) =>
                     row.kind === 'gap' ? (
@@ -225,7 +225,7 @@ export default function DiffCheckerTool() {
                     ),
                   )}
                 </div>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-3 readout text-[10px] text-faint normal-case">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-3 readout text-faint normal-case">
                   <span>
                     {rows.length > SHOWN
                       ? `The first ${SHOWN.toLocaleString('en')} lines are shown; the patch has them all`

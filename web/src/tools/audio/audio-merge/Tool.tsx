@@ -90,7 +90,7 @@ export default function AudioMergeTool() {
               onValueChange={([v]) => setCrossfade(v)}
               aria-label="Crossfade length"
             />
-            <p className="readout text-[10px] text-faint">
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">
               {crossfade
                 ? 'Each file blends into the next; the total gets shorter by this much per join'
                 : 'Straight joins, one file after the other'}

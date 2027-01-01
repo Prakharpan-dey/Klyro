@@ -238,7 +238,7 @@ export default function JsPlaygroundTool() {
               out instead.
             </Hint>
           )}
-          <div className="mt-2 flex items-center justify-between gap-3 readout text-[10px] text-faint">
+          <div className="mt-2 flex items-center justify-between gap-3 readout text-faint">
             <span className="normal-case">
               {flood && 'Only the start of it is shown, as it said too much for one page.'}
             </span>
