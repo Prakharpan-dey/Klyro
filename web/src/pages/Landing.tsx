@@ -9,6 +9,7 @@ import { useWorkspace } from '@/workspace/useWorkspace'
 import { SUPPORT_URL } from '@/lib/links'
 import { cn } from '@/lib/utils'
 import { homeGroups, tools } from '@/tools/registry'
+import { jobs, results } from './landingData'
 
 /** A hairline with a label sitting in it, the same rule the panels use. */
 function SectionRule({ children }: { children: string }) {
@@ -38,7 +39,7 @@ function ProofStrip() {
       <div className="grid grid-cols-2 divide-line-soft sm:grid-cols-4 sm:divide-x">
         {readouts.map((r) => (
           <div key={r.label} className="border-b border-line-soft p-4 sm:border-b-0">
-            <div className="label text-[9px] text-faint">{r.label}</div>
+            <div className="label text-faint">{r.label}</div>
             <div className="mt-2 flex items-center gap-2">
               <span className={cn('size-[7px]', r.good ? 'bg-local' : 'bg-egress')} aria-hidden />
               <span className="readout text-[15px] tracking-[0.06em] text-foreground">
@@ -52,6 +53,37 @@ function ProofStrip() {
         That first counter is live. It watches this page's own network activity with{' '}
         <code className="text-primary">PerformanceObserver</code>, and it will move the moment
         anything is fetched from another origin. Leave the tab open and watch it stay at zero.
+      </p>
+    </div>
+  )
+}
+
+/** Finished jobs, so that the first screen shows what comes out and not only what is promised. */
+function Results() {
+  return (
+    <div className="border border-line bg-panel">
+      <h2 className="label px-4 pt-4 pb-1 text-faint">What comes out</h2>
+      <ul className="divide-y divide-line-soft">
+        {results.map((r) => (
+          <li key={r.file}>
+            <Link
+              to={r.to}
+              className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 px-4 py-3.5 text-foreground transition-colors hover:bg-primary/8 hover:text-foreground"
+            >
+              <span className="font-sans text-[15px] leading-snug font-medium">{r.file}</span>
+              <span className="text-right font-mono text-[15px] leading-snug text-local">
+                {r.size}
+              </span>
+              <span className="font-sans text-[13px] leading-snug text-dim">{r.what}</span>
+              <span className="text-right font-sans text-[13px] leading-snug text-dim">
+                was {r.was}, limit {r.limit}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="border-t border-line-soft px-4 py-3 font-sans text-[12.5px] leading-relaxed text-faint">
+        Real runs of sample files in a browser. Nothing was sent anywhere.
       </p>
     </div>
   )
@@ -90,7 +122,7 @@ const guarantees = [
   },
   {
     title: 'Nothing is kept, anywhere',
-    body: 'No account, no history, no storage. There is no server behind this site to keep anything; it is plain files.',
+    body: 'No account and no history. There is no server behind this site to keep anything; it is plain files. Your browser remembers the tools you pin, and nothing else.',
   },
 ]
 
@@ -110,7 +142,7 @@ export function Landing() {
       <header className="sticky top-0 z-20 border-b border-line bg-background/85 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-[1120px] items-center justify-between px-5 sm:px-8">
           <Logo to="/" />
-          <nav className="flex items-center gap-2 text-[11px] leading-none tracking-[0.1em]">
+          <nav className="flex items-center gap-2 text-[12px] leading-none tracking-[0.04em]">
             <Link
               to="/privacy"
               className="inline-flex items-center px-2 py-[7px] text-faint hover:text-foreground"
@@ -128,38 +160,57 @@ export function Landing() {
       </header>
 
       <main className="mx-auto max-w-[1120px] px-5 pb-24 sm:px-8">
-        <section className="pt-16 pb-14 sm:pt-24">
-          <p className="readout text-[10px] text-primary">
-            {tools.length} tools · nothing leaves the tab
-          </p>
-          <h1 className="mt-5 max-w-[16ch] font-sans text-[40px] leading-[1.03] font-medium tracking-[-0.035em] text-balance text-foreground sm:text-[62px]">
-            Your files never leave this tab.
-          </h1>
-          <p className="mt-6 max-w-[58ch] font-sans text-[16px] leading-relaxed text-pretty text-soft">
-            Compress a photo, merge a contract, strip the location out of a scan, shrink a video —
-            the ordinary file jobs that normally mean handing a private document to a stranger’s
-            server. Klyro does them in your browser instead, and shows you the proof while it works.
-          </p>
+        <section className="grid items-center gap-x-14 gap-y-10 pt-12 pb-14 sm:pt-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <div>
+            <p className="readout text-primary">{tools.length} tools · nothing leaves the tab</p>
+            <h1 className="mt-5 max-w-[16ch] font-sans text-[40px] leading-[1.03] font-medium tracking-[-0.035em] text-balance text-foreground sm:text-[62px]">
+              Your files never leave this tab.
+            </h1>
+            <p className="mt-6 max-w-[58ch] font-sans text-[16px] leading-relaxed text-pretty text-soft">
+              Compress a photo, merge a contract, strip the location out of a scan, shrink a video —
+              the ordinary file jobs that normally mean handing a private document to a stranger’s
+              server. Klyro does them in your browser instead, and shows you the proof while it
+              works.
+            </p>
 
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Link
-              to="/console"
-              className="border border-primary bg-primary/12 px-6 py-3.5 text-center text-[12px] leading-none tracking-[0.14em] text-primary-hover uppercase transition-colors hover:bg-primary/20"
-            >
-              See all {tools.length} tools
-            </Link>
-            <span className="readout text-[10px] text-faint sm:ml-2">
-              No account · no upload · works offline once loaded
-            </span>
+            <div className="mt-9 flex flex-col gap-3 sm:items-start">
+              <Link
+                to="/console"
+                className="border border-primary bg-primary/12 px-6 py-3.5 text-center text-[12px] leading-none tracking-[0.14em] text-primary-hover uppercase transition-colors hover:bg-primary/20"
+              >
+                See all {tools.length} tools
+              </Link>
+              <span className="readout text-faint">
+                No account · no upload · works offline once loaded
+              </span>
+            </div>
           </div>
+          <Results />
         </section>
 
-        <section className="pb-16">
-          <ProofStrip />
+        <section className="pb-14">
+          <SectionRule>Start with the job</SectionRule>
+          <ul className="mt-4 grid gap-px bg-line-soft sm:grid-cols-2 lg:grid-cols-4">
+            {jobs.map((j) => (
+              <li key={j.title} className="bg-panel">
+                <Link
+                  to={j.to}
+                  className="block h-full p-4 text-foreground transition-colors hover:bg-primary/8 hover:text-foreground"
+                >
+                  <span className="block font-sans text-[15.5px] leading-snug font-medium">
+                    {j.title}
+                  </span>
+                  <span className="mt-1 block font-sans text-[13px] leading-snug text-dim">
+                    {j.what}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
-        <section className="pb-16">
-          <SectionRule>Start here</SectionRule>
+        <section className="pb-14">
+          <SectionRule>Or with the file</SectionRule>
           <div className="mt-4 border border-line bg-card p-4 sm:p-6">
             <Dropzone
               onFiles={stage}
@@ -172,11 +223,15 @@ export function Landing() {
         </section>
 
         <section className="pb-16">
+          <ProofStrip />
+        </section>
+
+        <section className="pb-16">
           <SectionRule>How it works</SectionRule>
           <div className="mt-5 grid gap-px bg-line-soft sm:grid-cols-3">
             {steps.map((s) => (
               <div key={s.n} className="bg-panel p-5">
-                <div className="readout text-[11px] text-primary">{s.n}</div>
+                <div className="readout text-primary">{s.n}</div>
                 <h3 className="mt-3 font-sans text-[15.5px] leading-snug font-medium text-foreground">
                   {s.title}
                 </h3>
@@ -210,13 +265,13 @@ export function Landing() {
             {homeGroups.map(({ section, group, tools: list }) => (
               <div key={`${section.id}/${group}`} className="bg-panel p-5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="label text-[10px] text-foreground">
+                  <h3 className="label text-foreground">
                     {/* Convert and Make are in more than one section */}
                     {group === section.label || group.startsWith('Also in ')
                       ? group
                       : `${section.label} · ${group}`}
                   </h3>
-                  <span className="readout text-[10px] text-primary">{list.length}</span>
+                  <span className="readout text-primary">{list.length}</span>
                 </div>
                 <ul className="mt-2 -mx-2">
                   {list.slice(0, 5).map((t) => (
@@ -233,7 +288,7 @@ export function Landing() {
                     <li>
                       <Link
                         to={`/tools/section/${section.id}`}
-                        className="readout block px-2 pt-2 text-[10px] text-faint hover:text-primary"
+                        className="readout block px-2 pt-2 text-faint hover:text-primary"
                       >
                         +{list.length - 5} more
                       </Link>
@@ -273,7 +328,7 @@ export function Landing() {
       </main>
 
       <footer className="border-t border-line bg-card">
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-3 px-5 py-6 text-[10.5px] leading-none tracking-[0.1em] text-faint uppercase sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div className="mx-auto flex max-w-[1120px] flex-col gap-3 px-5 py-6 text-[12px] leading-none tracking-[0.02em] text-faint uppercase sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <div className="flex items-center gap-[9px]">
             <span className="size-[7px] bg-local" aria-hidden />
             <span>Egress · 0 B file data · all processing local</span>
