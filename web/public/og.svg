@@ -8,12 +8,17 @@
   <rect width="1200" height="630" fill="#04070d"/>
   <rect width="1200" height="630" fill="url(#g)"/>
 
-  <rect x="72" y="60" width="16" height="16" fill="#4db8ff" fill-opacity="0.25" stroke="#4db8ff" stroke-width="1.5"/>
-  <text x="104" y="75" fill="#dce9f7" font-size="20" font-weight="600" letter-spacing="5">KLYRO</text>
+  <g transform="translate(72 82) scale(0.052)">
+    <g transform="translate(0 -740) scale(37)">
+      <path fill="#e2edf9" d="M0 0H6.2V6.4L11.2 0H13.8V6.2H18.3L15.1 10L20 20H12.9L9.9 13.2L6.2 17.6V20H0Z"/>
+      <path fill="#62b4f0" d="M15 0L20 5H15Z"/>
+    </g>
+    <path fill="#e2edf9" transform="translate(733 0)" d="M283 0L216 0Q140 0 104.5 -37Q69 -74 69 -144L69 -740L217 -740L217 -115L283 -115L283 0ZM582 -280L659 -525L797 -525L595 81Q582 121 561.5 147.5Q541 174 510 187Q479 200 434 200L342 200L342 85L441 85L459 27L275 -525L422 -525L499 -280L537 -128L543 -128L582 -280ZM992 0L844 0L844 -525L992 -525L992 -411L997 -411Q1003 -440 1019 -466Q1035 -492 1062.5 -508.5Q1090 -525 1131 -525L1157 -525L1157 -387L1120 -387Q1077 -387 1048.5 -379.5Q1020 -372 1006 -355Q992 -338 992 -307L992 0ZM1428 12Q1351 12 1296 -21.5Q1241 -55 1211.5 -117Q1182 -179 1182 -263Q1182 -348 1211.5 -409Q1241 -470 1296 -503.5Q1351 -537 1428 -537Q1505 -537 1560 -503.5Q1615 -470 1644.5 -409Q1674 -348 1674 -263Q1674 -179 1644.5 -117Q1615 -55 1560 -21.5Q1505 12 1428 12ZM1428 -105Q1472 -105 1496 -132.5Q1520 -160 1520 -209L1520 -316Q1520 -366 1496 -393Q1472 -420 1428 -420Q1385 -420 1360.5 -393Q1336 -366 1336 -316L1336 -209Q1336 -160 1360.5 -132.5Q1385 -105 1428 -105Z"/>
+  </g>
   <text x="1128" y="75" fill="#6f8bb0" font-size="16" letter-spacing="2" text-anchor="end">klyro.zeusdotdev.app</text>
   <line x1="72" y1="104" x2="1128" y2="104" stroke="#1e4874" stroke-width="1"/>
 
-  <text x="72" y="186" fill="#4db8ff" font-size="17" letter-spacing="4">56 TOOLS · PDF · IMAGE · VIDEO</text>
+  <text x="72" y="186" fill="#4db8ff" font-size="17" letter-spacing="4">PDF · IMAGE · VIDEO · AUDIO · DATA · TEXT · CODE</text>
 
   <text x="72" y="286" fill="#dce9f7" font-size="78" font-weight="500" letter-spacing="-3" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">Your files never</text>
   <text x="72" y="368" fill="#dce9f7" font-size="78" font-weight="500" letter-spacing="-3" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">leave this tab.</text>
