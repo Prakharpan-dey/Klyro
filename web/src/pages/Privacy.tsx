@@ -25,7 +25,7 @@ const points = [
   },
   {
     title: 'No tracking',
-    body: 'No analytics, no ads, and fonts are served from this site instead of a third-party CDN.',
+    body: 'No analytics, no ads, and fonts are served from this site instead of a third-party CDN. Amazon Web Services, which hosts these pages, can keep the usual server logs: which page was asked for, when, and from which IP address. Your files are never part of them.',
   },
 ]
 
