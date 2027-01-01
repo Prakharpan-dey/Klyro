@@ -1,7 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-  <rect width="16" height="16" rx="3" fill="#62b4f0"/>
-  <g transform="translate(2.5 2.5) scale(0.55)">
-    <path fill="#04070d" d="M0 0H6V6L10.6 0H12.2V7.8H17L15.4 10L20 20H12.9L9.7 13L6 17.4V20H0Z"/>
-    <path fill="#fff" d="M14 0L20 6H14Z"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+  <!-- the K of the logo with no ground behind it; dark where the browser is light, or it would not show -->
+  <style>
+    .k { fill: #dce9f7 }
+    .corner { fill: #4db8ff }
+    @media (prefers-color-scheme: light) {
+      .k { fill: #04070d }
+      .corner { fill: #2b86cc }
+    }
+  </style>
+  <path class="k" d="M0 0H6V6L10.6 0H12.2V7.8H17L15.4 10L20 20H12.9L9.7 13L6 17.4V20H0Z"/>
+  <path class="corner" d="M14 0L20 6H14Z"/>
 </svg>
