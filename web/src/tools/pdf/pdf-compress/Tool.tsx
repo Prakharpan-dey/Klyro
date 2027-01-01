@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router'
 import { Field } from '@/components/console/Field'
 import { Segmented } from '@/components/console/Segmented'
 import { ToolLayout } from '@/components/tool/ToolLayout'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { Slider } from '@/components/ui/slider'
+import { linkNumber } from '@/lib/linkSetting'
 import { useFileJob } from '@/hooks/useFileJob'
 import { eachFile } from '@/ops/batch'
 import { rasterizePdf } from '@/ops/pdf/optimise/raster'
@@ -22,7 +24,8 @@ export default function CompressPdfTool() {
   const files = useToolFiles(meta.accept, meta.multiple)
   const job = useFileJob()
   const [mode, setMode] = useState<Mode>('target')
-  const [targetKB, setTargetKB] = useState('500')
+  const { search } = useLocation()
+  const [targetKB, setTargetKB] = useState(() => linkNumber(search, 'kb', [20, 500_000]) ?? '500')
   const [quality, setQuality] = useState(70)
   const [dpi, setDpi] = useState('150')
 
@@ -84,7 +87,7 @@ export default function CompressPdfTool() {
                     key={kb}
                     type="button"
                     onClick={() => setTargetKB(String(kb))}
-                    className="border border-line px-2 py-1 text-[10.5px] tracking-[0.06em] text-soft hover:border-primary hover:text-foreground"
+                    className="border border-line px-2 py-1 text-[12px] tracking-[0.02em] text-soft hover:border-primary hover:text-foreground"
                   >
                     {kb} KB
                   </button>

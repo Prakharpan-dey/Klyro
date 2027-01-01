@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router'
 import { Field } from '@/components/console/Field'
 import { Segmented } from '@/components/console/Segmented'
 import { ToolLayout } from '@/components/tool/ToolLayout'
@@ -7,6 +8,7 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { Input } from '@/components/ui/input'
 import { Slider } from '@/components/ui/slider'
 import { useFileJob } from '@/hooks/useFileJob'
+import { linkNumber } from '@/lib/linkSetting'
 import type { ImageFormat } from '@/lib/imageMath'
 import { compressImages } from '@/ops/image/edit/compress'
 import { meta } from './meta'
@@ -22,7 +24,8 @@ export default function CompressTool() {
   const [mode, setMode] = useState<Mode>('target')
   const [format, setFormat] = useState<ImageFormat>('image/jpeg')
   const [quality, setQuality] = useState(75)
-  const [targetKB, setTargetKB] = useState('200')
+  const { search } = useLocation()
+  const [targetKB, setTargetKB] = useState(() => linkNumber(search, 'kb', [5, 100_000]) ?? '200')
 
   const target = Number(targetKB)
   const targetValid = Number.isFinite(target) && target >= 5
@@ -83,7 +86,7 @@ export default function CompressTool() {
                     key={p}
                     type="button"
                     onClick={() => setTargetKB(String(p))}
-                    className="border border-line px-2 py-1 text-[10.5px] tracking-[0.06em] text-soft hover:border-primary hover:text-foreground"
+                    className="border border-line px-2 py-1 text-[12px] tracking-[0.02em] text-soft hover:border-primary hover:text-foreground"
                   >
                     {p} KB
                   </button>
@@ -111,12 +114,12 @@ export default function CompressTool() {
               options={formats.options}
             />
             {lossless && (
-              <p className="readout text-[10px] text-faint">
+              <p className="font-sans text-[12.5px] leading-relaxed text-faint">
                 PNG has no quality dial. A size target is met by reducing the dimensions instead.
               </p>
             )}
             {formats.missing.length > 0 && (
-              <p className="readout text-[10px] text-faint">
+              <p className="font-sans text-[12.5px] leading-relaxed text-faint">
                 {formats.missing.join(', ')} not available in this browser
               </p>
             )}

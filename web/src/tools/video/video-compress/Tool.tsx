@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router'
 import { Field } from '@/components/console/Field'
 import { Segmented } from '@/components/console/Segmented'
 import { ToolLayout } from '@/components/tool/ToolLayout'
@@ -8,6 +9,7 @@ import { VideoWorkbench } from '@/components/tool/VideoWorkbench'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
+import { linkNumber } from '@/lib/linkSetting'
 import { formatBytes } from '@/lib/format'
 import { useFileJob } from '@/hooks/useFileJob'
 import type { QualityTier } from '@/ops/video/bitrate'
@@ -24,7 +26,8 @@ export default function CompressVideoTool() {
   const state = useVideoProbe(file)
 
   const [mode, setMode] = useState<'target' | 'quality'>('target')
-  const [targetMB, setTargetMB] = useState('10')
+  const { search } = useLocation()
+  const [targetMB, setTargetMB] = useState(() => linkNumber(search, 'mb', [0.2, 4000]) ?? '10')
   const [tier, setTier] = useState<QualityTier>('balanced')
   const [height, setHeight] = useState(0)
   const [muted, setMuted] = useState(false)
@@ -115,7 +118,7 @@ export default function CompressVideoTool() {
                     key={p}
                     type="button"
                     onClick={() => setTargetMB(String(p))}
-                    className="border border-line px-2 py-1 text-[10.5px] tracking-[0.06em] text-soft hover:border-primary hover:text-foreground"
+                    className="border border-line px-2 py-1 text-[12px] tracking-[0.02em] text-soft hover:border-primary hover:text-foreground"
                   >
                     {p} MB
                   </button>
@@ -149,7 +152,7 @@ export default function CompressVideoTool() {
                 { value: '480', label: '480p' },
               ]}
             />
-            <p className="readout text-[10px] text-faint">
+            <p className="font-sans text-[12.5px] leading-relaxed text-faint">
               {height
                 ? 'Fixed height; the width follows the original shape'
                 : 'Shrinks the frame only when the bitrate is too thin to carry it'}
