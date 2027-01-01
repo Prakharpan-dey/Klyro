@@ -134,7 +134,7 @@ export function SignatureSource({ onChange }: SignatureSourceProps) {
 
   return (
     <Tabs defaultValue="draw" onValueChange={() => emit(null)}>
-      <TabsList className="w-full">
+      <TabsList aria-label="How to make the signature" className="w-full">
         <TabsTrigger value="draw">Draw</TabsTrigger>
         <TabsTrigger value="type">Type</TabsTrigger>
         <TabsTrigger value="upload">Image</TabsTrigger>

@@ -249,7 +249,12 @@ export function PagePlacer({
         <div className="relative w-full max-w-[760px]" style={{ aspectRatio: ratio || 0.7071 }}>
           {/* the canvas gets its own layer: replacing its children must not
               touch the overlay React renders on top */}
-          <div ref={holder} className="absolute inset-0" />
+          <div
+            ref={holder}
+            role="img"
+            aria-label={`Page ${page + 1}`}
+            className="absolute inset-0"
+          />
           <div ref={overlay} className="absolute inset-0 touch-none">
             {src && (
               <div

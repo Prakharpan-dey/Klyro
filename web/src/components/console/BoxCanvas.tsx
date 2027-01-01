@@ -226,7 +226,12 @@ export function BoxCanvas({
 
       <div className="mt-3 flex justify-center border border-line-soft bg-raised p-4">
         <div className="relative w-full max-w-[760px]" style={{ aspectRatio: ratio || 0.7071 }}>
-          <div ref={holder} className="absolute inset-0" />
+          <div
+            ref={holder}
+            role="img"
+            aria-label={`Page ${page + 1}`}
+            className="absolute inset-0"
+          />
           <div
             ref={overlay}
             onPointerDown={startDraw}

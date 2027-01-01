@@ -14,9 +14,16 @@ export function Field({ label, htmlFor, aside, className, children }: FieldProps
   return (
     <div className={cn('flex flex-col gap-2', className)}>
       <div className="flex items-baseline justify-between">
-        <Label htmlFor={htmlFor} className="label">
-          {label}
-        </Label>
+        {htmlFor ? (
+          <Label htmlFor={htmlFor} className="label">
+            {label}
+          </Label>
+        ) : (
+          // a row of buttons or a slider carries its name itself, and a label tied to nothing is only noise
+          <Label asChild className="label">
+            <span>{label}</span>
+          </Label>
+        )}
         {aside && <span className="readout text-foreground">{aside}</span>}
       </div>
       {children}

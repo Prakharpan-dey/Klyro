@@ -89,6 +89,8 @@ export default function ViewPdfTool() {
         canvas.style.height = `${Math.round(height)}px`
         if (cancelled || !holder.current) return
         canvas.className = 'mx-auto block bg-white shadow-[0_10px_40px_rgba(0,0,0,.5)]'
+        canvas.setAttribute('role', 'img')
+        canvas.setAttribute('aria-label', `Page ${page + 1}`)
         holder.current.replaceChildren(canvas)
       } finally {
         await closePdf(doc)
@@ -131,6 +133,8 @@ export default function ViewPdfTool() {
         if (!live || !stage.current) return
         canvas.style.width = `${Math.floor(width * scale)}px`
         canvas.style.height = `${Math.floor(height * scale)}px`
+        canvas.setAttribute('role', 'img')
+        canvas.setAttribute('aria-label', `Page ${page + 1}`)
         stage.current.replaceChildren(canvas)
       } finally {
         await closePdf(doc)

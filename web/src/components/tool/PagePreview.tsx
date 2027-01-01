@@ -181,6 +181,8 @@ export function PagePreview({
           {underlay && <div className="absolute inset-0">{underlay}</div>}
           <div
             ref={holder}
+            role="img"
+            aria-label={`Page ${shown + 1}`}
             className="absolute"
             style={{
               left: percent(layout.page.x),

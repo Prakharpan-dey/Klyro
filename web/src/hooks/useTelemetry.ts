@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { poolStore } from '@/ops/image/engine/pool'
+import { poolStore } from '@/ops/image/engine/poolStats'
 
 function useOnline() {
   return useSyncExternalStore(

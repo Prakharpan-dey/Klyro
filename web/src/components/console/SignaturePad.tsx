@@ -80,6 +80,7 @@ export function SignaturePad({ onChange }: SignaturePadProps) {
         onPointerMove={move}
         onPointerUp={end}
         onPointerLeave={end}
+        role="img"
         aria-label="Draw your signature"
         className="h-32 w-full touch-none border border-line bg-white"
       />

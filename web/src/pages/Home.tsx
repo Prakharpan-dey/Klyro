@@ -91,6 +91,8 @@ function DirectoryPanel({ section }: { section?: Section }) {
         .filter((g) => g.tools.length > 0),
     }))
     .filter((s) => s.groups.length > 0)
+  // a section's own page has no headline between its name and its groups
+  const GroupHeading = section ? 'h2' : 'h3'
   // a tool listed in two sections is still one tool
   const shown = new Set(shownSections.flatMap((s) => s.groups.flatMap((g) => g.tools))).size
 
@@ -162,9 +164,9 @@ function DirectoryPanel({ section }: { section?: Section }) {
                 <div key={g.group}>
                   {/* a section with one heading named after itself needs no second label */}
                   {(s.groups.length > 1 || g.group !== s.label) && (
-                    <h3 className="label">
+                    <GroupHeading className="label">
                       {g.group} <span className="readout text-faint">{g.tools.length}</span>
-                    </h3>
+                    </GroupHeading>
                   )}
                   <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">
                     {g.tools.map((tool) => (
