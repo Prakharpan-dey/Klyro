@@ -1,5 +1,6 @@
 import { renameWithExt, type ImageFormat, type ResizeSpec } from '@/lib/imageMath'
 import type { OutputFile, Progress } from '@/ops/types'
+import { setDpi } from '../formats/dpi'
 import { runTransform } from '../engine/pool'
 import { keepGood } from '@/ops/batch'
 
@@ -26,8 +27,16 @@ export async function resizeImages(
       })
       onProgress?.(++done, files.length, file.name)
       const type = r.blob.type || 'image/jpeg'
+      // a size in centimetres only holds when the file says how many dots make one
+      const { resize } = params
+      const blob =
+        resize.mode === 'cm' && /^image\/(jpeg|png)$/.test(type)
+          ? new Blob([
+              setDpi(new Uint8Array(await r.blob.arrayBuffer()), resize.dpi).bytes as BlobPart,
+            ])
+          : r.blob
       return {
-        file: new File([r.blob], renameWithExt(file.name, type, `-${r.width}x${r.height}`), {
+        file: new File([blob], renameWithExt(file.name, type, `-${r.width}x${r.height}`), {
           type,
         }),
         sourceName: file.name,

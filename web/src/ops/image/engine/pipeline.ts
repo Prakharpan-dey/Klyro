@@ -174,10 +174,15 @@ export async function transformImage(
   const bitmap = await createImageBitmap(decodable, { imageOrientation: 'from-image' })
   try {
     const format = pickFormat(params.format, source.type)
+    const whole = { width: bitmap.width, height: bitmap.height }
+    const { resize } = params
+    // a size to be filled rather than fitted into: the edges that stand out go first
+    const filled = resize && resize.mode !== 'percent' && resize.crop && resolveSize(whole, resize)
     const layout: Layout = {
       geometry: planGeometry(
-        { width: bitmap.width, height: bitmap.height },
-        params.crop,
+        whole,
+        params.crop ??
+          (filled ? { x: 0, y: 0, w: 1, h: 1, ratio: filled.width / filled.height } : undefined),
         params.rotate,
       ),
       rotate: params.rotate ?? 0,

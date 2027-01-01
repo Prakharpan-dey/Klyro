@@ -1,9 +1,16 @@
 export type ImageFormat = 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif'
 
 export type ResizeSpec =
-  | { mode: 'px'; width?: number; height?: number; keepAspect: boolean }
+  | { mode: 'px'; width?: number; height?: number; keepAspect: boolean; crop?: boolean }
   | { mode: 'percent'; percent: number }
-  | { mode: 'cm'; width?: number; height?: number; dpi: number; keepAspect: boolean }
+  | {
+      mode: 'cm'
+      width?: number
+      height?: number
+      dpi: number
+      keepAspect: boolean
+      crop?: boolean
+    }
 
 export interface Size {
   width: number
